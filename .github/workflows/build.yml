@@ -16,7 +16,15 @@ jobs:
       - name: Setup export templates
         run: |
           mkdir -p ~/.local/share/godot/export_templates
-          cp -r /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/ || true
+          DEST=~/.local/share/godot/export_templates/4.3.stable
+          for d in /root/.local/share/godot/templates/4.3.stable /root/.local/share/godot/export_templates/4.3.stable; do
+            if [ -d "$d" ] && [ "$(readlink -f $d)" != "$(readlink -f $DEST)" ]; then
+              echo "copying templates from $d"
+              cp -r "$d" ~/.local/share/godot/export_templates/
+            fi
+          done
+          ls $DEST | head -30
+          test -f $DEST/android_debug.apk || (echo "ERROR: android_debug.apk template missing" && exit 1)
 
       - name: Setup Android debug keystore and editor settings
         run: |
