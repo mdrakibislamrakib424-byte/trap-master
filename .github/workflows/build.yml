@@ -57,9 +57,23 @@ jobs:
         run: godot --headless --verbose --import || true
 
       - name: Export APK
+        shell: bash
         run: |
           mkdir -p build
-          godot --headless --verbose --export-debug "Android" build/trap-master.apk
+          godot --headless --export-debug "Android" build/trap-master.apk 2>&1 | tee export.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            echo ""
+            echo "################ DEBUG INFO (screenshot eta pathao) ################"
+            echo "HOME=$HOME"
+            echo "--- templates ---"; ls ~/.local/share/godot/export_templates/4.3.stable 2>&1 | head -20
+            echo "--- build-tools ---"; ls /usr/lib/android-sdk/build-tools 2>&1
+            echo "--- platforms ---"; ls /usr/lib/android-sdk/platforms 2>&1
+            echo "--- keystore ---"; ls -l debug.keystore 2>&1
+            echo "--- editor settings ---"; cat ~/.config/godot/editor_settings-4.3.tres
+            echo "--- error lines ---"; grep -i -E "error|invalid|missing|not found" export.log | head -15
+            exit $STATUS
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
