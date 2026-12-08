@@ -32,6 +32,19 @@ jobs:
             'export/android/debug_keystore_pass = "android"' \
             > ~/.config/godot/editor_settings-4.3.tres
 
+      - name: Check Android SDK (diagnostic)
+        run: |
+          echo "== sdk =="; ls /usr/lib/android-sdk || true
+          echo "== cmdline-tools =="; ls /usr/lib/android-sdk/cmdline-tools || true
+          echo "== build-tools =="; ls /usr/lib/android-sdk/build-tools || true
+          echo "== platforms =="; ls /usr/lib/android-sdk/platforms || true
+          echo "== templates =="; ls ~/.local/share/godot/export_templates/4.3.stable | grep -i android || true
+          echo "== java =="; java -version 2>&1 || true
+          echo "== settings =="; cat ~/.config/godot/editor_settings-4.3.tres
+          SDKM=$(ls /usr/lib/android-sdk/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -n "$SDKM" ]; then yes | $SDKM --sdk_root=/usr/lib/android-sdk "build-tools;34.0.0" "platforms;android-34" || true; fi
+          echo "== build-tools after =="; ls /usr/lib/android-sdk/build-tools || true
+
       - name: Import project
         run: godot --headless --verbose --import || true
 
