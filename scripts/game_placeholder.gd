@@ -45,6 +45,10 @@ func _ready() -> void:
     done.pressed.connect(_on_complete)
     col.add_child(done)
 
+    var room := UIKit.button("PHASE 2: MOVEMENT TEST ROOM", "", Vector2(0, 68), 22)
+    room.pressed.connect(_on_test_room)
+    col.add_child(room)
+
     var back := UIKit.button("BACK TO MENU", "", Vector2(0, 68), 24)
     back.pressed.connect(_on_back)
     col.add_child(back)
@@ -67,6 +71,10 @@ func _on_complete() -> void:
         _update_status("All 100 levels completed!")
     else:
         _update_status("Level %d completed!  Level %d unlocked." % [_level, _level + 1])
+
+
+func _on_test_room() -> void:
+    SceneManager.change_scene(SceneManager.TEST_ROOM)
 
 
 func _on_back() -> void:
