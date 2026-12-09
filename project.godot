@@ -3,9 +3,16 @@ config_version=5
 [application]
 
 config/name="TRAP MASTER"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
+config/quit_on_go_back=false
+
+[autoload]
+
+GameData="*res://scripts/autoload/game_data.gd"
+SceneManager="*res://scripts/autoload/scene_manager.gd"
+AudioManager="*res://scripts/autoload/audio_manager.gd"
 
 [display]
 

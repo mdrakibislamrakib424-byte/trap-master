@@ -1,0 +1,198 @@
+extends Node
+## Global game state and local save system.
+## Phase 1: minimal progress + settings. Phase 12 expands this (stats, backup, restore).
+
+signal data_changed
+
+const SAVE_PATH := "user://trap_master_save.json"
+const WORLDS_PATH := "res://data/worlds.json"
+const SAVE_VERSION := 1
+const LEVELS_PER_WORLD := 20
+const TOTAL_LEVELS := 100
+
+var worlds: Array = []
+
+# Progress
+var completed_levels: Array = []
+var total_deaths: int = 0
+var last_level: int = 0          # 0 = never played
+var current_world: int = 1
+var selected_level: int = 1      # level the game scene should load
+
+# Settings
+var music_on: bool = true
+var sound_on: bool = true
+var vibration_on: bool = true
+var language: String = "en"
+
+
+func _ready() -> void:
+    _load_worlds()
+    load_data()
+
+
+# ---------------------------------------------------------------- worlds
+func _load_worlds() -> void:
+    worlds = _fallback_worlds()
+    var f := FileAccess.open(WORLDS_PATH, FileAccess.READ)
+    if f == null:
+        push_warning("worlds.json not found, using fallback worlds")
+        return
+    var parsed: Variant = JSON.parse_string(f.get_as_text())
+    f.close()
+    if typeof(parsed) != TYPE_DICTIONARY:
+        push_warning("worlds.json is invalid, using fallback worlds")
+        return
+    var d: Dictionary = parsed
+    var list: Variant = d.get("worlds", [])
+    if list is Array and not (list as Array).is_empty():
+        worlds = list
+
+
+func _fallback_worlds() -> Array:
+    var out: Array = []
+    for i in range(1, 6):
+        out.append({
+            "id": i,
+            "name": "World %d" % i,
+            "short": "W%d" % i,
+            "subtitle": "",
+            "first_level": (i - 1) * LEVELS_PER_WORLD + 1,
+            "last_level": i * LEVELS_PER_WORLD,
+            "color": "#ffffff",
+        })
+    return out
+
+
+func get_world(id: int) -> Dictionary:
+    for w in worlds:
+        if int(w["id"]) == id:
+            return w
+    return {}
+
+
+@warning_ignore("integer_division")
+func get_world_of_level(level: int) -> int:
+    return clampi((level - 1) / LEVELS_PER_WORLD + 1, 1, maxi(1, worlds.size()))
+
+
+func is_world_unlocked(id: int) -> bool:
+    if id <= 1:
+        return true
+    return is_level_unlocked((id - 1) * LEVELS_PER_WORLD + 1)
+
+
+func completed_in_world(id: int) -> int:
+    var w := get_world(id)
+    if w.is_empty():
+        return 0
+    var count := 0
+    for n in completed_levels:
+        if n >= int(w["first_level"]) and n <= int(w["last_level"]):
+            count += 1
+    return count
+
+
+# ---------------------------------------------------------------- progress
+func highest_unlocked_level() -> int:
+    if completed_levels.is_empty():
+        return 1
+    return mini(int(completed_levels.max()) + 1, TOTAL_LEVELS)
+
+
+func is_level_unlocked(level: int) -> bool:
+    return level >= 1 and level <= highest_unlocked_level()
+
+
+func is_level_completed(level: int) -> bool:
+    return completed_levels.has(level)
+
+
+func set_last_level(level: int) -> void:
+    last_level = clampi(level, 1, TOTAL_LEVELS)
+    current_world = get_world_of_level(last_level)
+    save_data()
+
+
+func complete_level(level: int) -> void:
+    if level < 1 or level > TOTAL_LEVELS:
+        return
+    if not completed_levels.has(level):
+        completed_levels.append(level)
+        completed_levels.sort()
+    last_level = level
+    current_world = get_world_of_level(highest_unlocked_level())
+    save_data()
+
+
+func add_death() -> void:
+    total_deaths += 1
+    save_data()
+
+
+func reset_progress() -> void:
+    completed_levels.clear()
+    total_deaths = 0
+    last_level = 0
+    current_world = 1
+    selected_level = 1
+    save_data()
+
+
+# ---------------------------------------------------------------- save / load
+func save_data() -> void:
+    var data := {
+        "version": SAVE_VERSION,
+        "completed_levels": completed_levels,
+        "total_deaths": total_deaths,
+        "last_level": last_level,
+        "current_world": current_world,
+        "settings": {
+            "music_on": music_on,
+            "sound_on": sound_on,
+            "vibration_on": vibration_on,
+            "language": language,
+        },
+    }
+    var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+    if f == null:
+        push_error("Cannot write save file: %s" % error_string(FileAccess.get_open_error()))
+        return
+    f.store_string(JSON.stringify(data, "  "))
+    f.close()
+    data_changed.emit()
+
+
+func load_data() -> void:
+    if not FileAccess.file_exists(SAVE_PATH):
+        return
+    var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+    if f == null:
+        return
+    var parsed: Variant = JSON.parse_string(f.get_as_text())
+    f.close()
+    if typeof(parsed) != TYPE_DICTIONARY:
+        push_warning("Save file is corrupted, starting with a fresh save")
+        return
+    var d: Dictionary = parsed
+
+    completed_levels.clear()
+    var raw: Variant = d.get("completed_levels", [])
+    if raw is Array:
+        for v in raw:
+            var n := int(v)
+            if n >= 1 and n <= TOTAL_LEVELS and not completed_levels.has(n):
+                completed_levels.append(n)
+        completed_levels.sort()
+
+    total_deaths = maxi(0, int(d.get("total_deaths", 0)))
+    last_level = clampi(int(d.get("last_level", 0)), 0, TOTAL_LEVELS)
+    current_world = clampi(int(d.get("current_world", 1)), 1, maxi(1, worlds.size()))
+
+    var s: Variant = d.get("settings", {})
+    if s is Dictionary:
+        var sd: Dictionary = s
+        music_on = bool(sd.get("music_on", true))
+        sound_on = bool(sd.get("sound_on", true))
+        vibration_on = bool(sd.get("vibration_on", true))
+        language = str(sd.get("language", "en"))

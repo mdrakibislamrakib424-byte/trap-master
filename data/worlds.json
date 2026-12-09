@@ -1,0 +1,9 @@
+{
+  "worlds": [
+    {"id": 1, "name": "Green Forest", "short": "FOREST", "subtitle": "Jungle, trees, pits and hidden traps", "first_level": 1, "last_level": 20, "color": "#4cc35f"},
+    {"id": 2, "name": "Dead Desert", "short": "DESERT", "subtitle": "Sand, storms and moving traps", "first_level": 21, "last_level": 40, "color": "#e3b04b"},
+    {"id": 3, "name": "Lava Hell", "short": "LAVA", "subtitle": "Fire, lava, monsters and fast obstacles", "first_level": 41, "last_level": 60, "color": "#ff6b3d"},
+    {"id": 4, "name": "Frozen Land", "short": "FROZEN", "subtitle": "Ice, slippery floors and gravity traps", "first_level": 61, "last_level": 80, "color": "#6cc4f2"},
+    {"id": 5, "name": "Devil Castle", "short": "CASTLE", "subtitle": "The hardest traps and the final boss", "first_level": 81, "last_level": 100, "color": "#b36bff"}
+  ]
+}

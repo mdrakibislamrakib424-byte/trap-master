@@ -1,0 +1,166 @@
+extends RefCounted
+## Shared UI theme and helper builders for TRAP MASTER.
+## Usage: const UIKit = preload("res://scripts/ui/ui_kit.gd")
+
+const C_ACCENT := Color("e63946")
+const C_ACCENT_HOVER := Color("f25563")
+const C_ACCENT_DARK := Color("b02a35")
+const C_GREEN := Color("2e9e5b")
+const C_GREEN_DARK := Color("1f7a43")
+const C_TEXT := Color("f4f4f8")
+const C_MUTED := Color("9aa0b8")
+const C_GOLD := Color("ffc857")
+const C_CARD := Color(0.11, 0.12, 0.23, 0.88)
+const C_PANEL := Color(0.07, 0.08, 0.16, 0.98)
+const C_BORDER := Color(1, 1, 1, 0.16)
+
+static var _theme: Theme = null
+
+
+static func get_theme() -> Theme:
+    if _theme == null:
+        _theme = _build_theme()
+    return _theme
+
+
+static func box(bg: Color, border: Color = Color(0, 0, 0, 0), border_w: int = 0, radius: int = 16, margin_h: int = 24, margin_v: int = 10) -> StyleBoxFlat:
+    var s := StyleBoxFlat.new()
+    s.bg_color = bg
+    s.border_color = border
+    s.set_border_width_all(border_w)
+    s.set_corner_radius_all(radius)
+    s.content_margin_left = margin_h
+    s.content_margin_right = margin_h
+    s.content_margin_top = margin_v
+    s.content_margin_bottom = margin_v
+    return s
+
+
+static func _style_button(t: Theme, type_name: String, normal: Color, hover: Color, pressed: Color, border: Color) -> void:
+    t.set_stylebox("normal", type_name, box(normal, border, 2))
+    t.set_stylebox("hover", type_name, box(hover, border, 2))
+    t.set_stylebox("pressed", type_name, box(pressed, border, 2))
+    t.set_stylebox("hover_pressed", type_name, box(pressed, border, 2))
+    t.set_stylebox("disabled", type_name, box(Color(normal, 0.45), Color(border, 0.35), 2))
+    t.set_stylebox("focus", type_name, StyleBoxEmpty.new())
+    t.set_color("font_color", type_name, C_TEXT)
+    t.set_color("font_hover_color", type_name, Color.WHITE)
+    t.set_color("font_pressed_color", type_name, Color.WHITE)
+    t.set_color("font_hover_pressed_color", type_name, Color.WHITE)
+    t.set_color("font_disabled_color", type_name, Color(C_TEXT, 0.38))
+    t.set_font_size("font_size", type_name, 28)
+
+
+static func _build_theme() -> Theme:
+    var t := Theme.new()
+    t.default_font_size = 28
+
+    t.set_color("font_color", "Label", C_TEXT)
+    t.set_font_size("font_size", "Label", 28)
+
+    t.set_stylebox("panel", "PanelContainer", box(C_CARD, C_BORDER, 2, 18, 20, 12))
+    t.add_type("ModalPanel")
+    t.set_type_variation("ModalPanel", "PanelContainer")
+    t.set_stylebox("panel", "ModalPanel", box(C_PANEL, Color(C_ACCENT, 0.55), 3, 24, 32, 26))
+
+    _style_button(t, "Button", Color(0.13, 0.14, 0.27, 0.92), Color(0.2, 0.21, 0.38, 0.95), Color(0.28, 0.29, 0.5, 1.0), C_BORDER)
+
+    t.add_type("PrimaryButton")
+    t.set_type_variation("PrimaryButton", "Button")
+    _style_button(t, "PrimaryButton", C_ACCENT_DARK, C_ACCENT_HOVER, C_ACCENT, Color(1, 1, 1, 0.3))
+
+    t.add_type("DangerButton")
+    t.set_type_variation("DangerButton", "Button")
+    _style_button(t, "DangerButton", Color(0.35, 0.1, 0.14, 0.95), Color(0.5, 0.14, 0.2, 1.0), C_ACCENT, Color(C_ACCENT, 0.7))
+
+    t.add_type("ToggleButton")
+    t.set_type_variation("ToggleButton", "Button")
+    _style_button(t, "ToggleButton", Color(0.2, 0.2, 0.3, 0.95), Color(0.26, 0.26, 0.38, 1.0), C_GREEN, C_BORDER)
+
+    t.add_type("LevelDoneButton")
+    t.set_type_variation("LevelDoneButton", "Button")
+    _style_button(t, "LevelDoneButton", C_GREEN_DARK, C_GREEN, C_GREEN, Color(0.6, 1, 0.75, 0.5))
+    return t
+
+
+# ------------------------------------------------------------------ builders
+static func label(text: String, size: int = 28, color: Color = C_TEXT, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+    var l := Label.new()
+    l.text = text
+    l.add_theme_font_size_override("font_size", size)
+    l.add_theme_color_override("font_color", color)
+    l.horizontal_alignment = align
+    return l
+
+
+static func outlined(l: Label, outline: int = 8) -> Label:
+    l.add_theme_constant_override("outline_size", outline)
+    l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+    return l
+
+
+static func button(text: String, variation: String = "", min_size: Vector2 = Vector2(0, 72), font_size: int = 28) -> Button:
+    var b := Button.new()
+    b.text = text
+    b.custom_minimum_size = min_size
+    b.focus_mode = Control.FOCUS_NONE
+    b.add_theme_font_size_override("font_size", font_size)
+    if variation != "":
+        b.theme_type_variation = variation
+    b.pressed.connect(func() -> void: AudioManager.feedback())
+    return b
+
+
+static func stat_tile(title: String, value: String, value_size: int = 30) -> PanelContainer:
+    var tile := PanelContainer.new()
+    tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    var v := VBoxContainer.new()
+    v.add_theme_constant_override("separation", 0)
+    tile.add_child(v)
+    v.add_child(label(title.to_upper(), 17, C_MUTED))
+    var val := label(value, value_size, C_TEXT)
+    val.clip_text = true
+    val.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    v.add_child(val)
+    return tile
+
+
+## Builds a dimmed overlay with a centered panel. Returns {"root", "content"}.
+## Callers add their widgets to "content"; a close button is appended automatically.
+static func make_modal(host: Control, title: String, width: float, close_text: String, on_close: Callable) -> Dictionary:
+    var root := Control.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_STOP
+
+    var dim := ColorRect.new()
+    dim.color = Color(0, 0, 0, 0.74)
+    dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.add_child(dim)
+
+    var center := CenterContainer.new()
+    center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.add_child(center)
+
+    var panel := PanelContainer.new()
+    panel.theme_type_variation = "ModalPanel"
+    panel.custom_minimum_size = Vector2(width, 0)
+    center.add_child(panel)
+
+    var vb := VBoxContainer.new()
+    vb.add_theme_constant_override("separation", 16)
+    panel.add_child(vb)
+    vb.add_child(label(title, 40, C_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+
+    var content := VBoxContainer.new()
+    content.add_theme_constant_override("separation", 12)
+    vb.add_child(content)
+
+    var close := button(close_text, "", Vector2(0, 68), 26)
+    close.pressed.connect(on_close)
+    vb.add_child(close)
+
+    host.add_child(root)
+    root.modulate.a = 0.0
+    host.create_tween().tween_property(root, "modulate:a", 1.0, 0.15)
+    return {"root": root, "content": content}
