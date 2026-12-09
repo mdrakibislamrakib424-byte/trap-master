@@ -271,9 +271,17 @@ func _on_settings() -> void:
     _toggle_row(c, "Sound Effects", GameData.sound_on, _set_sound)
     _toggle_row(c, "Vibration", GameData.vibration_on, _set_vibration)
     c.add_child(UIKit.label("Language: English  (Bangla arrives in Phase 12)", 20, UIKit.C_MUTED))
+    var customize := UIKit.button("CUSTOMIZE CONTROLS", "", Vector2(0, 64), 24)
+    customize.pressed.connect(_on_customize_controls)
+    c.add_child(customize)
     var reset := UIKit.button("RESET PROGRESS", "DangerButton", Vector2(0, 64), 24)
     reset.pressed.connect(_on_reset_pressed.bind(reset))
     c.add_child(reset)
+
+
+func _on_customize_controls() -> void:
+    GameData.controls_return_scene = SceneManager.MAIN_MENU
+    SceneManager.change_scene(SceneManager.CONTROLS_EDITOR)
 
 
 func _toggle_row(parent: Control, text: String, value: bool, on_change: Callable) -> void:

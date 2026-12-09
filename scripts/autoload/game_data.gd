@@ -10,6 +10,20 @@ const SAVE_VERSION := 1
 const LEVELS_PER_WORLD := 20
 const TOTAL_LEVELS := 100
 
+# On-screen controls (Phase 3). x = distance from the anchor edge to the button centre,
+# y = distance from the bottom edge to the button centre (viewport units).
+const CONTROL_ACTIONS := ["move_left", "move_right", "jump", "dash"]
+const CONTROL_DEFAULTS := {
+    "move_left": {"anchor": "left", "x": 111.0, "y": 111.0},
+    "move_right": {"anchor": "left", "x": 285.0, "y": 111.0},
+    "jump": {"anchor": "right", "x": 122.0, "y": 122.0},
+    "dash": {"anchor": "right", "x": 307.0, "y": 111.0},
+}
+const CONTROLS_SCALE_MIN := 0.7
+const CONTROLS_SCALE_MAX := 1.5
+const CONTROLS_OPACITY_MIN := 0.15
+const CONTROLS_OPACITY_MAX := 1.0
+
 var worlds: Array = []
 
 # Progress
@@ -24,6 +38,12 @@ var music_on: bool = true
 var sound_on: bool = true
 var vibration_on: bool = true
 var language: String = "en"
+
+# Controls settings
+var controls_scale: float = 1.0
+var controls_opacity: float = 0.6
+var control_layout: Dictionary = {}     # action -> {"anchor", "x", "y"}; missing = default
+var controls_return_scene: String = "res://scenes/main_menu.tscn"
 
 
 func _ready() -> void:
@@ -153,6 +173,11 @@ func save_data() -> void:
             "vibration_on": vibration_on,
             "language": language,
         },
+        "controls": {
+            "scale": controls_scale,
+            "opacity": controls_opacity,
+            "layout": control_layout,
+        },
     }
     var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
     if f == null:
@@ -196,3 +221,59 @@ func load_data() -> void:
         sound_on = bool(sd.get("sound_on", true))
         vibration_on = bool(sd.get("vibration_on", true))
         language = str(sd.get("language", "en"))
+
+    _load_controls(d.get("controls", {}))
+
+
+# ---------------------------------------------------------------- controls settings
+func get_control(action: String) -> Dictionary:
+    var saved: Variant = control_layout.get(action, null)
+    if saved is Dictionary:
+        return saved
+    var fallback: Dictionary = CONTROL_DEFAULTS[action]
+    return fallback
+
+
+func set_control(action: String, anchor: String, x: float, y: float) -> void:
+    control_layout[action] = {"anchor": anchor, "x": x, "y": y}
+
+
+func set_controls_scale(value: float) -> void:
+    controls_scale = clampf(value, CONTROLS_SCALE_MIN, CONTROLS_SCALE_MAX)
+
+
+func set_controls_opacity(value: float) -> void:
+    controls_opacity = clampf(value, CONTROLS_OPACITY_MIN, CONTROLS_OPACITY_MAX)
+
+
+func reset_controls() -> void:
+    control_layout.clear()
+    controls_scale = 1.0
+    controls_opacity = 0.6
+    save_data()
+
+
+func _load_controls(raw: Variant) -> void:
+    if typeof(raw) != TYPE_DICTIONARY:
+        return
+    var c: Dictionary = raw
+    set_controls_scale(float(c.get("scale", 1.0)))
+    set_controls_opacity(float(c.get("opacity", 0.6)))
+    control_layout.clear()
+    var layout: Variant = c.get("layout", {})
+    if typeof(layout) != TYPE_DICTIONARY:
+        return
+    var ld: Dictionary = layout
+    for action in CONTROL_ACTIONS:
+        var entry: Variant = ld.get(action, null)
+        if typeof(entry) != TYPE_DICTIONARY:
+            continue
+        var e: Dictionary = entry
+        var anchor := str(e.get("anchor", "left"))
+        if anchor != "left" and anchor != "right":
+            continue
+        control_layout[action] = {
+            "anchor": anchor,
+            "x": clampf(float(e.get("x", 100.0)), 0.0, 2400.0),
+            "y": clampf(float(e.get("y", 100.0)), 0.0, 1200.0),
+        }

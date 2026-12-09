@@ -227,6 +227,11 @@ func _build_hud() -> void:
     respawn.pressed.connect(_on_respawn_pressed)
     bar.add_child(respawn)
 
+    var controls := UIKit.button("CONTROLS", "", Vector2(170, 56), 20)
+    controls.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+    controls.pressed.connect(_on_controls_pressed)
+    bar.add_child(controls)
+
     var back := UIKit.button("BACK", "", Vector2(130, 56), 20)
     back.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
     back.pressed.connect(_on_back)
@@ -249,6 +254,11 @@ func _on_player_died() -> void:
 
 func _on_respawn_pressed() -> void:
     _player.respawn()
+
+
+func _on_controls_pressed() -> void:
+    GameData.controls_return_scene = SceneManager.TEST_ROOM
+    SceneManager.change_scene(SceneManager.CONTROLS_EDITOR)
 
 
 func _on_back() -> void:

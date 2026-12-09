@@ -7,6 +7,7 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 const LEVEL_SELECT := "res://scenes/level_select.tscn"
 const GAME := "res://scenes/game_placeholder.tscn"
 const TEST_ROOM := "res://scenes/test_room.tscn"
+const CONTROLS_EDITOR := "res://scenes/controls_editor.tscn"
 
 const FADE_TIME := 0.18
 
