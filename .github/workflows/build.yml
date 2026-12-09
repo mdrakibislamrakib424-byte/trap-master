@@ -59,9 +59,11 @@ jobs:
       - name: Export APK
         shell: bash
         run: |
+          set +e +o pipefail
           mkdir -p build
-          godot --headless --export-debug "Android" build/trap-master.apk 2>&1 | tee export.log
-          STATUS=${PIPESTATUS[0]}
+          godot --headless --export-debug "Android" build/trap-master.apk > export.log 2>&1
+          STATUS=$?
+          cat export.log
           if [ "$STATUS" -ne 0 ]; then
             echo ""
             echo "################ DEBUG INFO (screenshot eta pathao) ################"
