@@ -1,0 +1,342 @@
+extends Node2D
+## Base class for every trap (Phase 4).
+##
+## A trap is built from a few building blocks: hazards (kill on touch), solids (platforms
+## and walls), a trigger zone, timers and tweens. Subclasses override the virtual methods:
+##   _build()      create visuals/hazards/solids/trigger once
+##   _telegraph()  runs the moment the trap is triggered (shake, flash, warning)
+##   _activate()   runs after the optional "delay" and performs the trap action
+##   _tick(delta)  per physics frame (timed traps)
+##   _on_reset()   restore the initial state (called whenever the player respawns)
+## Data comes from data/traps.json (defaults) merged with the overrides of each placement.
+
+signal activated
+
+const COL_DANGER := Color("ff4d5e")
+const COL_METAL := Color("9aa0b8")
+const COL_FLOOR := Color("1b1d3a")
+const COL_FLOOR_TOP := Color("4a4f9c")
+
+var trap_id := ""
+var data: Dictionary = {}
+var triggered := false
+
+var _gen := 0                  # bumped on reset so pending timers are ignored
+var _tween: Tween = null
+var _origin := Vector2.ZERO
+var _time := 0.0
+var _hazards: Array = []
+var _trigger_zone: Area2D = null
+var _player_inside := false
+var _visits := 0               # how many times the player entered the trigger zone (never reset)
+
+
+func configure(id: String, params: Dictionary) -> void:
+    trap_id = id
+    data = params
+
+
+func _ready() -> void:
+    add_to_group("traps")
+    _origin = position
+    _build()
+
+
+# ------------------------------------------------------------------ virtual methods
+func _build() -> void:
+    pass
+
+
+func _telegraph() -> void:
+    pass
+
+
+func _activate() -> void:
+    pass
+
+
+func _tick(_delta: float) -> void:
+    pass
+
+
+func _on_reset() -> void:
+    pass
+
+
+func _on_hit(_body: Node) -> void:
+    pass
+
+
+func _can_hurt() -> bool:
+    return true
+
+
+# ------------------------------------------------------------------ parameters
+func p_float(key: String, fallback: float) -> float:
+    return float(data.get(key, fallback))
+
+
+func p_int(key: String, fallback: int) -> int:
+    return int(data.get(key, fallback))
+
+
+func p_bool(key: String, fallback: bool) -> bool:
+    return bool(data.get(key, fallback))
+
+
+func p_str(key: String, fallback: String) -> String:
+    return str(data.get(key, fallback))
+
+
+func p_vec(key: String, fallback: Vector2) -> Vector2:
+    var v: Variant = data.get(key, fallback)
+    if v is Vector2:
+        return v
+    if v is Array and (v as Array).size() >= 2:
+        var a: Array = v
+        return Vector2(float(a[0]), float(a[1]))
+    return fallback
+
+
+func p_rect(key: String, fallback: Rect2) -> Rect2:
+    var v: Variant = data.get(key, fallback)
+    if v is Rect2:
+        return v
+    if v is Array and (v as Array).size() >= 4:
+        var a: Array = v
+        return Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[3]))
+    return fallback
+
+
+# ------------------------------------------------------------------ helpers
+func player_node() -> Node:
+    return get_tree().get_first_node_in_group("player")
+
+
+func origin_local() -> Vector2:
+    return to_local(get_parent().to_global(_origin))
+
+
+func play_near(sfx_name: String) -> void:
+    var pl := player_node()
+    if pl == null or (pl as Node2D).global_position.distance_to(global_position) < 800.0:
+        AudioManager.play_sfx(sfx_name)
+
+
+func new_tween() -> Tween:
+    if _tween != null and _tween.is_valid():
+        _tween.kill()
+    _tween = create_tween()
+    _tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+    return _tween
+
+
+## Runs `fn` after `seconds`, unless the trap was reset in the meantime.
+func after(seconds: float, fn: Callable) -> void:
+    var gen := _gen
+    get_tree().create_timer(seconds).timeout.connect(func() -> void:
+        if gen == _gen and is_inside_tree():
+            fn.call()
+    )
+
+
+func draw_spikes(count: int, height: float = 34.0, color: Color = COL_DANGER, offset: Vector2 = Vector2.ZERO) -> void:
+    for i in count:
+        var x := i * 32.0
+        draw_colored_polygon(PackedVector2Array([
+            offset + Vector2(x, 0.0),
+            offset + Vector2(x + 16.0, -height),
+            offset + Vector2(x + 32.0, 0.0),
+        ]), color)
+
+
+# ------------------------------------------------------------------ building blocks
+func add_hazard_rect(rect: Rect2, enabled: bool = true) -> Area2D:
+    var area := Area2D.new()
+    area.position = rect.position + rect.size / 2.0
+    area.monitorable = false
+    var cs := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = rect.size
+    cs.shape = shape
+    area.add_child(cs)
+    add_child(area)
+    area.monitoring = enabled
+    _hazards.append(area)
+    return area
+
+
+func add_hazard_circle(center: Vector2, radius: float, enabled: bool = true) -> Area2D:
+    var area := Area2D.new()
+    area.position = center
+    area.monitorable = false
+    var cs := CollisionShape2D.new()
+    var shape := CircleShape2D.new()
+    shape.radius = radius
+    cs.shape = shape
+    area.add_child(cs)
+    add_child(area)
+    area.monitoring = enabled
+    _hazards.append(area)
+    return area
+
+
+func set_hazard_enabled(area: Area2D, enabled: bool) -> void:
+    if area != null and is_instance_valid(area):
+        area.set_deferred("monitoring", enabled)
+
+
+func add_solid_rect(rect: Rect2, animatable: bool = false) -> PhysicsBody2D:
+    var body: PhysicsBody2D
+    if animatable:
+        var ab := AnimatableBody2D.new()
+        ab.sync_to_physics = true
+        body = ab
+    else:
+        body = StaticBody2D.new()
+    body.position = rect.position + rect.size / 2.0
+    var cs := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = rect.size
+    cs.shape = shape
+    body.add_child(cs)
+    add_child(body)
+    return body
+
+
+func set_solid_enabled(body: PhysicsBody2D, enabled: bool) -> void:
+    if body == null or not is_instance_valid(body):
+        return
+    for c in body.get_children():
+        if c is CollisionShape2D:
+            c.set_deferred("disabled", not enabled)
+
+
+## Creates the trigger zone. Placement data may override it with "trigger_rect".
+func add_trigger(default_rect: Rect2) -> Area2D:
+    var r := p_rect("trigger_rect", default_rect)
+    var area := Area2D.new()
+    area.position = r.position + r.size / 2.0
+    area.monitorable = false
+    var cs := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = r.size
+    cs.shape = shape
+    area.add_child(cs)
+    area.body_entered.connect(_on_trigger_enter)
+    area.body_exited.connect(_on_trigger_exit)
+    add_child(area)
+    _trigger_zone = area
+    return area
+
+
+## Generic zone (wind, ice, water, gravity). Calls on_enter / on_exit for the player.
+func add_zone(rect: Rect2, on_enter: Callable, on_exit: Callable) -> Area2D:
+    var area := Area2D.new()
+    area.position = rect.position + rect.size / 2.0
+    area.monitorable = false
+    var cs := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = rect.size
+    cs.shape = shape
+    area.add_child(cs)
+    area.body_entered.connect(func(body: Node2D) -> void:
+        if body.is_in_group("player"):
+            on_enter.call(body)
+    )
+    area.body_exited.connect(func(body: Node2D) -> void:
+        if body.is_in_group("player"):
+            on_exit.call(body)
+    )
+    add_child(area)
+    return area
+
+
+# ------------------------------------------------------------------ trigger logic
+func _on_trigger_enter(body: Node2D) -> void:
+    if not body.is_in_group("player"):
+        return
+    _player_inside = true
+    _visits += 1
+    _try_trigger()
+
+
+func _on_trigger_exit(body: Node2D) -> void:
+    if body.is_in_group("player"):
+        _player_inside = false
+
+
+func _condition_met() -> bool:
+    var pl := player_node()
+    if pl == null:
+        return false
+    match p_str("trigger_when", "enter"):
+        "airborne":
+            return not pl.is_on_floor()
+        "grounded":
+            return pl.is_on_floor()
+    return true
+
+
+func _try_trigger() -> void:
+    if triggered or not _player_inside:
+        return
+    if _condition_met():
+        trigger()
+
+
+func trigger() -> void:
+    if triggered:
+        return
+    triggered = true
+    _telegraph()
+    var d := p_float("delay", 0.0)
+    if d > 0.0:
+        after(d, _fire)
+    else:
+        _fire()
+
+
+func _fire() -> void:
+    activated.emit()
+    play_near(p_str("sfx_trigger", ""))
+    _activate()
+
+
+func reset_trap() -> void:
+    _gen += 1
+    if _tween != null and _tween.is_valid():
+        _tween.kill()
+    _tween = null
+    triggered = false
+    _player_inside = false
+    _time = 0.0
+    position = _origin
+    modulate = Color.WHITE
+    visible = true
+    _on_reset()
+    queue_redraw()
+
+
+# ------------------------------------------------------------------ per-frame
+func _physics_process(delta: float) -> void:
+    _time += delta
+    if _player_inside and not triggered:
+        _try_trigger()
+    _tick(delta)
+    _check_hazards()
+
+
+func _check_hazards() -> void:
+    if not _can_hurt():
+        return
+    for area in _hazards:
+        var a := area as Area2D
+        if a == null or not a.monitoring:
+            continue
+        for body in a.get_overlapping_bodies():
+            if body.is_in_group("player"):
+                _on_hit(body)
+                AudioManager.play_sfx(p_str("sfx_hit", "spike"))
+                body.hurt(trap_id)
+                return

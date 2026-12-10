@@ -1,0 +1,538 @@
+{
+  "traps": [
+    {
+      "id": "hidden_spike",
+      "name": "Hidden Spike",
+      "script": "res://scripts/traps/hidden_spike.gd",
+      "category": "surprise",
+      "description": "Spikes pop out of the floor when you get close.",
+      "tell": "A thin dark seam in the floor.",
+      "defaults": {
+        "count": 3,
+        "trigger_margin": 110,
+        "rise_time": 0.08,
+        "sfx_trigger": "spike",
+        "sfx_hit": "spike"
+      }
+    },
+    {
+      "id": "fake_ground",
+      "name": "Fake Ground",
+      "script": "res://scripts/traps/fake_ground.gd",
+      "category": "floor",
+      "description": "A floor tile that crumbles a moment after you step on it.",
+      "tell": "Hairline cracks on the tile.",
+      "defaults": {
+        "w": 120,
+        "h": 40,
+        "delay": 0.25,
+        "sfx_trigger": "crumble"
+      }
+    },
+    {
+      "id": "moving_saw",
+      "name": "Moving Saw",
+      "script": "res://scripts/traps/moving_saw.gd",
+      "category": "moving",
+      "description": "A saw blade patrolling along a visible track.",
+      "tell": "The track is drawn on the floor.",
+      "defaults": {
+        "radius": 26,
+        "to": [
+          260,
+          0
+        ],
+        "speed": 220,
+        "mode": "patrol",
+        "sfx_hit": "saw"
+      }
+    },
+    {
+      "id": "falling_ceiling",
+      "name": "Falling Ceiling",
+      "script": "res://scripts/traps/falling_ceiling.gd",
+      "category": "timed",
+      "description": "A slab drops when you walk underneath. It stays as a block you can jump over.",
+      "tell": "Teeth on the underside of the slab.",
+      "defaults": {
+        "w": 200,
+        "h": 40,
+        "fall": 260,
+        "delay": 0.15,
+        "fall_time": 0.32,
+        "sfx_hit": "thud"
+      }
+    },
+    {
+      "id": "fake_door",
+      "name": "Fake Door",
+      "script": "res://scripts/traps/fake_door.gd",
+      "category": "surprise",
+      "description": "A door that vanishes as you get close, leaving spikes behind.",
+      "tell": "The door frame looks slightly off.",
+      "defaults": {
+        "w": 64,
+        "h": 96,
+        "trigger_margin": 110,
+        "sfx_trigger": "spike",
+        "sfx_hit": "spike"
+      }
+    },
+    {
+      "id": "invisible_trap",
+      "name": "Invisible Trap",
+      "script": "res://scripts/traps/invisible_trap.gd",
+      "category": "surprise",
+      "description": "Invisible spikes. They stay visible after they have killed you.",
+      "tell": "A faint shimmer in the air.",
+      "defaults": {
+        "count": 4,
+        "reveal_on_hit": true,
+        "sfx_hit": "spike"
+      }
+    },
+    {
+      "id": "teleport_trap",
+      "name": "Teleport Trap",
+      "script": "res://scripts/traps/teleport_trap.gd",
+      "category": "surprise",
+      "description": "A portal that sends you back. Jump over it to avoid it.",
+      "tell": "A swirling purple gate.",
+      "defaults": {
+        "target": [
+          -420,
+          0
+        ],
+        "sfx_trigger": "teleport"
+      }
+    },
+    {
+      "id": "reverse_gravity",
+      "name": "Reverse Gravity",
+      "script": "res://scripts/traps/reverse_gravity.gd",
+      "category": "zone",
+      "description": "Gravity flips while you are inside the purple zone.",
+      "tell": "Arrows pointing up inside the zone.",
+      "defaults": {
+        "zone": [
+          0,
+          0,
+          440,
+          240
+        ],
+        "sfx_trigger": "teleport"
+      }
+    },
+    {
+      "id": "laser_trap",
+      "name": "Laser Trap",
+      "script": "res://scripts/traps/laser_trap.gd",
+      "category": "timed",
+      "description": "A laser that switches on and off. It flickers before it fires.",
+      "tell": "A faint guide line and a warning flicker.",
+      "defaults": {
+        "length": 250,
+        "dir": "down",
+        "on_time": 1.2,
+        "off_time": 1.6,
+        "warn_time": 0.4,
+        "phase": 0.0,
+        "sfx_hit": "laser"
+      }
+    },
+    {
+      "id": "time_bomb",
+      "name": "Time Bomb",
+      "script": "res://scripts/traps/time_bomb.gd",
+      "category": "timed",
+      "description": "A bomb that starts a fuse when you come close. Back off, or wait for the blast.",
+      "tell": "The blast radius is outlined.",
+      "defaults": {
+        "trigger_radius": 170,
+        "fuse": 1.6,
+        "blast_radius": 120,
+        "blast_time": 0.25,
+        "sfx_hit": "boom",
+        "sfx_trigger": "whoosh"
+      }
+    },
+    {
+      "id": "moving_wall",
+      "name": "Moving Wall",
+      "script": "res://scripts/traps/moving_wall.gd",
+      "category": "moving",
+      "description": "A low wall sliding back and forth. Jump over it.",
+      "tell": "Warning stripes on the wall.",
+      "defaults": {
+        "w": 40,
+        "h": 96,
+        "mode": "patrol",
+        "to": [
+          320,
+          0
+        ],
+        "speed": 120,
+        "lethal": true,
+        "sfx_hit": "thud"
+      }
+    },
+    {
+      "id": "fake_checkpoint",
+      "name": "Fake Checkpoint",
+      "script": "res://scripts/traps/fake_checkpoint.gd",
+      "category": "surprise",
+      "description": "Looks like a checkpoint. Spikes burst out shortly after you touch it.",
+      "tell": "A tiny red dot on top of the pole.",
+      "defaults": {
+        "delay": 0.45,
+        "sfx_trigger": "whoosh",
+        "sfx_hit": "spike"
+      }
+    },
+    {
+      "id": "disappearing_platform",
+      "name": "Disappearing Platform",
+      "script": "res://scripts/traps/disappearing_platform.gd",
+      "category": "timed",
+      "description": "A platform that blinks, then vanishes for a while.",
+      "tell": "It blinks before it disappears.",
+      "defaults": {
+        "w": 128,
+        "h": 20,
+        "on_time": 1.6,
+        "off_time": 1.4,
+        "warn_time": 0.5,
+        "phase": 0.0
+      }
+    },
+    {
+      "id": "falling_rock",
+      "name": "Falling Rock",
+      "script": "res://scripts/traps/falling_rock.gd",
+      "category": "timed",
+      "description": "A rock that falls when you walk underneath.",
+      "tell": "Cracks on the rock.",
+      "defaults": {
+        "radius": 30,
+        "fall": 420,
+        "delay": 0.3,
+        "fall_time": 0.45,
+        "sfx_hit": "thud"
+      }
+    },
+    {
+      "id": "monster_trap",
+      "name": "Monster Trap",
+      "script": "res://scripts/traps/monster_trap.gd",
+      "category": "surprise",
+      "description": "A monster that bursts out of the floor and walks toward you. Jump over it.",
+      "tell": "The ground rumbles first.",
+      "defaults": {
+        "w": 44,
+        "h": 40,
+        "walk": [
+          -240,
+          0
+        ],
+        "speed": 140,
+        "trigger_margin": 170,
+        "delay": 0.3,
+        "sfx_trigger": "monster",
+        "sfx_hit": "monster"
+      }
+    },
+    {
+      "id": "fake_exit",
+      "name": "Fake Exit",
+      "script": "res://scripts/traps/fake_exit.gd",
+      "category": "surprise",
+      "description": "A glowing exit that explodes when touched.",
+      "tell": "It glitches now and then.",
+      "defaults": {
+        "blast_radius": 90,
+        "delay": 0.25,
+        "sfx_hit": "boom",
+        "sfx_trigger": "whoosh"
+      }
+    },
+    {
+      "id": "wind_trap",
+      "name": "Wind Trap",
+      "script": "res://scripts/traps/wind_trap.gd",
+      "category": "zone",
+      "description": "Gusts of wind push you back. Cross while the wind is calm.",
+      "tell": "Streaks show when the wind blows.",
+      "defaults": {
+        "zone": [
+          0,
+          0,
+          500,
+          300
+        ],
+        "force": -1000,
+        "on_time": 1.8,
+        "off_time": 1.8
+      }
+    },
+    {
+      "id": "ice_trap",
+      "name": "Ice Trap",
+      "script": "res://scripts/traps/ice_trap.gd",
+      "category": "zone",
+      "description": "Slippery ice. You slide a long way before you stop.",
+      "tell": "A shiny blue surface.",
+      "defaults": {
+        "zone": [
+          0,
+          -30,
+          420,
+          30
+        ]
+      }
+    },
+    {
+      "id": "electric_trap",
+      "name": "Electric Trap",
+      "script": "res://scripts/traps/electric_trap.gd",
+      "category": "timed",
+      "description": "An electric arc between two posts. Sparks appear before it fires.",
+      "tell": "Sparks and a faint guide line.",
+      "defaults": {
+        "length": 240,
+        "dir": "right",
+        "on_time": 0.8,
+        "off_time": 1.6,
+        "warn_time": 0.4,
+        "phase": 0.0,
+        "sfx_hit": "zap"
+      }
+    },
+    {
+      "id": "crushing_trap",
+      "name": "Crushing Trap",
+      "script": "res://scripts/traps/crushing_trap.gd",
+      "category": "timed",
+      "description": "A press that slams down on a rhythm. A shadow shows where it lands.",
+      "tell": "The block shakes and a red shadow shows the landing spot.",
+      "defaults": {
+        "w": 130,
+        "h": 70,
+        "drop": 310,
+        "phase": 0.0,
+        "sfx_hit": "thud"
+      }
+    },
+    {
+      "id": "rotating_platform",
+      "name": "Rotating Platform",
+      "script": "res://scripts/traps/rotating_platform.gd",
+      "category": "moving",
+      "description": "A spinning bar. Jump on when it is flat.",
+      "tell": "A visible pivot and a steady spin.",
+      "defaults": {
+        "length": 220,
+        "thickness": 20,
+        "speed": 0.9,
+        "start_angle": 0.0
+      }
+    },
+    {
+      "id": "moving_spikes",
+      "name": "Moving Spikes",
+      "script": "res://scripts/traps/moving_spikes.gd",
+      "category": "moving",
+      "description": "A strip of spikes sliding along the floor. Jump over it.",
+      "tell": "The track is drawn on the floor.",
+      "defaults": {
+        "count": 4,
+        "to": [
+          300,
+          0
+        ],
+        "speed": 150,
+        "sfx_hit": "spike"
+      }
+    },
+    {
+      "id": "fake_safe_zone",
+      "name": "Fake Safe Zone",
+      "script": "res://scripts/traps/fake_safe_zone.gd",
+      "category": "surprise",
+      "description": "A green pad that looks safe. Spikes burst out if you stay.",
+      "tell": "The pad flashes yellow just before it bursts.",
+      "defaults": {
+        "w": 200,
+        "delay": 0.65,
+        "sfx_trigger": "whoosh",
+        "sfx_hit": "spike"
+      }
+    },
+    {
+      "id": "water_trap",
+      "name": "Water Trap",
+      "script": "res://scripts/traps/water_trap.gd",
+      "category": "zone",
+      "description": "Water slows you down. Jump repeatedly to swim. You can run out of air.",
+      "tell": "An air bar shows how long you can stay.",
+      "defaults": {
+        "zone": [
+          0,
+          0,
+          380,
+          200
+        ],
+        "drown_time": 0,
+        "sfx_trigger": "splash"
+      }
+    },
+    {
+      "id": "clone_trap",
+      "name": "Clone Trap",
+      "script": "res://scripts/traps/clone_trap.gd",
+      "category": "surprise",
+      "description": "A shadow copies your moves a moment later. Keep moving.",
+      "tell": "The shadow starts only after you step on the marker.",
+      "defaults": {
+        "lag": 1.1,
+        "duration": 8.0,
+        "sfx_trigger": "monster",
+        "sfx_hit": "thud"
+      }
+    },
+    {
+      "id": "sudden_spike",
+      "name": "Sudden Spike",
+      "script": "res://scripts/traps/hidden_spike.gd",
+      "category": "surprise",
+      "description": "Spikes shoot up right in front of you.",
+      "tell": "A thin dark seam in the floor.",
+      "defaults": {
+        "count": 2,
+        "trigger_margin": 40,
+        "delay": 0.0,
+        "rise_time": 0.05,
+        "sfx_trigger": "spike",
+        "sfx_hit": "spike"
+      }
+    },
+    {
+      "id": "surprise_monster",
+      "name": "Surprise Monster",
+      "script": "res://scripts/traps/monster_trap.gd",
+      "category": "surprise",
+      "description": "A monster pops out of the ground right next to you.",
+      "tell": "The ground rumbles first.",
+      "defaults": {
+        "w": 44,
+        "h": 40,
+        "walk": [
+          -180,
+          0
+        ],
+        "speed": 150,
+        "trigger_margin": 90,
+        "delay": 0.15,
+        "sfx_trigger": "monster",
+        "sfx_hit": "monster"
+      }
+    },
+    {
+      "id": "sudden_wall",
+      "name": "Sudden Wall",
+      "script": "res://scripts/traps/moving_wall.gd",
+      "category": "surprise",
+      "description": "A low wall rises out of the floor and blocks the way. Jump over it.",
+      "tell": "A faint line in the floor.",
+      "defaults": {
+        "w": 40,
+        "h": 110,
+        "mode": "trigger",
+        "lethal": false,
+        "to": [
+          0,
+          -110
+        ],
+        "rise_time": 0.1,
+        "trigger_rect": [
+          -120,
+          -140,
+          100,
+          150
+        ],
+        "sfx_trigger": "thud"
+      }
+    },
+    {
+      "id": "falling_trap",
+      "name": "Falling Trap",
+      "script": "res://scripts/traps/falling_rock.gd",
+      "category": "surprise",
+      "description": "Something heavy drops from above.",
+      "tell": "Cracks on the rock.",
+      "defaults": {
+        "radius": 34,
+        "fall": 300,
+        "delay": 0.15,
+        "fall_time": 0.3,
+        "sfx_hit": "thud"
+      }
+    },
+    {
+      "id": "surprise_saw",
+      "name": "Surprise Saw",
+      "script": "res://scripts/traps/moving_saw.gd",
+      "category": "surprise",
+      "description": "A saw flies out of nowhere across the path. Jump over it.",
+      "tell": "The track is drawn on the floor.",
+      "defaults": {
+        "radius": 26,
+        "mode": "trigger",
+        "to": [
+          -420,
+          0
+        ],
+        "speed": 600,
+        "trigger_rect": [
+          -460,
+          -130,
+          200,
+          170
+        ],
+        "sfx_trigger": "whoosh",
+        "sfx_hit": "saw"
+      }
+    },
+    {
+      "id": "visit_trap",
+      "name": "Second Visit Trap",
+      "script": "res://scripts/traps/visit_trap.gd",
+      "category": "surprise",
+      "description": "Safe the first time. A different trap fires each time you come back.",
+      "tell": "None. That is the trick.",
+      "defaults": {
+        "variants": [
+          {
+            "type": "none"
+          },
+          {
+            "type": "sudden_spike",
+            "pos": [
+              60,
+              0
+            ],
+            "params": {
+              "count": 3
+            }
+          },
+          {
+            "type": "surprise_monster",
+            "pos": [
+              120,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

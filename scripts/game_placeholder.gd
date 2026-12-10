@@ -1,6 +1,6 @@
 extends Control
-## TEMPORARY test screen. Real gameplay starts in Phase 2 (player movement).
-## It lets us verify progress saving, unlocking and the Continue button.
+## TEMPORARY test screen. Real levels start in Phase 5/6.
+## It lets us verify progress saving and opens the test rooms.
 
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
@@ -21,7 +21,7 @@ func _ready() -> void:
     add_child(center)
 
     var col := VBoxContainer.new()
-    col.custom_minimum_size = Vector2(620, 0)
+    col.custom_minimum_size = Vector2(780, 0)
     col.add_theme_constant_override("separation", 14)
     center.add_child(col)
 
@@ -29,7 +29,7 @@ func _ready() -> void:
     var world_name := str(GameData.get_world(GameData.get_world_of_level(_level)).get("name", ""))
     col.add_child(UIKit.label(world_name, 28, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 
-    var note := UIKit.label("Gameplay arrives in Phase 2. This screen is only for testing saves.", 22, UIKit.C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+    var note := UIKit.label("Real levels arrive in Phase 5 and 6. This screen is only for testing.", 22, UIKit.C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
     note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     col.add_child(note)
 
@@ -37,19 +37,31 @@ func _ready() -> void:
     col.add_child(_status)
     _update_status("Total deaths: %d" % GameData.total_deaths)
 
-    var die := UIKit.button("TEST: DIE  (+1 death)", "DangerButton", Vector2(0, 72), 26)
+    var row1 := HBoxContainer.new()
+    row1.add_theme_constant_override("separation", 12)
+    col.add_child(row1)
+    var die := UIKit.button("TEST: DIE  (+1 death)", "DangerButton", Vector2(0, 64), 22)
+    die.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     die.pressed.connect(_on_die)
-    col.add_child(die)
-
-    var done := UIKit.button("TEST: COMPLETE LEVEL", "PrimaryButton", Vector2(0, 72), 26)
+    row1.add_child(die)
+    var done := UIKit.button("TEST: COMPLETE LEVEL", "PrimaryButton", Vector2(0, 64), 22)
+    done.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     done.pressed.connect(_on_complete)
-    col.add_child(done)
+    row1.add_child(done)
 
-    var room := UIKit.button("PHASE 2: MOVEMENT TEST ROOM", "", Vector2(0, 68), 22)
+    var row2 := HBoxContainer.new()
+    row2.add_theme_constant_override("separation", 12)
+    col.add_child(row2)
+    var room := UIKit.button("MOVEMENT TEST ROOM", "", Vector2(0, 64), 20)
+    room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     room.pressed.connect(_on_test_room)
-    col.add_child(room)
+    row2.add_child(room)
+    var gallery := UIKit.button("TRAP GALLERY", "", Vector2(0, 64), 20)
+    gallery.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    gallery.pressed.connect(_on_trap_room)
+    row2.add_child(gallery)
 
-    var back := UIKit.button("BACK TO MENU", "", Vector2(0, 68), 24)
+    var back := UIKit.button("BACK TO MENU", "", Vector2(0, 64), 22)
     back.pressed.connect(_on_back)
     col.add_child(back)
 
@@ -75,6 +87,10 @@ func _on_complete() -> void:
 
 func _on_test_room() -> void:
     SceneManager.change_scene(SceneManager.TEST_ROOM)
+
+
+func _on_trap_room() -> void:
+    SceneManager.change_scene(SceneManager.TRAP_ROOM)
 
 
 func _on_back() -> void:

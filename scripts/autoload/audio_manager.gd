@@ -3,11 +3,13 @@ extends Node
 
 const MUSIC_MENU := "res://assets/audio/menu_music.wav"
 const SFX_CLICK := "res://assets/audio/click.wav"
+const SFX_DIR := "res://assets/audio/sfx/"
 
 var _music: AudioStreamPlayer
 var _sfx: AudioStreamPlayer
 var _click_stream: AudioStream = null
 var _wanted_music: String = ""
+var _sfx_cache := {}
 
 
 func _ready() -> void:
@@ -60,6 +62,26 @@ func feedback() -> void:
         _sfx.play()
     if GameData.vibration_on:
         Input.vibrate_handheld(25)
+
+
+## Plays a short sound effect from assets/audio/sfx/<name>.wav. Unknown names are ignored,
+## so traps can already reference sounds that will be added later.
+func play_sfx(sfx_name: String) -> void:
+    if sfx_name == "" or not GameData.sound_on:
+        return
+    var stream: AudioStream = _sfx_cache.get(sfx_name, null)
+    if stream == null:
+        var path := SFX_DIR + sfx_name + ".wav"
+        if not ResourceLoader.exists(path):
+            return
+        stream = load(path) as AudioStream
+        _sfx_cache[sfx_name] = stream
+    var p := AudioStreamPlayer.new()
+    p.stream = stream
+    p.volume_db = -9.0
+    add_child(p)
+    p.finished.connect(p.queue_free)
+    p.play()
 
 
 func _on_music_finished() -> void:

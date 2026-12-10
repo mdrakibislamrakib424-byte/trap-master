@@ -43,6 +43,11 @@ const WALL_JUMP_VELOCITY := Vector2(430.0, -720.0)
 const WALL_COYOTE_TIME := 0.10
 const WALL_JUMP_LOCK := 0.16           # time horizontal input is ignored after a wall jump
 
+const WATER_GRAVITY_MULT := 0.3
+const WATER_MAX_FALL := 220.0
+const WATER_SPEED_MULT := 0.65
+const WATER_STROKE := -430.0           # jump velocity of one swim stroke
+
 const LAND_MIN_SPEED := 120.0
 const RESPAWN_DELAY := 0.35
 
@@ -50,6 +55,14 @@ const RESPAWN_DELAY := 0.35
 var spawn_position := Vector2.ZERO
 var kill_y := 2000.0
 var air_jumps_left := 0
+var kill_top := -100000.0
+var last_death_cause := ""
+
+# set by traps (see scripts/traps)
+var gravity_scale := 1.0     # 1 = normal, -1 = reversed gravity
+var wind := Vector2.ZERO     # extra horizontal acceleration while inside a wind zone
+var surface_grip := 1.0      # < 1 on ice
+var in_water := false
 
 # ------------------------------------------------------------ private state
 var _state := State.IDLE
@@ -76,6 +89,7 @@ var _death_fx: CPUParticles2D
 
 
 func _ready() -> void:
+    add_to_group("player")
     motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED
     floor_snap_length = 10.0
     _build_body()
@@ -158,7 +172,7 @@ func _make_particles(amount: int, lifetime: float, one_shot: bool, color: Color,
 func _physics_process(delta: float) -> void:
     if _state == State.DEAD:
         return
-    if global_position.y > kill_y:
+    if global_position.y > kill_y or global_position.y < kill_top:
         die()
         return
 
@@ -176,13 +190,14 @@ func _physics_process(delta: float) -> void:
         _try_dash(input_x)
 
     var dashing := _dash_time > 0.0
-    var vy_before := velocity.y
+    var vy_before := velocity.y * gravity_scale
 
     if dashing:
         velocity = Vector2(_dash_dir * DASH_SPEED, 0.0)
         _wall_sliding = false
     else:
         _apply_horizontal(input_x, delta, on_floor)
+        velocity.x += wind.x * delta
         _apply_gravity(delta, on_floor, wall_side, input_x)
         _handle_jump()
 
@@ -228,10 +243,11 @@ func _update_timers(delta: float, on_floor: bool, wall_side: int) -> void:
 func _apply_horizontal(input_x: float, delta: float, on_floor: bool) -> void:
     if _wall_jump_lock > 0.0:
         return
-    var accel := GROUND_ACCEL if on_floor else AIR_ACCEL
-    var friction := GROUND_FRICTION if on_floor else AIR_FRICTION
+    var accel := GROUND_ACCEL * surface_grip if on_floor else AIR_ACCEL
+    var friction := GROUND_FRICTION * surface_grip if on_floor else AIR_FRICTION
+    var speed_mult := WATER_SPEED_MULT if in_water else 1.0
     if absf(input_x) > 0.2:
-        velocity.x = move_toward(velocity.x, input_x * RUN_SPEED, accel * delta)
+        velocity.x = move_toward(velocity.x, input_x * RUN_SPEED * speed_mult, accel * delta)
     else:
         velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 
@@ -241,13 +257,19 @@ func _apply_gravity(delta: float, on_floor: bool, wall_side: int, input_x: float
     if on_floor:
         velocity.y = 0.0
         return
+    var rel := velocity.y * gravity_scale     # > 0 means moving toward the floor
     var g := GRAVITY
-    if velocity.y > 0.0:
+    var max_fall := MAX_FALL_SPEED
+    if in_water:
+        g *= WATER_GRAVITY_MULT
+        max_fall = WATER_MAX_FALL
+    elif rel > 0.0:
         g *= FALL_GRAVITY_MULT
-    velocity.y = minf(velocity.y + g * delta, MAX_FALL_SPEED)
-    if wall_side != 0 and velocity.y > 0.0 and _is_pressing_toward(wall_side, input_x):
-        velocity.y = minf(velocity.y, WALL_SLIDE_SPEED)
+    rel = minf(rel + g * delta, max_fall)
+    if wall_side != 0 and rel > 0.0 and _is_pressing_toward(wall_side, input_x):
+        rel = minf(rel, WALL_SLIDE_SPEED)
         _wall_sliding = true
+    velocity.y = rel * gravity_scale
 
 
 func _is_pressing_toward(side: int, input_x: float) -> bool:
@@ -264,6 +286,12 @@ func _get_wall_side() -> int:
 
 # ------------------------------------------------------------ jump
 func _handle_jump() -> void:
+    if in_water:
+        if _jump_buffer > 0.0:
+            velocity.y = WATER_STROKE * gravity_scale
+            _jump_buffer = 0.0
+            jumped.emit("swim")
+        return
     if _jump_buffer > 0.0:
         if _coyote > 0.0:
             _start_jump(JUMP_VELOCITY, "ground")
@@ -272,12 +300,12 @@ func _handle_jump() -> void:
         elif air_jumps_left > 0:
             air_jumps_left -= 1
             _start_jump(DOUBLE_JUMP_VELOCITY, "double")
-    if Input.is_action_just_released("jump") and velocity.y < 0.0:
+    if Input.is_action_just_released("jump") and velocity.y * gravity_scale < 0.0:
         velocity.y *= JUMP_CUT
 
 
 func _start_jump(speed: float, kind: String) -> void:
-    velocity.y = speed
+    velocity.y = speed * gravity_scale
     _coyote = 0.0
     _jump_buffer = 0.0
     _squash(Vector2(0.78, 1.28), 0.22)
@@ -287,7 +315,7 @@ func _start_jump(speed: float, kind: String) -> void:
 
 
 func _start_wall_jump() -> void:
-    velocity = Vector2(-_last_wall_side * WALL_JUMP_VELOCITY.x, WALL_JUMP_VELOCITY.y)
+    velocity = Vector2(-_last_wall_side * WALL_JUMP_VELOCITY.x, WALL_JUMP_VELOCITY.y * gravity_scale)
     _facing = -_last_wall_side
     _wall_jump_lock = WALL_JUMP_LOCK
     _jump_buffer = 0.0
@@ -335,7 +363,7 @@ func _update_state() -> void:
         _state = State.RUN if absf(velocity.x) > 25.0 else State.IDLE
     elif _wall_sliding:
         _state = State.WALL_SLIDE
-    elif velocity.y < 0.0:
+    elif velocity.y * gravity_scale < 0.0:
         _state = State.JUMP
     else:
         _state = State.FALL
@@ -368,6 +396,10 @@ func respawn() -> void:
     _can_dash = true
     _wall_sliding = false
     air_jumps_left = MAX_AIR_JUMPS
+    set_gravity_scale(1.0)
+    wind = Vector2.ZERO
+    surface_grip = 1.0
+    in_water = false
     _shape.disabled = false
     _visual.visible = true
     _visual.scale = Vector2.ONE
@@ -375,6 +407,37 @@ func respawn() -> void:
     _camera.reset_smoothing()
     _state = State.IDLE
     respawned.emit()
+
+
+# ------------------------------------------------------------ API used by traps
+func hurt(cause: String = "") -> void:
+    if _state == State.DEAD:
+        return
+    last_death_cause = cause
+    die()
+
+
+func teleport(pos: Vector2) -> void:
+    global_position = pos
+    velocity = Vector2.ZERO
+    _camera.reset_smoothing()
+
+
+func set_gravity_scale(value: float) -> void:
+    gravity_scale = value
+    up_direction = Vector2(0.0, -value)
+
+
+func set_wind(value: Vector2) -> void:
+    wind = value
+
+
+func set_grip(value: float) -> void:
+    surface_grip = value
+
+
+func set_in_water(value: bool) -> void:
+    in_water = value
 
 
 # ------------------------------------------------------------ helpers for rooms / HUD
@@ -413,6 +476,8 @@ func _draw_visual() -> void:
     _visual.draw_rect(r, Color(0, 0, 0, 0.6), false, 3.0)
     var fx := 4.0 * _facing
     var pupil_shift := 5.0 if _facing > 0 else 1.0
+    var eye_y := -44.0 if gravity_scale > 0.0 else -25.0
+    var pupil_y := -41.0 if gravity_scale > 0.0 else -23.0
     for ex in [-12.0, 3.0]:
-        _visual.draw_rect(Rect2(ex + fx, -44.0, 11.0, 13.0), Color.WHITE)
-        _visual.draw_rect(Rect2(ex + fx + pupil_shift, -41.0, 5.0, 8.0), Color(0.08, 0.08, 0.14))
+        _visual.draw_rect(Rect2(ex + fx, eye_y, 11.0, 13.0), Color.WHITE)
+        _visual.draw_rect(Rect2(ex + fx + pupil_shift, pupil_y, 5.0, 8.0), Color(0.08, 0.08, 0.14))
