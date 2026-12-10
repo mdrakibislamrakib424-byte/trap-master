@@ -1,20 +1,50 @@
 extends Node2D
-## Base class for playable rooms and levels (Phase 4).
-## Builds the world, the player, the HUD and the touch controls. A subclass only describes
-## the level by overriding the virtual methods below and calling place_trap() / add_sign() etc.
-## Whenever the player respawns, every trap is reset automatically.
+## Base class for playable rooms and levels (Phase 4 + 5).
+##
+## Builds the world, the player, the HUD and the touch controls, and provides everything a
+## real level needs:
+##   - checkpoints (saved per level), instant retry with unlimited lives
+##   - pause menu: resume, retry from checkpoint, restart level, controls, music/sound, quit
+##   - optional hints (button appears after several deaths in the same section)
+##   - funny death message, death counter and rage meter
+## A level only describes itself by overriding the virtual methods below and calling
+## place_trap() / add_checkpoint() / add_sign() from _populate().
 
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const PlayerScript = preload("res://scripts/player/player.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const TrapFactory = preload("res://scripts/traps/trap_factory.gd")
+const CheckpointScript = preload("res://scripts/levels/checkpoint.gd")
+const DeathMessages = preload("res://scripts/levels/death_messages.gd")
+const RageMeter = preload("res://scripts/ui/rage_meter.gd")
+
+const HINT_AFTER_DEATHS := 5      # deaths in one section before the HINT button appears
+const RAGE_MAX_DEATHS := 10       # deaths in one section that fill the rage meter
+const ALMOST_DISTANCE := 260.0    # "Almost Made It!" when the next checkpoint is this close
 
 var player: PlayerScript
 var world: Node2D
 
+var _deaths := 0                  # deaths in this play session of the level
+var _section_deaths := 0          # deaths since the last checkpoint
+var _current_cp := 0              # 0 = level start
+var _checkpoint_nodes: Array = []
+var _paused := false
+var _reset_armed := false
+
+var _touch: Control = null
+var _death_label: Label = null
+var _rage: Control = null
 var _debug: Label = null
-var _deaths := 0
-var _checkpoints: Array = []
+var _hint_btn: Button = null
+var _banner_box: Control = null
+var _banner: Label = null
+var _banner_sub: Label = null
+var _banner_tween: Tween = null
+var _hint_panel: Control = null
+var _hint_label: Label = null
+var _hint_tween: Tween = null
+var _pause_layer: CanvasLayer = null
 
 
 # ------------------------------------------------------------------ virtual methods
@@ -40,6 +70,36 @@ func _populate(_parent: Node2D) -> void:
     pass
 
 
+## Key used to save the last checkpoint of this level.
+func level_key() -> String:
+    return scene_file_path.get_file().get_basename()
+
+
+## Real levels save their checkpoint progress.
+func _uses_save() -> bool:
+    return false
+
+
+## Real levels add their deaths to the player's total statistics.
+func _counts_stats() -> bool:
+    return false
+
+
+## Shows the developer info (state, speed, FPS) in the HUD.
+func _show_debug() -> bool:
+    return false
+
+
+## Hint text for the section that starts at checkpoint `index` (0 = level start).
+func _hint_for_checkpoint(_index: int) -> String:
+    return "Watch the traps carefully and try a different timing."
+
+
+## Scene opened by "Quit to menu".
+func _quit_scene() -> String:
+    return SceneManager.GAME
+
+
 # ------------------------------------------------------------------ setup
 func _ready() -> void:
     _build_background()
@@ -52,7 +112,13 @@ func _ready() -> void:
     _populate(world)
     _build_player()
     _build_hud()
+    _restore_progress()
     SceneManager.back_requested.connect(_on_back)
+
+
+func _exit_tree() -> void:
+    if get_tree() != null:
+        get_tree().paused = false
 
 
 func _build_background() -> void:
@@ -121,39 +187,55 @@ func add_sign(parent: Node, pos: Vector2, text: String, size: int = 22) -> void:
     parent.add_child(l)
 
 
+## Checkpoints are numbered 1, 2, 3... in the order they are added.
 func add_checkpoint(parent: Node, pos: Vector2) -> void:
-    var area := Area2D.new()
-    area.position = pos
-    var cs := CollisionShape2D.new()
-    var shape := RectangleShape2D.new()
-    shape.size = Vector2(60.0, 120.0)
-    cs.shape = shape
-    cs.position = Vector2(0.0, -60.0)
-    area.add_child(cs)
-
-    var vis := Node2D.new()
-    area.add_child(vis)
-    var entry := {"pos": pos, "vis": vis, "active": false}
-    _checkpoints.append(entry)
-    vis.draw.connect(func() -> void:
-        var c := Color("5ad1ff") if entry["active"] else Color("6b6f99")
-        vis.draw_line(Vector2(0.0, 0.0), Vector2(0.0, -90.0), c, 5.0)
-        vis.draw_colored_polygon(PackedVector2Array([Vector2(0.0, -90.0), Vector2(46.0, -74.0), Vector2(0.0, -58.0)]), c)
-    )
-    area.body_entered.connect(func(body: Node2D) -> void:
-        if body == player:
-            _activate_checkpoint(entry)
-    )
-    parent.add_child(area)
+    var cp := CheckpointScript.new()
+    cp.index = _checkpoint_nodes.size() + 1
+    cp.position = pos
+    cp.touched.connect(_on_checkpoint_touched)
+    parent.add_child(cp)
+    _checkpoint_nodes.append(cp)
 
 
-func _activate_checkpoint(entry: Dictionary) -> void:
-    for e in _checkpoints:
-        e["active"] = false
-        (e["vis"] as Node2D).queue_redraw()
-    entry["active"] = true
-    (entry["vis"] as Node2D).queue_redraw()
-    player.spawn_position = entry["pos"]
+# ------------------------------------------------------------------ checkpoints + progress
+func _on_checkpoint_touched(cp: Area2D) -> void:
+    if cp.index > _current_cp:
+        _set_checkpoint(cp.index, true)
+
+
+## index 0 = level start. `announce` plays the effect and saves the progress.
+func _set_checkpoint(index: int, announce: bool) -> void:
+    _current_cp = index
+    for c in _checkpoint_nodes:
+        c.set_active(c.index == index, announce and c.index == index)
+    if index > 0 and index <= _checkpoint_nodes.size():
+        player.spawn_position = (_checkpoint_nodes[index - 1] as Node2D).position
+    else:
+        player.spawn_position = _spawn_point()
+    _section_deaths = 0
+    if announce and _uses_save():
+        GameData.set_checkpoint(level_key(), index)
+    _update_hud()
+
+
+func _restore_progress() -> void:
+    if not _uses_save():
+        return
+    var saved := GameData.get_checkpoint(level_key())
+    if saved <= 0 or saved > _checkpoint_nodes.size():
+        return
+    _set_checkpoint(saved, false)
+    player.global_position = player.spawn_position
+    player.respawn()
+    _show_banner(DeathMessages.welcome_back(), "Continuing from checkpoint %d" % saved)
+
+
+func _restart_level() -> void:
+    _resume()
+    _set_checkpoint(0, false)
+    if _uses_save():
+        GameData.set_checkpoint(level_key(), 0)
+    player.respawn()
 
 
 # ------------------------------------------------------------------ player + HUD
@@ -180,8 +262,11 @@ func _build_hud() -> void:
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     hud.add_child(root)
-    root.add_child(TouchControls.new())
 
+    _touch = TouchControls.new()
+    root.add_child(_touch)
+
+    # top bar: deaths + rage on the left, hint + pause on the right
     var margin := MarginContainer.new()
     margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -196,25 +281,73 @@ func _build_hud() -> void:
     bar.add_theme_constant_override("separation", 12)
     margin.add_child(bar)
 
-    _debug = UIKit.outlined(UIKit.label("", 19, Color(1, 1, 1, 0.9)), 5)
-    _debug.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    _debug.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-    bar.add_child(_debug)
+    var left := VBoxContainer.new()
+    left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+    left.add_theme_constant_override("separation", 6)
+    bar.add_child(left)
 
-    var respawn := UIKit.button("RESPAWN", "", Vector2(170, 56), 20)
-    respawn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-    respawn.pressed.connect(_on_respawn_pressed)
-    bar.add_child(respawn)
+    _death_label = UIKit.outlined(UIKit.label("DEATHS  0", 24, Color.WHITE), 6)
+    left.add_child(_death_label)
+    _rage = RageMeter.new()
+    _rage.custom_minimum_size = Vector2(260, 26)
+    left.add_child(_rage)
+    if _show_debug():
+        _debug = UIKit.outlined(UIKit.label("", 18, Color(1, 1, 1, 0.85)), 5)
+        left.add_child(_debug)
 
-    var controls := UIKit.button("CONTROLS", "", Vector2(170, 56), 20)
-    controls.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-    controls.pressed.connect(_on_controls_pressed)
-    bar.add_child(controls)
+    _hint_btn = UIKit.button("HINT", "PrimaryButton", Vector2(130, 56), 20)
+    _hint_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+    _hint_btn.visible = false
+    _hint_btn.pressed.connect(_show_hint)
+    bar.add_child(_hint_btn)
 
-    var back := UIKit.button("BACK", "", Vector2(130, 56), 20)
-    back.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-    back.pressed.connect(_on_back)
-    bar.add_child(back)
+    var pause_btn := UIKit.button("PAUSE", "", Vector2(130, 56), 20)
+    pause_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+    pause_btn.pressed.connect(_pause)
+    bar.add_child(pause_btn)
+
+    # funny death message
+    _banner_box = VBoxContainer.new()
+    _banner_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _banner_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+    _banner_box.offset_top = 96.0
+    _banner_box.modulate.a = 0.0
+    root.add_child(_banner_box)
+    _banner = UIKit.outlined(UIKit.label("", 60, Color("ffc857"), HORIZONTAL_ALIGNMENT_CENTER), 10)
+    _banner_box.add_child(_banner)
+    _banner_sub = UIKit.outlined(UIKit.label("", 24, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER), 6)
+    _banner_box.add_child(_banner_sub)
+
+    # hint text
+    var hint_center := CenterContainer.new()
+    hint_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hint_center.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+    hint_center.offset_top = 250.0
+    root.add_child(hint_center)
+    var panel := PanelContainer.new()
+    panel.custom_minimum_size = Vector2(760, 0)
+    panel.visible = false
+    hint_center.add_child(panel)
+    _hint_panel = panel
+    _hint_label = UIKit.label("", 24, UIKit.C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+    _hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    panel.add_child(_hint_label)
+
+    _update_hud()
+
+
+func _update_hud() -> void:
+    if _death_label == null:
+        return
+    _death_label.text = "DEATHS  %d" % _deaths
+    _rage.set_value(_rage_value())
+    _hint_btn.visible = _section_deaths >= HINT_AFTER_DEATHS
+
+
+func _rage_value() -> float:
+    return clampf(float(_section_deaths) / float(RAGE_MAX_DEATHS), 0.0, 1.0)
 
 
 func _process(_delta: float) -> void:
@@ -222,28 +355,202 @@ func _process(_delta: float) -> void:
         return
     var cause := player.last_death_cause if player.last_death_cause != "" else "-"
     var dash_text := "READY" if player.dash_ready() else "wait"
-    _debug.text = "STATE  %s\nSPEED  %d, %d\nAIR JUMPS  %d    DASH  %s\nDEATHS  %d    FPS  %d\nKILLED BY  %s" % [
+    _debug.text = "STATE  %s    SPEED  %d, %d\nAIR JUMPS  %d    DASH  %s    FPS  %d\nCHECKPOINT  %d    KILLED BY  %s" % [
         player.state_name(), int(player.velocity.x), int(player.velocity.y),
-        player.air_jumps_left, dash_text, _deaths, int(Engine.get_frames_per_second()), cause,
+        player.air_jumps_left, dash_text, int(Engine.get_frames_per_second()), _current_cp, cause,
     ]
 
 
+# ------------------------------------------------------------------ death + messages
 func _on_player_died() -> void:
     _deaths += 1
+    _section_deaths += 1
+    if _counts_stats():
+        GameData.add_death()
+    var cause := player.last_death_cause
+    _show_banner(DeathMessages.pick(cause, _is_almost(), _rage_value()), _cause_text(cause))
+    _update_hud()
 
 
 func _on_player_respawned() -> void:
     get_tree().call_group("traps", "reset_trap")
 
 
-func _on_respawn_pressed() -> void:
+## True when the player died shortly before the next checkpoint.
+func _is_almost() -> bool:
+    for c in _checkpoint_nodes:
+        if c.index > _current_cp:
+            var dx: float = (c as Node2D).position.x - player.global_position.x
+            return dx > 0.0 and dx < ALMOST_DISTANCE
+    return false
+
+
+func _cause_text(cause: String) -> String:
+    if cause == "":
+        return ""
+    var def := TrapFactory.definition(cause)
+    if not def.is_empty():
+        return "Killed by: " + str(def.get("name", cause))
+    match cause:
+        "fall":
+            return "Killed by: Gravity"
+        "void":
+            return "Killed by: The Void"
+        "spikes":
+            return "Killed by: Spikes"
+    return "Killed by: " + cause
+
+
+func _show_banner(text: String, sub: String) -> void:
+    _banner.text = text
+    _banner_sub.text = sub
+    if _banner_tween != null and _banner_tween.is_valid():
+        _banner_tween.kill()
+    _banner_box.modulate.a = 0.0
+    _banner_tween = create_tween()
+    _banner_tween.tween_property(_banner_box, "modulate:a", 1.0, 0.08)
+    _banner_tween.tween_interval(1.3)
+    _banner_tween.tween_property(_banner_box, "modulate:a", 0.0, 0.4)
+
+
+# ------------------------------------------------------------------ hints
+func _show_hint() -> void:
+    _hint_label.text = "HINT:  " + _hint_for_checkpoint(_current_cp)
+    _hint_panel.visible = true
+    if _hint_tween != null and _hint_tween.is_valid():
+        _hint_tween.kill()
+    _hint_tween = create_tween()
+    _hint_tween.tween_interval(8.0)
+    _hint_tween.tween_callback(func() -> void: _hint_panel.visible = false)
+
+
+# ------------------------------------------------------------------ pause menu
+func _pause() -> void:
+    if _paused or player == null:
+        return
+    _paused = true
+    _reset_armed = false
+    _touch.release_all()
+    get_tree().paused = true
+
+    _pause_layer = CanvasLayer.new()
+    _pause_layer.layer = 50
+    _pause_layer.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+    add_child(_pause_layer)
+    var host := Control.new()
+    host.theme = UIKit.get_theme()
+    host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _pause_layer.add_child(host)
+
+    var d: Dictionary = UIKit.make_modal(host, "PAUSED", 680.0, "RESUME", _resume)
+    var c: VBoxContainer = d["content"]
+    c.add_theme_constant_override("separation", 10)
+
+    var hint := UIKit.button("HINT", "", Vector2(0, 58), 22)
+    hint.pressed.connect(_on_pause_hint)
+    c.add_child(hint)
+
+    var retry := UIKit.button("RETRY FROM CHECKPOINT", "", Vector2(0, 58), 22)
+    retry.pressed.connect(_on_pause_retry)
+    c.add_child(retry)
+
+    var restart := UIKit.button("RESTART LEVEL", "DangerButton", Vector2(0, 58), 22)
+    restart.pressed.connect(_on_pause_restart.bind(restart))
+    c.add_child(restart)
+
+    var controls := UIKit.button("CUSTOMIZE CONTROLS", "", Vector2(0, 58), 22)
+    controls.pressed.connect(_on_controls_pressed)
+    c.add_child(controls)
+
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 10)
+    row.add_child(_toggle("MUSIC", GameData.music_on, _set_music))
+    row.add_child(_toggle("SOUND", GameData.sound_on, _set_sound))
+    c.add_child(row)
+
+    var quit := UIKit.button("QUIT TO MENU", "", Vector2(0, 58), 22)
+    quit.pressed.connect(_on_pause_quit)
+    c.add_child(quit)
+
+
+func _resume() -> void:
+    if not _paused:
+        return
+    _paused = false
+    if _pause_layer != null:
+        _pause_layer.queue_free()
+        _pause_layer = null
+    get_tree().paused = false
+
+
+func _toggle(label_text: String, value: bool, on_change: Callable) -> Button:
+    var b := UIKit.button("%s %s" % [label_text, "ON" if value else "OFF"], "ToggleButton", Vector2(0, 58), 20)
+    b.toggle_mode = true
+    b.button_pressed = value
+    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    b.toggled.connect(func(on: bool) -> void:
+        b.text = "%s %s" % [label_text, "ON" if on else "OFF"]
+        on_change.call(on)
+    )
+    return b
+
+
+func _set_music(on: bool) -> void:
+    GameData.music_on = on
+    GameData.save_data()
+    AudioManager.apply_settings()
+
+
+func _set_sound(on: bool) -> void:
+    GameData.sound_on = on
+    GameData.save_data()
+
+
+func _on_pause_hint() -> void:
+    _resume()
+    _show_hint()
+
+
+func _on_pause_retry() -> void:
+    _resume()
     player.respawn()
+
+
+func _on_pause_restart(btn: Button) -> void:
+    if not _reset_armed:
+        _reset_armed = true
+        btn.text = "TAP AGAIN TO CONFIRM"
+        get_tree().create_timer(3.0, true).timeout.connect(func() -> void:
+            _reset_armed = false
+            if is_instance_valid(btn):
+                btn.text = "RESTART LEVEL"
+        )
+    else:
+        _reset_armed = false
+        _restart_level()
 
 
 func _on_controls_pressed() -> void:
     GameData.controls_return_scene = scene_file_path
+    get_tree().paused = false
     SceneManager.change_scene(SceneManager.CONTROLS_EDITOR)
 
 
+func _on_pause_quit() -> void:
+    get_tree().paused = false
+    SceneManager.change_scene(_quit_scene())
+
+
 func _on_back() -> void:
-    SceneManager.change_scene(SceneManager.GAME)
+    if _paused:
+        _resume()
+    else:
+        _pause()
+
+
+## Pause automatically when the app goes to the background.
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+        if is_inside_tree() and player != null:
+            _pause()

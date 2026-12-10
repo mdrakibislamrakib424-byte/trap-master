@@ -43,6 +43,29 @@ const S_JUMP_TRIGGER := 32
 const S_END := 33
 
 
+var _section_traps := {}   # section index -> trap id (used for the hints)
+
+
+func _uses_save() -> bool:
+    return true   # the gallery is long, so it remembers the last checkpoint
+
+
+func _counts_stats() -> bool:
+    return false  # test deaths must not change the player's statistics
+
+
+func _show_debug() -> bool:
+    return true
+
+
+func _hint_for_checkpoint(index: int) -> String:
+    var id := str(_section_traps.get(index - 1, ""))
+    if id == "":
+        return "Walk to the right. Every section teaches one trap."
+    var def := TrapFactory.definition(id)
+    return "%s. %s  Hint: %s" % [def.get("name", id), def.get("description", ""), def.get("tell", "")]
+
+
 func _x(section: int, offset: float = 0.0) -> float:
     return section * SECTION + offset
 
@@ -211,6 +234,7 @@ func _populate(parent: Node2D) -> void:
 
 ## Sign with the trap name and its "tell" (the small hint that makes the trap fair).
 func _label(parent: Node, section: int, id: String) -> void:
+    _section_traps[section] = id
     var def := TrapFactory.definition(id)
     add_sign(parent, Vector2(_x(section, 20.0), 395.0), str(def.get("name", id)).to_upper(), 24)
     add_sign(parent, Vector2(_x(section, 20.0), 430.0), "Hint: " + str(def.get("tell", "")), 18)

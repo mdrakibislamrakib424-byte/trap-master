@@ -29,6 +29,7 @@ var worlds: Array = []
 # Progress
 var completed_levels: Array = []
 var total_deaths: int = 0
+var level_checkpoints: Dictionary = {}   # level key -> last checkpoint index (absent = start)
 var last_level: int = 0          # 0 = never played
 var current_world: int = 1
 var selected_level: int = 1      # level the game scene should load
@@ -153,6 +154,7 @@ func add_death() -> void:
 func reset_progress() -> void:
     completed_levels.clear()
     total_deaths = 0
+    level_checkpoints.clear()
     last_level = 0
     current_world = 1
     selected_level = 1
@@ -173,6 +175,7 @@ func save_data() -> void:
             "vibration_on": vibration_on,
             "language": language,
         },
+        "level_checkpoints": level_checkpoints,
         "controls": {
             "scale": controls_scale,
             "opacity": controls_opacity,
@@ -223,6 +226,15 @@ func load_data() -> void:
         language = str(sd.get("language", "en"))
 
     _load_controls(d.get("controls", {}))
+
+    level_checkpoints.clear()
+    var lc: Variant = d.get("level_checkpoints", {})
+    if typeof(lc) == TYPE_DICTIONARY:
+        var lcd: Dictionary = lc
+        for key in lcd:
+            var idx := int(lcd[key])
+            if idx > 0 and idx < 10000:
+                level_checkpoints[str(key)] = idx
 
 
 # ---------------------------------------------------------------- controls settings
@@ -277,3 +289,16 @@ func _load_controls(raw: Variant) -> void:
             "x": clampf(float(e.get("x", 100.0)), 0.0, 2400.0),
             "y": clampf(float(e.get("y", 100.0)), 0.0, 1200.0),
         }
+
+
+# ---------------------------------------------------------------- level checkpoints
+func get_checkpoint(key: String) -> int:
+    return int(level_checkpoints.get(key, 0))
+
+
+func set_checkpoint(key: String, index: int) -> void:
+    if index <= 0:
+        level_checkpoints.erase(key)
+    else:
+        level_checkpoints[key] = index
+    save_data()

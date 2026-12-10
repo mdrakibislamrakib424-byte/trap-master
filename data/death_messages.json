@@ -1,0 +1,140 @@
+{
+  "default": [
+    "Nice Try!",
+    "Not Your Lucky Day!",
+    "Trust Nobody!",
+    "Ouch!",
+    "That Looked Easy!",
+    "Better Luck Next Time!",
+    "Oops!",
+    "So That Happened!"
+  ],
+  "almost": [
+    "Almost Made It!",
+    "So Close!",
+    "Just One Step More!",
+    "You Were Right There!"
+  ],
+  "rage": [
+    "Take a Deep Breath!",
+    "You Can Do This!",
+    "Stay Calm!",
+    "Try a Different Way!",
+    "Need a Hint?"
+  ],
+  "welcome_back": [
+    "Welcome Back!",
+    "Ready to Try Again?",
+    "Good to See You Again!"
+  ],
+  "causes": {
+    "fake_door": [
+      "The Door Was Lying!",
+      "That Door Was Not an Exit!"
+    ],
+    "fake_exit": [
+      "That Was Not the Exit!",
+      "The Exit Was Lying!"
+    ],
+    "fake_ground": [
+      "The Floor Hates You!",
+      "Floors Are Overrated!"
+    ],
+    "fake_checkpoint": [
+      "That Flag Lied to You!",
+      "Never Trust a Flag!"
+    ],
+    "fake_safe_zone": [
+      "Safe? Never!",
+      "Nobody Is Safe Here!"
+    ],
+    "hidden_spike": [
+      "Trust Nobody!",
+      "Surprise!"
+    ],
+    "sudden_spike": [
+      "Trust Nobody!",
+      "Pointy Surprise!"
+    ],
+    "invisible_trap": [
+      "You Could Not See It, Right?",
+      "Invisible Does Not Mean Harmless!"
+    ],
+    "moving_saw": [
+      "Saw You Coming!",
+      "That Was Sharp!"
+    ],
+    "surprise_saw": [
+      "Where Did That Come From?",
+      "That Was Sharp!"
+    ],
+    "laser_trap": [
+      "Laser-Focused!",
+      "Zapped!"
+    ],
+    "electric_trap": [
+      "Shocking!",
+      "That Was Electrifying!"
+    ],
+    "time_bomb": [
+      "Boom!",
+      "Tick Tock Boom!"
+    ],
+    "crushing_trap": [
+      "Flattened!",
+      "Pancake Time!"
+    ],
+    "falling_ceiling": [
+      "Look Up Next Time!",
+      "The Ceiling Hates You!"
+    ],
+    "falling_rock": [
+      "Rock and Roll!",
+      "Look Up Next Time!"
+    ],
+    "falling_trap": [
+      "Look Up Next Time!",
+      "Gravity Strikes Again!"
+    ],
+    "monster_trap": [
+      "Monster Hugs Hurt!",
+      "Chomp!"
+    ],
+    "surprise_monster": [
+      "Monster Hugs Hurt!",
+      "Surprise Chomp!"
+    ],
+    "water_trap": [
+      "Glub Glub!",
+      "Out of Air!"
+    ],
+    "clone_trap": [
+      "Your Shadow Got You!",
+      "Do Not Look Back!"
+    ],
+    "moving_wall": [
+      "Wall Hug!",
+      "Bonk!"
+    ],
+    "sudden_wall": [
+      "Where Did That Wall Come From?",
+      "Bonk!"
+    ],
+    "moving_spikes": [
+      "Pointy Slider!",
+      "Do Not Touch the Slider!"
+    ],
+    "spikes": [
+      "Spikes Are Pointy!",
+      "Ouch!"
+    ],
+    "fall": [
+      "Gravity Wins!",
+      "Mind the Gap!"
+    ],
+    "void": [
+      "You Left the World!",
+      "Gravity Wins!"
+    ]
+  }
+}

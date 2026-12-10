@@ -134,7 +134,7 @@ func new_tween() -> Tween:
 ## Runs `fn` after `seconds`, unless the trap was reset in the meantime.
 func after(seconds: float, fn: Callable) -> void:
     var gen := _gen
-    get_tree().create_timer(seconds).timeout.connect(func() -> void:
+    get_tree().create_timer(seconds, false).timeout.connect(func() -> void:
         if gen == _gen and is_inside_tree():
             fn.call()
     )

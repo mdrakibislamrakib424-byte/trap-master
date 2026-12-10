@@ -81,6 +81,11 @@ func _unhold(action: String) -> void:
         queue_redraw()
 
 
+## Releases every held button (used when the game is paused).
+func release_all() -> void:
+    _release_all()
+
+
 func _release_all() -> void:
     for action in _counts:
         if int(_counts[action]) > 0:

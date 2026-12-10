@@ -11,6 +11,29 @@ signal jumped(kind: String)
 signal dashed
 
 enum State { IDLE, RUN, JUMP, FALL, WALL_SLIDE, DASH, DEAD }
+enum DeathStyle { BURST, SPIN, PANCAKE, GHOST, POP }
+
+# Funny death animations. Some traps always use the matching style, others pick at random.
+const DEATH_STYLE_BY_CAUSE := {
+    "crushing_trap": DeathStyle.PANCAKE,
+    "falling_ceiling": DeathStyle.PANCAKE,
+    "falling_rock": DeathStyle.PANCAKE,
+    "falling_trap": DeathStyle.PANCAKE,
+    "water_trap": DeathStyle.GHOST,
+    "electric_trap": DeathStyle.POP,
+    "laser_trap": DeathStyle.POP,
+    "time_bomb": DeathStyle.SPIN,
+    "fake_exit": DeathStyle.SPIN,
+    "fall": DeathStyle.SPIN,
+    "void": DeathStyle.SPIN,
+}
+const DEATH_SOUNDS := {
+    DeathStyle.BURST: ["death_bonk", "death_pop"],
+    DeathStyle.SPIN: ["death_fall", "death_boing"],
+    DeathStyle.PANCAKE: ["death_squeak"],
+    DeathStyle.GHOST: ["death_wah"],
+    DeathStyle.POP: ["death_pop"],
+}
 
 # ------------------------------------------------------------ tuning (px, seconds)
 const BODY_SIZE := Vector2(36.0, 56.0)
@@ -57,6 +80,7 @@ var kill_y := 2000.0
 var air_jumps_left := 0
 var kill_top := -100000.0
 var last_death_cause := ""
+var respawn_delay := 0.35
 
 # set by traps (see scripts/traps)
 var gravity_scale := 1.0     # 1 = normal, -1 = reversed gravity
@@ -86,6 +110,8 @@ var _squash_tween: Tween
 var _dust: CPUParticles2D
 var _trail: CPUParticles2D
 var _death_fx: CPUParticles2D
+var _death_tween: Tween = null
+var _pending_cause := ""
 
 
 func _ready() -> void:
@@ -172,8 +198,11 @@ func _make_particles(amount: int, lifetime: float, one_shot: bool, color: Color,
 func _physics_process(delta: float) -> void:
     if _state == State.DEAD:
         return
-    if global_position.y > kill_y or global_position.y < kill_top:
-        die()
+    if global_position.y > kill_y:
+        hurt("fall")
+        return
+    if global_position.y < kill_top:
+        hurt("void")
         return
 
     var on_floor := is_on_floor()
@@ -374,13 +403,57 @@ func die() -> void:
     if _state == State.DEAD:
         return
     _state = State.DEAD
+    last_death_cause = _pending_cause
+    _pending_cause = ""
     velocity = Vector2.ZERO
-    _visual.visible = false
     _trail.emitting = false
-    _death_fx.restart()
+    if _squash_tween != null and _squash_tween.is_valid():
+        _squash_tween.kill()
     _shape.set_deferred("disabled", true)
+    _play_death(_pick_death_style(last_death_cause))
     died.emit()
+    _respawn_timer.wait_time = respawn_delay
     _respawn_timer.start()
+
+
+func _pick_death_style(cause: String) -> int:
+    if DEATH_STYLE_BY_CAUSE.has(cause):
+        return int(DEATH_STYLE_BY_CAUSE[cause])
+    return randi() % 5
+
+
+func _play_death(style: int) -> void:
+    if _death_tween != null and _death_tween.is_valid():
+        _death_tween.kill()
+    var sounds: Array = DEATH_SOUNDS.get(style, ["death_bonk"])
+    AudioManager.play_sfx(str(sounds[randi() % sounds.size()]))
+    var dir := float(gravity_scale)
+    var tw := create_tween()
+    _death_tween = tw
+    match style:
+        DeathStyle.SPIN:
+            tw.set_parallel(true)
+            tw.tween_property(_visual, "rotation", 6.5 * float(_facing), 0.6)
+            tw.tween_property(_visual, "position:y", 520.0 * dir, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+            tw.tween_property(_visual, "modulate:a", 0.0, 0.6)
+        DeathStyle.PANCAKE:
+            tw.tween_property(_visual, "scale", Vector2(1.8, 0.1), 0.08)
+            tw.tween_interval(0.22)
+            tw.tween_property(_visual, "modulate:a", 0.0, 0.1)
+        DeathStyle.GHOST:
+            tw.set_parallel(true)
+            tw.tween_property(_visual, "position:y", -110.0 * dir, 0.45)
+            tw.tween_property(_visual, "scale", Vector2(0.8, 1.25), 0.45)
+            tw.tween_property(_visual, "modulate:a", 0.0, 0.45)
+        DeathStyle.POP:
+            tw.tween_property(_visual, "scale", Vector2(1.8, 1.8), 0.1)
+            tw.tween_callback(func() -> void:
+                _visual.visible = false
+                _death_fx.restart()
+            )
+        _:
+            _visual.visible = false
+            _death_fx.restart()
 
 
 func respawn() -> void:
@@ -401,11 +474,18 @@ func respawn() -> void:
     surface_grip = 1.0
     in_water = false
     _shape.disabled = false
+    if _death_tween != null and _death_tween.is_valid():
+        _death_tween.kill()
     _visual.visible = true
     _visual.scale = Vector2.ONE
+    _visual.rotation = 0.0
+    _visual.position = Vector2.ZERO
+    _visual.modulate = Color.WHITE
     _camera.offset.x = 0.0
     _camera.reset_smoothing()
     _state = State.IDLE
+    _squash(Vector2(0.6, 1.4), 0.25)
+    AudioManager.play_sfx("respawn")
     respawned.emit()
 
 
@@ -413,7 +493,7 @@ func respawn() -> void:
 func hurt(cause: String = "") -> void:
     if _state == State.DEAD:
         return
-    last_death_cause = cause
+    _pending_cause = cause
     die()
 
 
