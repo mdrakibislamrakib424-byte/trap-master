@@ -30,6 +30,7 @@ var worlds: Array = []
 var completed_levels: Array = []
 var total_deaths: int = 0
 var level_checkpoints: Dictionary = {}   # level key -> last checkpoint index (absent = start)
+var best_times: Dictionary = {}          # level number (as text) -> best time in seconds
 var last_level: int = 0          # 0 = never played
 var current_world: int = 1
 var selected_level: int = 1      # level the game scene should load
@@ -154,6 +155,7 @@ func add_death() -> void:
 func reset_progress() -> void:
     completed_levels.clear()
     total_deaths = 0
+    best_times.clear()
     level_checkpoints.clear()
     last_level = 0
     current_world = 1
@@ -176,6 +178,7 @@ func save_data() -> void:
             "language": language,
         },
         "level_checkpoints": level_checkpoints,
+        "best_times": best_times,
         "controls": {
             "scale": controls_scale,
             "opacity": controls_opacity,
@@ -226,6 +229,15 @@ func load_data() -> void:
         language = str(sd.get("language", "en"))
 
     _load_controls(d.get("controls", {}))
+
+    best_times.clear()
+    var bt: Variant = d.get("best_times", {})
+    if typeof(bt) == TYPE_DICTIONARY:
+        var btd: Dictionary = bt
+        for key in btd:
+            var secs := float(btd[key])
+            if secs > 0.0 and secs < 360000.0:
+                best_times[str(key)] = secs
 
     level_checkpoints.clear()
     var lc: Variant = d.get("level_checkpoints", {})
@@ -302,3 +314,19 @@ func set_checkpoint(key: String, index: int) -> void:
     else:
         level_checkpoints[key] = index
     save_data()
+
+
+# ---------------------------------------------------------------- best times
+func get_best_time(level: int) -> float:
+    return float(best_times.get(str(level), 0.0))
+
+
+## Stores the time if it is the first one or faster than the old record. Returns true if stored.
+func record_time(level: int, seconds: float) -> bool:
+    var key := str(level)
+    var old := float(best_times.get(key, 0.0))
+    if old <= 0.0 or seconds < old:
+        best_times[key] = snappedf(seconds, 0.01)
+        save_data()
+        return true
+    return false

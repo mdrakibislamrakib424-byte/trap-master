@@ -186,15 +186,13 @@ func _coming_soon(title: String, phase: String, description: String) -> void:
 
 # ------------------------------------------------------------------ actions
 func _on_play() -> void:
-    GameData.selected_level = GameData.highest_unlocked_level()
-    SceneManager.change_scene(SceneManager.GAME)
+    SceneManager.play_level(GameData.highest_unlocked_level())
 
 
 func _on_continue() -> void:
     if GameData.last_level <= 0:
         return
-    GameData.selected_level = GameData.last_level
-    SceneManager.change_scene(SceneManager.GAME)
+    SceneManager.play_level(GameData.last_level)
 
 
 func _on_select_level() -> void:

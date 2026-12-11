@@ -1,0 +1,161 @@
+{
+ "id": 3,
+ "name": "Do Not Trust the Floor",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4864,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  3860,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   1300,
+   500
+  ],
+  [
+   900,
+   600,
+   128,
+   40
+  ],
+  [
+   1156,
+   600,
+   128,
+   40
+  ],
+  [
+   1412,
+   600,
+   128,
+   40
+  ],
+  [
+   1668,
+   600,
+   932,
+   500
+  ],
+  [
+   2728,
+   600,
+   128,
+   40
+  ],
+  [
+   2984,
+   600,
+   128,
+   40
+  ],
+  [
+   3240,
+   600,
+   128,
+   40
+  ],
+  [
+   3368,
+   600,
+   732,
+   500
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1740,
+   600
+  ],
+  [
+   3440,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "fake_ground",
+   "pos": [
+    1028,
+    600
+   ],
+   "params": {
+    "w": 128,
+    "h": 40
+   }
+  },
+  {
+   "type": "fake_ground",
+   "pos": [
+    1284,
+    600
+   ],
+   "params": {
+    "w": 128,
+    "h": 40
+   }
+  },
+  {
+   "type": "fake_ground",
+   "pos": [
+    2600,
+    600
+   ],
+   "params": {
+    "w": 128,
+    "h": 40
+   }
+  },
+  {
+   "type": "fake_ground",
+   "pos": [
+    2856,
+    600
+   ],
+   "params": {
+    "w": 128,
+    "h": 40
+   }
+  },
+  {
+   "type": "fake_ground",
+   "pos": [
+    3112,
+    600
+   ],
+   "params": {
+    "w": 128,
+    "h": 40
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Do not trust the floor",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "Some tiles have cracks. Jump over the cracked ones.",
+  "Cracked tiles crumble when you step on them. Skip them.",
+  "Same trick again, with more tiles. Look for the cracks."
+ ]
+}

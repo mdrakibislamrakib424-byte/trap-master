@@ -1,0 +1,104 @@
+{
+ "id": 9,
+ "name": "Fake Everything",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4736,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  3750,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   4400,
+   500
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1100,
+   600
+  ],
+  [
+   1800,
+   600
+  ],
+  [
+   2900,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "fake_checkpoint",
+   "pos": [
+    700,
+    600
+   ]
+  },
+  {
+   "type": "fake_safe_zone",
+   "pos": [
+    1400,
+    600
+   ],
+   "params": {
+    "w": 200
+   }
+  },
+  {
+   "type": "time_bomb",
+   "pos": [
+    2100,
+    600
+   ]
+  },
+  {
+   "type": "fake_checkpoint",
+   "pos": [
+    2600,
+    600
+   ]
+  },
+  {
+   "type": "fake_safe_zone",
+   "pos": [
+    3150,
+    600
+   ],
+   "params": {
+    "w": 200
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Trust nothing",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "Not every flag is a checkpoint. A real one lights up and stays calm.",
+  "The green pad looks safe. Do not stand on it.",
+  "The bomb has a fuse. Back off, or wait for the blast.",
+  "Another flag. Is it real?"
+ ]
+}

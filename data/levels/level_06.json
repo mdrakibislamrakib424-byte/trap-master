@@ -1,0 +1,97 @@
+{
+ "id": 6,
+ "name": "The Door Was Lying",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4608,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  3650,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   4300,
+   500
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1250,
+   600
+  ],
+  [
+   2050,
+   600
+  ],
+  [
+   2900,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "fake_door",
+   "pos": [
+    900,
+    600
+   ]
+  },
+  {
+   "type": "fake_exit",
+   "pos": [
+    1700,
+    600
+   ]
+  },
+  {
+   "type": "teleport_trap",
+   "pos": [
+    2500,
+    600
+   ],
+   "params": {
+    "target": [
+     -360,
+     0
+    ]
+   }
+  },
+  {
+   "type": "fake_door",
+   "pos": [
+    3200,
+    600
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Look for the golden door",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "A door is not always an exit. Jump over it.",
+  "The green gate looks like the exit. It is not. Jump over it.",
+  "Portals send you back. Jump over them.",
+  "The real exit glows gold."
+ ]
+}

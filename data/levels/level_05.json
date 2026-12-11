@@ -1,0 +1,112 @@
+{
+ "id": 5,
+ "name": "Up and Over",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4864,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  4000,
+  408
+ ],
+ "max_tier": 2,
+ "requires": "double_jump",
+ "blocks": [
+  [
+   -400,
+   600,
+   1400,
+   500
+  ],
+  [
+   1280,
+   600,
+   1120,
+   500
+  ],
+  [
+   2500,
+   536,
+   128,
+   40
+  ],
+  [
+   2740,
+   472,
+   128,
+   40
+  ],
+  [
+   2980,
+   408,
+   128,
+   40
+  ],
+  [
+   3220,
+   408,
+   900,
+   692
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1360,
+   600
+  ],
+  [
+   3300,
+   408
+  ]
+ ],
+ "traps": [
+  {
+   "type": "falling_ceiling",
+   "pos": [
+    1700,
+    280
+   ],
+   "params": {
+    "w": 200,
+    "h": 40,
+    "fall": 260
+   }
+  },
+  {
+   "type": "falling_ceiling",
+   "pos": [
+    3620,
+    100
+   ],
+   "params": {
+    "w": 200,
+    "h": 40,
+    "fall": 260
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "DOUBLE JUMP: press JUMP again in the air",
+   "size": 24
+  }
+ ],
+ "hints": [
+  "The gap is too wide for one jump. Jump again in the air.",
+  "The ceiling falls when you walk under it. Move fast or wait.",
+  "Climb the platforms, then watch the ceiling again."
+ ]
+}

@@ -81,6 +81,7 @@ var air_jumps_left := 0
 var kill_top := -100000.0
 var last_death_cause := ""
 var respawn_delay := 0.35
+var invulnerable := false    # set when the level is completed
 
 # set by traps (see scripts/traps)
 var gravity_scale := 1.0     # 1 = normal, -1 = reversed gravity
@@ -491,7 +492,7 @@ func respawn() -> void:
 
 # ------------------------------------------------------------ API used by traps
 func hurt(cause: String = "") -> void:
-    if _state == State.DEAD:
+    if _state == State.DEAD or invulnerable:
         return
     _pending_cause = cause
     die()

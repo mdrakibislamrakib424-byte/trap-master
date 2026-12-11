@@ -1,0 +1,115 @@
+{
+ "id": 1,
+ "name": "First Steps",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4480,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  3560,
+  536
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   1900,
+   500
+  ],
+  [
+   1660,
+   600,
+   640,
+   500
+  ],
+  [
+   2300,
+   536,
+   500,
+   564
+  ],
+  [
+   2960,
+   536,
+   800,
+   564
+  ]
+ ],
+ "spikes": [
+  [
+   760,
+   600,
+   2
+  ],
+  [
+   1950,
+   600,
+   3
+  ],
+  [
+   3260,
+   536,
+   2
+  ]
+ ],
+ "checkpoints": [
+  [
+   1740,
+   600
+  ],
+  [
+   3040,
+   536
+  ]
+ ],
+ "traps": [],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "RUN with the left and right buttons",
+   "size": 24
+  },
+  {
+   "pos": [
+    560,
+    440
+   ],
+   "text": "JUMP: tap for a low jump, hold for a high jump",
+   "size": 22
+  },
+  {
+   "pos": [
+    1500,
+    440
+   ],
+   "text": "Gaps are fine. Jump!",
+   "size": 22
+  },
+  {
+   "pos": [
+    2900,
+    380
+   ],
+   "text": "Checkpoint flags save your place",
+   "size": 22
+  }
+ ],
+ "hints": [
+  "Use the left and right buttons to run, and JUMP to jump.",
+  "Jump over the spikes. Hold JUMP for a higher jump.",
+  "Almost there. Jump the gap, then reach the door."
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "id": 8,
+ "name": "Look Up",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4736,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  3700,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   4400,
+   500
+  ],
+  [
+   800,
+   40,
+   200,
+   80
+  ],
+  [
+   3000,
+   40,
+   200,
+   80
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1250,
+   600
+  ],
+  [
+   2200,
+   600
+  ],
+  [
+   2900,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "falling_rock",
+   "pos": [
+    900,
+    150
+   ]
+  },
+  {
+   "type": "moving_wall",
+   "pos": [
+    1700,
+    504
+   ],
+   "params": {
+    "to": [
+     320,
+     0
+    ],
+    "speed": 120
+   }
+  },
+  {
+   "type": "monster_trap",
+   "pos": [
+    2500,
+    600
+   ]
+  },
+  {
+   "type": "falling_trap",
+   "pos": [
+    3100,
+    150
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Look up!",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "Something hangs above the path. Run through quickly.",
+  "The wall moves. Jump over it, or wait for a gap.",
+  "A monster pops out of the floor. Jump over it.",
+  "Another rock waits above. Move on quickly."
+ ]
+}

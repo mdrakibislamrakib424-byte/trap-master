@@ -8,6 +8,8 @@ const LEVEL_SELECT := "res://scenes/level_select.tscn"
 const GAME := "res://scenes/game_placeholder.tscn"
 const TEST_ROOM := "res://scenes/test_room.tscn"
 const TRAP_ROOM := "res://scenes/trap_room.tscn"
+const LEVEL := "res://scenes/level.tscn"
+const LEVEL_DATA := "res://data/levels/level_%02d.json"
 const CONTROLS_EDITOR := "res://scenes/controls_editor.tscn"
 
 const FADE_TIME := 0.18
@@ -43,6 +45,23 @@ func change_scene(path: String) -> void:
     await in_tween.finished
     _fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _busy = false
+
+
+func level_data_path(number: int) -> String:
+    return LEVEL_DATA % number
+
+
+func level_exists(number: int) -> bool:
+    return FileAccess.file_exists(level_data_path(number))
+
+
+## Opens a real level. Levels that are not built yet open the "coming soon" screen.
+func play_level(number: int) -> void:
+    GameData.selected_level = number
+    if level_exists(number):
+        change_scene(LEVEL)
+    else:
+        change_scene(GAME)
 
 
 func _notification(what: int) -> void:

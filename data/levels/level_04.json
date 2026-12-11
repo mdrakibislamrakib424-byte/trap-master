@@ -1,0 +1,132 @@
+{
+ "id": 4,
+ "name": "Sharp Things",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  5120,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  4250,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   1300,
+   500
+  ],
+  [
+   900,
+   536,
+   256,
+   564
+  ],
+  [
+   1156,
+   472,
+   256,
+   628
+  ],
+  [
+   1412,
+   536,
+   256,
+   564
+  ],
+  [
+   1668,
+   600,
+   1532,
+   500
+  ],
+  [
+   3360,
+   600,
+   1040,
+   500
+  ]
+ ],
+ "spikes": [
+  [
+   1900,
+   600,
+   3
+  ],
+  [
+   2800,
+   600,
+   2
+  ]
+ ],
+ "checkpoints": [
+  [
+   1760,
+   600
+  ],
+  [
+   2160,
+   600
+  ],
+  [
+   3440,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "moving_saw",
+   "pos": [
+    2300,
+    574
+   ],
+   "params": {
+    "to": [
+     320,
+     0
+    ],
+    "speed": 200
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    3700,
+    574
+   ],
+   "params": {
+    "to": [
+     280,
+     0
+    ],
+    "speed": 240
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Saws patrol along their track",
+   "size": 24
+  }
+ ],
+ "hints": [
+  "Climb the stairs and keep going right.",
+  "Jump over the spikes on the ground.",
+  "Wait for the saw to move away, then jump over it.",
+  "Two saws in a row. Take them one at a time."
+ ]
+}

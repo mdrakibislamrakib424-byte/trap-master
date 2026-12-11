@@ -1,0 +1,140 @@
+{
+ "id": 7,
+ "name": "Blink",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4160,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  3200,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   1200,
+   500
+  ],
+  [
+   1520,
+   600,
+   1880,
+   500
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1600,
+   600
+  ],
+  [
+   2640,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    840,
+    600
+   ],
+   "params": {
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    1010,
+    600
+   ],
+   "params": {
+    "phase": 1.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    1180,
+    600
+   ],
+   "params": {
+    "phase": 2.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    1350,
+    600
+   ],
+   "params": {
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    2000,
+    350
+   ],
+   "params": {
+    "dir": "down",
+    "length": 250,
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    2300,
+    350
+   ],
+   "params": {
+    "dir": "down",
+    "length": 250,
+    "phase": 1.4
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    2900,
+    350
+   ],
+   "params": {
+    "dir": "down",
+    "length": 250,
+    "phase": 0.7
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Platforms blink, then disappear",
+   "size": 24
+  }
+ ],
+ "hints": [
+  "The platforms blink before they vanish. Hop forward when the next one is solid.",
+  "Lasers flicker before they fire. Cross while they are off.",
+  "One last laser, then the door."
+ ]
+}

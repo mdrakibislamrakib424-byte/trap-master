@@ -1,0 +1,98 @@
+{
+ "id": 2,
+ "name": "Surprise!",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4544,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  3560,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   2800,
+   500
+  ],
+  [
+   2560,
+   600,
+   1240,
+   500
+  ]
+ ],
+ "spikes": [
+  [
+   1500,
+   600,
+   2
+  ]
+ ],
+ "checkpoints": [
+  [
+   1250,
+   600
+  ],
+  [
+   2640,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "hidden_spike",
+   "pos": [
+    860,
+    600
+   ],
+   "params": {
+    "count": 3
+   }
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    1900,
+    600
+   ],
+   "params": {
+    "count": 2,
+    "trigger_margin": 90
+   }
+  },
+  {
+   "type": "sudden_spike",
+   "pos": [
+    3100,
+    600
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Not everything is what it seems",
+   "size": 24
+  }
+ ],
+ "hints": [
+  "Some spikes are hiding in the floor. Jump early.",
+  "Spikes pop up when you get close. Jump before they appear.",
+  "The last spikes appear right in front of you. Be ready."
+ ]
+}

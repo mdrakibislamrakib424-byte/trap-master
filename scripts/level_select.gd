@@ -125,8 +125,7 @@ func _on_tab(id: int) -> void:
 
 
 func _on_level(n: int) -> void:
-    GameData.selected_level = n
-    SceneManager.change_scene(SceneManager.GAME)
+    SceneManager.play_level(n)
 
 
 func _on_back() -> void:

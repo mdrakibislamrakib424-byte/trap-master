@@ -238,26 +238,3 @@ func _label(parent: Node, section: int, id: String) -> void:
     var def := TrapFactory.definition(id)
     add_sign(parent, Vector2(_x(section, 20.0), 395.0), str(def.get("name", id)).to_upper(), 24)
     add_sign(parent, Vector2(_x(section, 20.0), 430.0), "Hint: " + str(def.get("tell", "")), 18)
-
-
-func add_spikes(parent: Node, pos: Vector2, count: int) -> void:
-    var area := Area2D.new()
-    area.position = pos
-    var cs := CollisionShape2D.new()
-    var shape := RectangleShape2D.new()
-    shape.size = Vector2(count * 32.0 - 10.0, 20.0)
-    cs.shape = shape
-    cs.position = Vector2(count * 16.0, -12.0)
-    area.add_child(cs)
-    var vis := Node2D.new()
-    area.add_child(vis)
-    vis.draw.connect(func() -> void:
-        for i in count:
-            var x := i * 32.0
-            vis.draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 16.0, -34.0), Vector2(x + 32.0, 0.0)]), Color("ff4d5e"))
-    )
-    area.body_entered.connect(func(body: Node2D) -> void:
-        if body == player:
-            player.hurt("spikes")
-    )
-    parent.add_child(area)

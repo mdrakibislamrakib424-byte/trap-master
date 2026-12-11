@@ -45,6 +45,9 @@ var _hint_panel: Control = null
 var _hint_label: Label = null
 var _hint_tween: Tween = null
 var _pause_layer: CanvasLayer = null
+var _elapsed := 0.0               # play time of this attempt in seconds
+var _finished := false            # true once the level is completed
+var _time_label: Label = null
 
 
 # ------------------------------------------------------------------ virtual methods
@@ -93,6 +96,11 @@ func _show_debug() -> bool:
 ## Hint text for the section that starts at checkpoint `index` (0 = level start).
 func _hint_for_checkpoint(_index: int) -> String:
     return "Watch the traps carefully and try a different timing."
+
+
+## Shows the play time in the HUD.
+func _show_timer() -> bool:
+    return false
 
 
 ## Scene opened by "Quit to menu".
@@ -197,6 +205,31 @@ func add_checkpoint(parent: Node, pos: Vector2) -> void:
     _checkpoint_nodes.append(cp)
 
 
+## Static spikes. Origin: bottom-left (pointing up) or top-left (pointing down).
+func add_spikes(parent: Node, pos: Vector2, count: int, down: bool = false) -> void:
+    var area := Area2D.new()
+    area.position = pos
+    var cs := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = Vector2(count * 32.0 - 10.0, 20.0)
+    cs.shape = shape
+    cs.position = Vector2(count * 16.0, 12.0 if down else -12.0)
+    area.add_child(cs)
+    var vis := Node2D.new()
+    area.add_child(vis)
+    var dir := 1.0 if down else -1.0
+    vis.draw.connect(func() -> void:
+        for i in count:
+            var x := i * 32.0
+            vis.draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 16.0, 34.0 * dir), Vector2(x + 32.0, 0.0)]), Color("ff4d5e"))
+    )
+    area.body_entered.connect(func(body: Node2D) -> void:
+        if body == player:
+            player.hurt("spikes")
+    )
+    parent.add_child(area)
+
+
 # ------------------------------------------------------------------ checkpoints + progress
 func _on_checkpoint_touched(cp: Area2D) -> void:
     if cp.index > _current_cp:
@@ -213,8 +246,10 @@ func _set_checkpoint(index: int, announce: bool) -> void:
     else:
         player.spawn_position = _spawn_point()
     _section_deaths = 0
-    if announce and _uses_save():
-        GameData.set_checkpoint(level_key(), index)
+    if announce:
+        _show_banner("CHECKPOINT!", "")
+        if _uses_save():
+            GameData.set_checkpoint(level_key(), index)
     _update_hud()
 
 
@@ -235,6 +270,9 @@ func _restart_level() -> void:
     _set_checkpoint(0, false)
     if _uses_save():
         GameData.set_checkpoint(level_key(), 0)
+    _elapsed = 0.0
+    _deaths = 0
+    _update_hud()
     player.respawn()
 
 
@@ -293,6 +331,9 @@ func _build_hud() -> void:
     _rage = RageMeter.new()
     _rage.custom_minimum_size = Vector2(260, 26)
     left.add_child(_rage)
+    if _show_timer():
+        _time_label = UIKit.outlined(UIKit.label("TIME  00:00.0", 20, Color(1, 1, 1, 0.85)), 5)
+        left.add_child(_time_label)
     if _show_debug():
         _debug = UIKit.outlined(UIKit.label("", 18, Color(1, 1, 1, 0.85)), 5)
         left.add_child(_debug)
@@ -350,8 +391,18 @@ func _rage_value() -> float:
     return clampf(float(_section_deaths) / float(RAGE_MAX_DEATHS), 0.0, 1.0)
 
 
-func _process(_delta: float) -> void:
-    if player == null or _debug == null:
+func _format_time(seconds: float) -> String:
+    return "%02d:%04.1f" % [int(seconds / 60.0), fmod(seconds, 60.0)]
+
+
+func _process(delta: float) -> void:
+    if player == null:
+        return
+    if not _finished:
+        _elapsed += delta
+    if _time_label != null:
+        _time_label.text = "TIME  " + _format_time(_elapsed)
+    if _debug == null:
         return
     var cause := player.last_death_cause if player.last_death_cause != "" else "-"
     var dash_text := "READY" if player.dash_ready() else "wait"
@@ -426,7 +477,7 @@ func _show_hint() -> void:
 
 # ------------------------------------------------------------------ pause menu
 func _pause() -> void:
-    if _paused or player == null:
+    if _paused or _finished or player == null:
         return
     _paused = true
     _reset_armed = false
@@ -543,6 +594,8 @@ func _on_pause_quit() -> void:
 
 
 func _on_back() -> void:
+    if _finished:
+        return
     if _paused:
         _resume()
     else:

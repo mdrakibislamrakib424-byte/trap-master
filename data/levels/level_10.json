@@ -1,0 +1,126 @@
+{
+ "id": 10,
+ "name": "Graduation",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4736,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  3820,
+  600
+ ],
+ "max_tier": 2,
+ "requires": "double_jump",
+ "blocks": [
+  [
+   -400,
+   600,
+   1300,
+   500
+  ],
+  [
+   1190,
+   600,
+   1010,
+   500
+  ],
+  [
+   2360,
+   600,
+   1640,
+   500
+  ]
+ ],
+ "spikes": [
+  [
+   600,
+   600,
+   2
+  ]
+ ],
+ "checkpoints": [
+  [
+   1270,
+   600
+  ],
+  [
+   2440,
+   600
+  ],
+  [
+   3350,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "crushing_trap",
+   "pos": [
+    1700,
+    220
+   ]
+  },
+  {
+   "type": "electric_trap",
+   "pos": [
+    2000,
+    578
+   ]
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    2700,
+    574
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 220
+   }
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    3100,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
+  },
+  {
+   "type": "fake_exit",
+   "pos": [
+    3550,
+    600
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Graduation",
+   "size": 30
+  }
+ ],
+ "hints": [
+  "The last test of World 1 part one. Everything you learned is here.",
+  "Time the crusher, then the electric arc.",
+  "Saws and hidden spikes. Keep moving.",
+  "One more fake. The real exit glows gold."
+ ]
+}
