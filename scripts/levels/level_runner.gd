@@ -6,7 +6,9 @@ extends "res://scripts/levels/level_base.gd"
 
 const ExitDoorScript = preload("res://scripts/levels/exit_door.gd")
 const SecretPickupScript = preload("res://scripts/levels/secret_pickup.gd")
-const EXIT_DELAY := 0.7
+const EXIT_DELAY := 1.3           # leaves time for the victory animation
+const SPEED_BOOST := 1.15         # moving traps are faster than their data from level 4 on
+const BOOSTED := ["moving_saw", "moving_wall", "moving_spikes"]
 
 var _level := 1
 var _data: Dictionary = {}
@@ -14,6 +16,7 @@ var _complete_layer: CanvasLayer = null
 var _secret_label: Label = null
 var _secret_total := 0
 var _secret_got := 0
+var _death_x := 0.0
 
 
 func _ready() -> void:
@@ -23,6 +26,7 @@ func _ready() -> void:
     _data = _load_data(_level)
     if _level <= GameData.TOTAL_LEVELS:    # Continue never points at the secret level
         GameData.set_last_level(_level)
+    add_to_group("lives_level")
     super._ready()
     _build_secret_label()
     if _current_cp == 0:
@@ -95,8 +99,6 @@ func _populate(parent: Node2D) -> void:
     for s in _list("signs"):
         if s is Dictionary:
             add_sign(parent, _v(s.get("pos")), str(s.get("text", "")), int(s.get("size", 22)))
-    for c in _list("checkpoints"):
-        add_checkpoint(parent, _v(c))
     for sp in _list("spikes"):
         if sp is Array and (sp as Array).size() >= 3:
             var down := (sp as Array).size() > 3 and str(sp[3]) == "down"
@@ -112,7 +114,13 @@ func _populate(parent: Node2D) -> void:
                 params["fill"] = str(_theme.get("block_fill", "#1b1d3a"))
             if not params.has("top"):
                 params["top"] = str(_theme.get("block_top", "#4a4f9c"))
-            place_trap(str(t.get("type", "")), _v(t.get("pos")), params)
+            var type := str(t.get("type", ""))
+            var trap := TrapFactory.definition(type)
+            if _level >= 4 and BOOSTED.has(type) and str(params.get("mode", "patrol")) == "patrol":
+                var base_speed: Variant = params.get("speed", (trap.get("defaults", {}) as Dictionary).get("speed", null))
+                if base_speed != null:
+                    params["speed"] = float(base_speed) * SPEED_BOOST
+            place_trap(type, _v(t.get("pos")), params)
     _secret_total = _list("secrets").size()
     for sc in _list("secrets"):
         var star := SecretPickupScript.new()
@@ -176,6 +184,35 @@ func _show_timer() -> bool:
     return true
 
 
+func _uses_lives() -> bool:
+    return true
+
+
+## The data still lists the sections of a level ("checkpoints"); they pick the hint
+## and nothing else.
+func _hint_index() -> int:
+    var index := 0
+    for c in _list("checkpoints"):
+        if _v(c).x <= _death_x:
+            index += 1
+    return index
+
+
+func _is_almost() -> bool:
+    var dx: float = _v(_data.get("exit")).x - player.global_position.x
+    return dx > 0.0 and dx < ALMOST_DISTANCE
+
+
+func _on_player_died() -> void:
+    _death_x = player.global_position.x
+    super._on_player_died()
+
+
+func _on_player_respawned() -> void:
+    super._on_player_respawned()
+    _elapsed = 0.0       # a best time is one clean run from the start
+
+
 func _hint_for_checkpoint(index: int) -> String:
     var hints := _list("hints")
     if index >= 0 and index < hints.size():
@@ -220,6 +257,7 @@ func _on_exit_reached() -> void:
     _touch.release_all()
     player.invulnerable = true
     player.set_physics_process(false)
+    player.play_victory()
     AudioManager.play_sfx("level_complete")
     GameData.complete_level(_level)
     if _level == GameData.SECRET_LEVEL:

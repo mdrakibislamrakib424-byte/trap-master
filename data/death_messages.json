@@ -195,6 +195,10 @@
     "devil_king": [
       "The king wins this round.",
       "Which one was the real king?"
+    ],
+    "flash_saw": [
+      "SLICED! Remember this spot.",
+      "Too fast to see. Not too fast to remember."
     ]
   }
 }

@@ -546,6 +546,15 @@
         "h": 64,
         "sfx_trigger": "secret"
       }
+    },
+    {
+      "id": "flash_saw",
+      "name": "Flash Saw",
+      "script": "res://scripts/traps/flash_saw.gd",
+      "category": "surprise",
+      "description": "A saw that crosses the screen faster than the eye. Jump over the hidden plate.",
+      "tell": "A thin reddish slot with scratches in the floor.",
+      "defaults": {"w": 72}
     }
   ]
 }

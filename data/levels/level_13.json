@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  5760,
+  7232,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  4600,
+  6200,
   600
  ],
  "max_tier": 1,
@@ -41,7 +41,7 @@
   [
    2130,
    600,
-   2870,
+   4370,
    500
   ],
   [
@@ -77,6 +77,10 @@
   ],
   [
    3100,
+   600
+  ],
+  [
+   4600,
    600
   ]
  ],
@@ -164,6 +168,33 @@
     "h": 40,
     "fall": 260
    }
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    4950,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    5420,
+    600
+   ]
+  },
+  {
+   "type": "falling_trap",
+   "pos": [
+    5840,
+    150
+   ],
+   "params": {
+    "fall": 416
+   }
   }
  ],
  "signs": [
@@ -179,7 +210,8 @@
  "hints": [
   "Blinking platforms first, then cracked tiles. Skip the cracked ones.",
   "Spikes hide in the floor, and a ceiling waits above the next part.",
-  "Climb the steps and cross the top. Not every wall is solid."
+  "Climb the steps and cross the top. Not every wall is solid.",
+  "Look at the floor. A scratched slot means: jump over it."
  ],
  "secrets": [
   [

@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  6848,
+  8448,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  5800,
+  7400,
   600
  ],
  "max_tier": 1,
@@ -23,11 +23,17 @@
   [
    -400,
    600,
-   6500,
+   8100,
    500
   ]
  ],
- "spikes": [],
+ "spikes": [
+  [
+   7160,
+   600,
+   3
+  ]
+ ],
  "checkpoints": [
   [
    1180,
@@ -51,6 +57,10 @@
   ],
   [
    4900,
+   600
+  ],
+  [
+   5800,
    600
   ]
  ],
@@ -109,6 +119,20 @@
    "params": {
     "w": 200
    }
+  },
+  {
+   "type": "time_bomb",
+   "pos": [
+    6150,
+    600
+   ]
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    6740,
+    600
+   ]
   }
  ],
  "signs": [
@@ -128,7 +152,8 @@
   "This flag is fake. A real checkpoint stays calm.",
   "Two bombs close together. Use the gap between the blasts.",
   "One last fake pad, then the door.",
-  "It squats before it hops. Watch the shadow."
+  "It squats before it hops. Watch the shadow.",
+  "Look at the floor. A scratched slot means: jump over it."
  ],
  "enemies": [
   {

@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  6720,
+  7040,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  4400,
+  6000,
   600
  ],
  "max_tier": 2,
@@ -29,7 +29,7 @@
   [
    2380,
    600,
-   3620,
+   3920,
    500
   ],
   [
@@ -63,6 +63,10 @@
   ],
   [
    2850,
+   600
+  ],
+  [
+   4400,
    600
   ]
  ],
@@ -126,6 +130,34 @@
     ],
     "speed": 220
    }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    4750,
+    574
+   ],
+   "params": {
+    "to": [
+     160,
+     0
+    ],
+    "speed": 200
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    5330,
+    600
+   ]
+  },
+  {
+   "type": "sudden_spike",
+   "pos": [
+    5750,
+    600
+   ]
   }
  ],
  "signs": [
@@ -142,7 +174,8 @@
   "Step into the purple zone. Gravity flips, so walk on the ceiling.",
   "The wind blows in gusts. Cross the gap when it is calm. You need a double jump.",
   "Another gravity zone with a saw on the ceiling. Jump over it.",
-  "The door is ahead."
+  "The door is ahead.",
+  "Look at the floor. A scratched slot means: jump over it."
  ],
  "special": true
 }

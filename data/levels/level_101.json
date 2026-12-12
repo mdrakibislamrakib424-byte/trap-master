@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  4736,
+  5440,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  3600,
+  4400,
   600
  ],
  "max_tier": 1,
@@ -23,7 +23,7 @@
   [
    -400,
    600,
-   4400,
+   5100,
    500
   ]
  ],
@@ -39,6 +39,10 @@
   ],
   [
    2700,
+   600
+  ],
+  [
+   3600,
    600
   ]
  ],
@@ -84,6 +88,13 @@
    "params": {
     "length": 180
    }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    4000,
+    600
+   ]
   }
  ],
  "signs": [
@@ -100,6 +111,7 @@
   "The floor is icy. Start and stop early.",
   "Water slows you. Tap JUMP to swim.",
   "Something shimmers on the floor. Jump over it.",
-  "The turning bar is optional. The door is ahead."
+  "The turning bar is optional. The door is ahead.",
+  "One last scratched slot."
  ]
 }

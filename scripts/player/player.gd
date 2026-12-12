@@ -4,6 +4,9 @@ extends CharacterBody2D
 ## Everything is built in code so Phase 9 can swap the placeholder body for sprites.
 ## The node origin is at the player's feet.
 
+const Characters = preload("res://scripts/characters/characters.gd")
+const CharacterArt = preload("res://scripts/characters/character_art.gd")
+
 signal died
 signal respawned
 signal landed(impact_speed: float)
@@ -113,10 +116,12 @@ var _trail: CPUParticles2D
 var _death_fx: CPUParticles2D
 var _death_tween: Tween = null
 var _pending_cause := ""
+var _skin: Dictionary = {}
 
 
 func _ready() -> void:
     add_to_group("player")
+    _skin = Characters.get_skin(GameData.selected_character, GameData.selected_skin(GameData.selected_character))
     motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED
     floor_snap_length = 10.0
     _build_body()
@@ -547,18 +552,20 @@ func _squash(from_scale: Vector2, duration: float) -> void:
 
 
 func _draw_visual() -> void:
-    var body := Color("e63946")
+    var tint := Color.TRANSPARENT
     if _state == State.DASH:
-        body = Color("5ad1ff")
+        tint = Color(Color("5ad1ff"), 0.8)
     elif _state == State.WALL_SLIDE:
-        body = Color("ff8a5b")
-    var r := Rect2(-BODY_SIZE.x / 2.0, -BODY_SIZE.y, BODY_SIZE.x, BODY_SIZE.y)
-    _visual.draw_rect(r, body)
-    _visual.draw_rect(r, Color(0, 0, 0, 0.6), false, 3.0)
-    var fx := 4.0 * _facing
-    var pupil_shift := 5.0 if _facing > 0 else 1.0
-    var eye_y := -44.0 if gravity_scale > 0.0 else -25.0
-    var pupil_y := -41.0 if gravity_scale > 0.0 else -23.0
-    for ex in [-12.0, 3.0]:
-        _visual.draw_rect(Rect2(ex + fx, eye_y, 11.0, 13.0), Color.WHITE)
-        _visual.draw_rect(Rect2(ex + fx + pupil_shift, pupil_y, 5.0, 8.0), Color(0.08, 0.08, 0.14))
+        tint = Color(Color("ffd0a8"), 0.5)
+    CharacterArt.draw(_visual, _skin, _facing, gravity_scale < 0.0, tint)
+
+
+## Used when the game is over: the player stays dead.
+func cancel_respawn() -> void:
+    _respawn_timer.stop()
+
+
+## Level finished: the chosen character does its own victory animation.
+func play_victory() -> void:
+    var character := Characters.get_character(GameData.selected_character)
+    CharacterArt.play_victory(_visual, str(character.get("victory", "jump")))

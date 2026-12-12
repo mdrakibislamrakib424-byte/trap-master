@@ -10,6 +10,7 @@ const SAVE_VERSION := 1
 const LEVELS_PER_WORLD := 20
 const TOTAL_LEVELS := 100
 const SECRET_LEVEL := 101              # bonus level outside the 100
+const MAX_LIVES := 5                    # for the whole run; 0 sends the player back to level 1
 const SECRET_SOURCES := [13, 19]       # their stars open the secret level
 
 # On-screen controls (Phase 3). x = distance from the anchor edge to the button centre,
@@ -43,6 +44,11 @@ var secrets_found: Dictionary = {}       # level number (as text) -> true
 var coins: int = 0                       # boss rewards (Phase 8)
 var xp: int = 0
 var badges: Array = []                   # badge ids
+var lives: int = MAX_LIVES
+var best_level: int = 0                  # highest level ever finished (kept after a game over)
+var selected_character: String = "red"
+var selected_skins: Dictionary = {}      # character id -> skin id
+var owned: Array = []                    # things bought with coins ("character:skin")
 var last_level: int = 0          # 0 = never played
 var current_world: int = 1
 var selected_level: int = 1      # level the game scene should load
@@ -154,6 +160,7 @@ func set_last_level(level: int) -> void:
 func complete_level(level: int) -> void:
     if level < 1 or level > TOTAL_LEVELS:
         return
+    best_level = maxi(best_level, level)
     if not completed_levels.has(level):
         completed_levels.append(level)
         completed_levels.sort()
@@ -171,6 +178,11 @@ func reset_progress() -> void:
     completed_levels.clear()
     total_deaths = 0
     secrets_found.clear()
+    lives = MAX_LIVES
+    best_level = 0
+    selected_character = "red"
+    selected_skins.clear()
+    owned.clear()
     coins = 0
     xp = 0
     badges.clear()
@@ -202,6 +214,11 @@ func save_data() -> void:
         "coins": coins,
         "xp": xp,
         "badges": badges,
+        "lives": lives,
+        "best_level": best_level,
+        "character": selected_character,
+        "skins": selected_skins,
+        "owned": owned,
         "controls": {
             "scale": controls_scale,
             "opacity": controls_opacity,
@@ -252,6 +269,21 @@ func load_data() -> void:
         language = str(sd.get("language", "en"))
 
     _load_controls(d.get("controls", {}))
+
+    lives = clampi(int(d.get("lives", MAX_LIVES)), 1, MAX_LIVES)
+    var finished: int = 0 if completed_levels.is_empty() else int(completed_levels.max())
+    best_level = maxi(finished, int(d.get("best_level", 0)))
+    selected_character = str(d.get("character", "red"))
+    selected_skins.clear()
+    var sk: Variant = d.get("skins", {})
+    if sk is Dictionary:
+        for key in sk:
+            selected_skins[str(key)] = str(sk[key])
+    owned.clear()
+    var ow: Variant = d.get("owned", [])
+    if ow is Array:
+        for v in ow:
+            owned.append(str(v))
 
     coins = maxi(0, int(d.get("coins", 0)))
     xp = maxi(0, int(d.get("xp", 0)))
@@ -391,6 +423,58 @@ func secret_level_open() -> bool:
         if not has_secret(n):
             return false
     return true
+
+
+# ---------------------------------------------------------------- lives
+## Takes one life. At zero the run starts over from level 1 and true is returned.
+## Characters, skins, coins, badges, stars and best times are kept.
+func lose_life() -> bool:
+    lives -= 1
+    if lives > 0:
+        save_data()
+        return false
+    lives = MAX_LIVES
+    completed_levels.clear()
+    level_checkpoints.clear()
+    last_level = 0
+    current_world = 1
+    selected_level = 1
+    save_data()
+    return true
+
+
+# ---------------------------------------------------------------- characters (Phase 9)
+func is_unlocked(key: String, rule: Dictionary) -> bool:
+    match str(rule.get("type", "free")):
+        "free":
+            return true
+        "level":
+            return best_level >= int(rule.get("value", 0))
+        "boss":
+            return badges.has(str(rule.get("value", "")))
+        "stars":
+            return secrets_found.size() >= int(rule.get("value", 0))
+        "coins":
+            return owned.has(key)
+    return false
+
+
+func buy(key: String, price: int) -> void:
+    if owned.has(key) or coins < price:
+        return
+    coins -= price
+    owned.append(key)
+    save_data()
+
+
+func selected_skin(character_id: String) -> String:
+    return str(selected_skins.get(character_id, "classic"))
+
+
+func select_look(character_id: String, skin_id: String) -> void:
+    selected_character = character_id
+    selected_skins[character_id] = skin_id
+    save_data()
 
 
 # ---------------------------------------------------------------- boss rewards

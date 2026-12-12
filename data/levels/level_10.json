@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  4736,
+  6464,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  3820,
+  5420,
   600
  ],
  "max_tier": 2,
@@ -35,7 +35,7 @@
   [
    2360,
    600,
-   1640,
+   3360,
    500
   ]
  ],
@@ -57,6 +57,10 @@
   ],
   [
    3350,
+   600
+  ],
+  [
+   3820,
    600
   ]
  ],
@@ -105,6 +109,34 @@
     3550,
     600
    ]
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    4170,
+    574
+   ],
+   "params": {
+    "to": [
+     160,
+     0
+    ],
+    "speed": 200
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    4710,
+    600
+   ]
+  },
+  {
+   "type": "crushing_trap",
+   "pos": [
+    5130,
+    220
+   ]
   }
  ],
  "signs": [
@@ -121,6 +153,7 @@
   "The last test of World 1 part one. Everything you learned is here.",
   "Time the crusher, then the electric arc.",
   "Saws and hidden spikes. Keep moving.",
-  "One more fake. The real exit glows gold."
+  "One more fake. The real exit glows gold.",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

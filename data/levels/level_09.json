@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  4736,
+  6400,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  3750,
+  5350,
   600
  ],
  "max_tier": 1,
@@ -23,7 +23,7 @@
   [
    -400,
    600,
-   4400,
+   6050,
    500
   ]
  ],
@@ -39,6 +39,10 @@
   ],
   [
    2900,
+   600
+  ],
+  [
+   3750,
    600
   ]
  ],
@@ -83,6 +87,27 @@
    "params": {
     "w": 200
    }
+  },
+  {
+   "type": "sudden_spike",
+   "pos": [
+    4100,
+    600
+   ]
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    4470,
+    600
+   ]
+  },
+  {
+   "type": "time_bomb",
+   "pos": [
+    4890,
+    600
+   ]
   }
  ],
  "signs": [
@@ -99,6 +124,7 @@
   "Not every flag is a checkpoint. A real one lights up and stays calm.",
   "The green pad looks safe. Do not stand on it.",
   "The bomb has a fuse. Back off, or wait for the blast.",
-  "Another flag. Is it real?"
+  "Another flag. Is it real?",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

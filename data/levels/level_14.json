@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  6720,
+  8320,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  5700,
+  7300,
   600
  ],
  "max_tier": 1,
@@ -23,7 +23,7 @@
   [
    -400,
    600,
-   6400,
+   8000,
    500
   ]
  ],
@@ -51,6 +51,10 @@
   ],
   [
    4800,
+   600
+  ],
+  [
+   5700,
    600
   ]
  ],
@@ -164,6 +168,32 @@
     5500,
     574
    ]
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    6050,
+    350
+   ],
+   "params": {
+    "dir": "down",
+    "length": 250,
+    "phase": 0.7
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    6480,
+    600
+   ]
+  },
+  {
+   "type": "crushing_trap",
+   "pos": [
+    6900,
+    220
+   ]
   }
  ],
  "signs": [],
@@ -174,6 +204,7 @@
   "Three lasers in a row, then a crusher.",
   "Almost there. One more crusher and the door.",
   "The door is close.",
-  "Something flies at you from the front. Jump!"
+  "Something flies at you from the front. Jump!",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

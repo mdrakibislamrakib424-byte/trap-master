@@ -4,7 +4,7 @@ extends Control
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 
-const VERSION_TEXT := "v0.3  -  Phase 8"
+const VERSION_TEXT := "v0.4  -  Phase 9"
 
 var _modal: Control = null
 var _logo_trap: Label = null
@@ -225,7 +225,7 @@ func _on_game_modes() -> void:
 
 
 func _on_characters() -> void:
-    _coming_soon("CHARACTERS", "Phase 9", "5 starting characters with skins and costumes. Every character moves the same, so nobody gets an unfair advantage.")
+    SceneManager.change_scene(SceneManager.CHARACTERS)
 
 
 func _on_daily() -> void:

@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  4544,
+  6208,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  3560,
+  5160,
   600
  ],
  "max_tier": 1,
@@ -29,7 +29,7 @@
   [
    2560,
    600,
-   1240,
+   2900,
    500
   ]
  ],
@@ -38,6 +38,11 @@
    1500,
    600,
    2
+  ],
+  [
+   4830,
+   600,
+   3
   ]
  ],
  "checkpoints": [
@@ -47,6 +52,10 @@
   ],
   [
    2640,
+   600
+  ],
+  [
+   3560,
    600
   ]
  ],
@@ -78,6 +87,23 @@
     3100,
     600
    ]
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    3910,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    4410,
+    600
+   ]
   }
  ],
  "signs": [
@@ -93,6 +119,7 @@
  "hints": [
   "Some spikes are hiding in the floor. Jump early.",
   "Spikes pop up when you get close. Jump before they appear.",
-  "The last spikes appear right in front of you. Be ready."
+  "The last spikes appear right in front of you. Be ready.",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

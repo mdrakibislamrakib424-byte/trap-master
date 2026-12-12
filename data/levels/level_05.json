@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  4864,
+  6656,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  4000,
+  5600,
   408
  ],
  "max_tier": 2,
@@ -53,11 +53,17 @@
   [
    3220,
    408,
-   900,
+   2680,
    692
   ]
  ],
- "spikes": [],
+ "spikes": [
+  [
+   4350,
+   408,
+   2
+  ]
+ ],
  "checkpoints": [
   [
    1360,
@@ -65,6 +71,10 @@
   ],
   [
    3300,
+   408
+  ],
+  [
+   4000,
    408
   ]
  ],
@@ -92,6 +102,23 @@
     "h": 40,
     "fall": 260
    }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    4900,
+    408
+   ]
+  },
+  {
+   "type": "falling_trap",
+   "pos": [
+    5320,
+    -42
+   ],
+   "params": {
+    "fall": 416
+   }
   }
  ],
  "signs": [
@@ -107,6 +134,7 @@
  "hints": [
   "The gap is too wide for one jump. Jump again in the air.",
   "The ceiling falls when you walk under it. Move fast or wait.",
-  "Climb the platforms, then watch the ceiling again."
+  "Climb the platforms, then watch the ceiling again.",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  6720,
+  8320,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  5700,
+  7300,
   600
  ],
  "max_tier": 1,
@@ -23,7 +23,7 @@
   [
    -400,
    600,
-   6400,
+   8000,
    500
   ]
  ],
@@ -51,6 +51,10 @@
   ],
   [
    4800,
+   600
+  ],
+  [
+   5700,
    600
   ]
  ],
@@ -146,6 +150,27 @@
     5300,
     600
    ]
+  },
+  {
+   "type": "sudden_wall",
+   "pos": [
+    6050,
+    600
+   ]
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    6620,
+    600
+   ]
+  },
+  {
+   "type": "surprise_saw",
+   "pos": [
+    7420,
+    574
+   ]
   }
  ],
  "signs": [
@@ -165,6 +190,7 @@
   "Wait for the saw to move away.",
   "Spikes and a wall slide along the floor. Jump early.",
   "Last wall, then the door.",
-  "A wall can rise from the floor. Be ready to jump."
+  "A wall can rise from the floor. Be ready to jump.",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  4864,
+  6464,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  3860,
+  5460,
   600
  ],
  "max_tier": 1,
@@ -71,11 +71,17 @@
   [
    3368,
    600,
-   732,
+   2392,
    500
   ]
  ],
- "spikes": [],
+ "spikes": [
+  [
+   4210,
+   600,
+   3
+  ]
+ ],
  "checkpoints": [
   [
    1740,
@@ -83,6 +89,10 @@
   ],
   [
    3440,
+   600
+  ],
+  [
+   3860,
    600
   ]
  ],
@@ -141,6 +151,23 @@
     "w": 128,
     "h": 40
    }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    4610,
+    600
+   ]
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    5030,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
   }
  ],
  "signs": [
@@ -156,6 +183,7 @@
  "hints": [
   "Some tiles have cracks. Jump over the cracked ones.",
   "Cracked tiles crumble when you step on them. Skip them.",
-  "Same trick again, with more tiles. Look for the cracks."
+  "Same trick again, with more tiles. Look for the cracks.",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

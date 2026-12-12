@@ -3,7 +3,8 @@ extends Node2D
 ##
 ## Builds the world, the player, the HUD and the touch controls, and provides everything a
 ## real level needs:
-##   - checkpoints (saved per level), instant retry with unlimited lives
+##   - test rooms: checkpoints and unlimited lives
+##   - real levels: 5 lives, every death restarts the level, no checkpoints
 ##   - pause menu: resume, retry from checkpoint, restart level, controls, music/sound, quit
 ##   - optional hints (button appears after several deaths in the same section)
 ##   - funny death message, death counter and rage meter
@@ -19,6 +20,7 @@ const BossFactory = preload("res://scripts/bosses/boss_factory.gd")
 const CheckpointScript = preload("res://scripts/levels/checkpoint.gd")
 const DeathMessages = preload("res://scripts/levels/death_messages.gd")
 const RageMeter = preload("res://scripts/ui/rage_meter.gd")
+const LifeMeter = preload("res://scripts/ui/life_meter.gd")
 
 const HINT_AFTER_DEATHS := 5      # deaths in one section before the HINT button appears
 const RAGE_MAX_DEATHS := 10       # deaths in one section that fill the rage meter
@@ -52,6 +54,7 @@ var _finished := false            # true once the level is completed
 var _time_label: Label = null
 var _theme: Dictionary = {}
 var _hud_left: VBoxContainer = null
+var _life_meter: Control = null
 
 
 # ------------------------------------------------------------------ virtual methods
@@ -105,6 +108,16 @@ func _hint_for_checkpoint(_index: int) -> String:
 ## World whose theme (colours, ambient effect, music) is used. 0 = neutral test theme.
 func _world_id() -> int:
     return 0
+
+
+## True for real levels: the player has limited lives.
+func _uses_lives() -> bool:
+    return false
+
+
+## Which hint fits the place where the player is stuck.
+func _hint_index() -> int:
+    return _current_cp
 
 
 ## Shows the play time in the HUD.
@@ -440,6 +453,11 @@ func _build_hud() -> void:
     bar.add_child(left)
     _hud_left = left
 
+    if _uses_lives():
+        _life_meter = LifeMeter.new()
+        _life_meter.custom_minimum_size = Vector2(176, 30)
+        left.add_child(_life_meter)
+
     _death_label = UIKit.outlined(UIKit.label("DEATHS  0", 24, Color.WHITE), 6)
     left.add_child(_death_label)
     _rage = RageMeter.new()
@@ -498,7 +516,9 @@ func _update_hud() -> void:
         return
     _death_label.text = "DEATHS  %d" % _deaths
     _rage.set_value(_rage_value())
-    _hint_btn.visible = _section_deaths >= HINT_AFTER_DEATHS
+    _hint_btn.visible = _section_deaths >= (2 if _uses_lives() else HINT_AFTER_DEATHS)
+    if _life_meter != null:
+        _life_meter.set_lives(GameData.lives, GameData.MAX_LIVES)
 
 
 func _rage_value() -> float:
@@ -533,8 +553,39 @@ func _on_player_died() -> void:
     if _counts_stats():
         GameData.add_death()
     var cause := player.last_death_cause
-    _show_banner(DeathMessages.pick(cause, _is_almost(), _rage_value()), _cause_text(cause))
+    var sub := _cause_text(cause)
+    var game_over := false
+    if _uses_lives():
+        # taken right away, so leaving the level cannot save the life
+        game_over = GameData.lose_life()
+        if not game_over:
+            sub += "   -   Lives left: %d" % GameData.lives
+    _show_banner(DeathMessages.pick(cause, _is_almost(), _rage_value()), sub)
     _update_hud()
+    if game_over:
+        _finished = true
+        _touch.release_all()
+        player.cancel_respawn.call_deferred()    # die() starts the timer after this signal
+        _life_meter.set_lives(0, GameData.MAX_LIVES)
+        get_tree().create_timer(1.2, false).timeout.connect(_show_game_over)
+
+
+func _show_game_over() -> void:
+    var layer := CanvasLayer.new()
+    layer.layer = 60
+    add_child(layer)
+    var host := Control.new()
+    host.theme = UIKit.get_theme()
+    host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    layer.add_child(host)
+    var d: Dictionary = UIKit.make_modal(host, "GAME OVER", 720.0, "MAIN MENU", SceneManager.change_scene.bind(SceneManager.MAIN_MENU))
+    var c: VBoxContainer = d["content"]
+    c.add_child(UIKit.label("All %d lives are gone. Back to level 1!" % GameData.MAX_LIVES, 28, UIKit.C_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+    c.add_child(UIKit.label("Your characters, coins and records are safe.", 22, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+    var again := UIKit.button("START FROM LEVEL 1", "PrimaryButton", Vector2(0, 72), 28)
+    again.pressed.connect(SceneManager.play_level.bind(1))
+    c.add_child(again)
 
 
 func _on_player_respawned() -> void:
@@ -586,7 +637,7 @@ func _show_banner(text: String, sub: String) -> void:
 
 # ------------------------------------------------------------------ hints
 func _show_hint() -> void:
-    _hint_label.text = "HINT:  " + _hint_for_checkpoint(_current_cp)
+    _hint_label.text = "HINT:  " + _hint_for_checkpoint(_hint_index())
     _hint_panel.visible = true
     if _hint_tween != null and _hint_tween.is_valid():
         _hint_tween.kill()
@@ -622,9 +673,10 @@ func _pause() -> void:
     hint.pressed.connect(_on_pause_hint)
     c.add_child(hint)
 
-    var retry := UIKit.button("RETRY FROM CHECKPOINT", "", Vector2(0, 58), 22)
-    retry.pressed.connect(_on_pause_retry)
-    c.add_child(retry)
+    if not _uses_lives():
+        var retry := UIKit.button("RETRY FROM CHECKPOINT", "", Vector2(0, 58), 22)
+        retry.pressed.connect(_on_pause_retry)
+        c.add_child(retry)
 
     var restart := UIKit.button("RESTART LEVEL", "DangerButton", Vector2(0, 58), 22)
     restart.pressed.connect(_on_pause_restart.bind(restart))

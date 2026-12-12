@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  4160,
+  5824,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  3200,
+  4800,
   600
  ],
  "max_tier": 1,
@@ -29,11 +29,17 @@
   [
    1520,
    600,
-   1880,
+   3580,
    500
   ]
  ],
- "spikes": [],
+ "spikes": [
+  [
+   4470,
+   600,
+   3
+  ]
+ ],
  "checkpoints": [
   [
    1600,
@@ -41,6 +47,10 @@
   ],
   [
    2640,
+   600
+  ],
+  [
+   3200,
    600
   ]
  ],
@@ -120,6 +130,25 @@
     "length": 250,
     "phase": 0.7
    }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    3550,
+    350
+   ],
+   "params": {
+    "dir": "down",
+    "length": 250,
+    "phase": 0.7
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    4050,
+    600
+   ]
   }
  ],
  "signs": [
@@ -135,6 +164,7 @@
  "hints": [
   "The platforms blink before they vanish. Hop forward when the next one is solid.",
   "Lasers flicker before they fire. Cross while they are off.",
-  "One last laser, then the door."
+  "One last laser, then the door.",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

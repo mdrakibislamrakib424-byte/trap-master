@@ -429,7 +429,8 @@ func _start_phase(first: bool) -> void:
 
 func _set_checkpoint() -> void:
     var cp: Vector2 = _vec_of(_phase().get("checkpoint", null), Vector2(-560.0, 0.0))
-    if _player != null:
+    # real levels restart from the beginning, so the boss sets no respawn point there
+    if _player != null and get_tree().get_first_node_in_group("lives_level") == null:
         _player.set("spawn_position", get_parent().to_global(_origin + cp))
 
 

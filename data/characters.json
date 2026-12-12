@@ -1,0 +1,34 @@
+{
+  "characters": [
+    {"id": "red", "name": "Rudro", "title": "The Red Runner", "victory": "jump", "unlock": {"type": "free"},
+     "skins": [
+      {"id": "classic", "name": "Classic", "body": "#e63946", "accent": "#b02a35", "accessory": "none", "unlock": {"type": "free"}},
+      {"id": "cap", "name": "Cap", "body": "#e63946", "accent": "#1d3557", "accessory": "cap", "unlock": {"type": "level", "value": 3}},
+      {"id": "gold", "name": "Golden", "body": "#e9b824", "accent": "#9c6b00", "accessory": "crown", "unlock": {"type": "boss", "value": "forest_guardian"}}
+     ]},
+    {"id": "blue", "name": "Nil", "title": "The Night Ninja", "victory": "flip", "unlock": {"type": "free"},
+     "skins": [
+      {"id": "classic", "name": "Classic", "body": "#2b59c3", "accent": "#e63946", "accessory": "headband", "unlock": {"type": "free"}},
+      {"id": "shadow", "name": "Shadow", "body": "#252638", "accent": "#5ad1ff", "accessory": "hood", "unlock": {"type": "level", "value": 8}},
+      {"id": "ice", "name": "Ice", "body": "#8ecdf0", "accent": "#ffffff", "accessory": "scarf", "unlock": {"type": "coins", "value": 100}}
+     ]},
+    {"id": "green", "name": "Sobuj", "title": "The Forest Ranger", "victory": "spin", "unlock": {"type": "free"},
+     "skins": [
+      {"id": "classic", "name": "Classic", "body": "#2e9e5b", "accent": "#8b5a2b", "accessory": "cap", "unlock": {"type": "free"}},
+      {"id": "explorer", "name": "Explorer", "body": "#8a7b4f", "accent": "#3f6b3a", "accessory": "scarf", "unlock": {"type": "level", "value": 12}},
+      {"id": "leaf", "name": "Leaf King", "body": "#4cc35f", "accent": "#ffd966", "accessory": "crown", "unlock": {"type": "stars", "value": 2}}
+     ]},
+    {"id": "purple", "name": "Tara", "title": "The Star Mage", "victory": "grow", "unlock": {"type": "free"},
+     "skins": [
+      {"id": "classic", "name": "Classic", "body": "#8a4fd0", "accent": "#ffc857", "accessory": "cape", "unlock": {"type": "free"}},
+      {"id": "angel", "name": "Angel", "body": "#f1ecff", "accent": "#ffd966", "accessory": "halo", "unlock": {"type": "level", "value": 16}},
+      {"id": "night", "name": "Midnight", "body": "#3b1f5e", "accent": "#ff6fae", "accessory": "cape", "unlock": {"type": "coins", "value": 150}}
+     ]},
+    {"id": "orange", "name": "Agun", "title": "The Little Devil", "victory": "wave", "unlock": {"type": "free"},
+     "skins": [
+      {"id": "classic", "name": "Classic", "body": "#f07a22", "accent": "#7a1f12", "accessory": "horns", "unlock": {"type": "free"}},
+      {"id": "lava", "name": "Lava", "body": "#5a1408", "accent": "#ff6b3d", "accessory": "horns", "unlock": {"type": "level", "value": 20}},
+      {"id": "hero", "name": "Hero", "body": "#f07a22", "accent": "#1d3557", "accessory": "cape", "unlock": {"type": "coins", "value": 250}}
+     ]}
+  ]
+}

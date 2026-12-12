@@ -89,6 +89,7 @@ def danger_interval(t):
     if ty in ('monster_trap', 'surprise_monster'): return x - 170, x + 44 + 170
     if ty == 'teleport_trap': return x - 30, x + 30
     if ty == 'moving_spikes': return x, x + p.get('to', [300, 0])[0] + 32 * p.get('count', 4)
+    if ty == 'flash_saw': return x, x + p.get('w', 72)
     if ty == 'sudden_wall': return x - 120, x + p.get('w', 40)
     if ty == 'surprise_saw': return x - 446, x + 26
     if ty == 'visit_trap': return x - 30, x + 250
@@ -126,7 +127,7 @@ def check(path):
             errors.append('spikes %s are floating' % sp)
     for t in L['traps']:
         if t['type'] in ('hidden_spike', 'sudden_spike', 'invisible_trap', 'fake_door', 'fake_exit', 'fake_checkpoint',
-                         'fake_safe_zone', 'time_bomb', 'monster_trap', 'teleport_trap', 'moving_spikes'):
+                         'fake_safe_zone', 'time_bomb', 'monster_trap', 'teleport_trap', 'moving_spikes', 'flash_saw'):
             if surface_at(surfs, t['pos'][0] + 8, t['pos'][1]) < 0:
                 errors.append('trap %s at %s is not on a surface' % (t['type'], t['pos']))
 

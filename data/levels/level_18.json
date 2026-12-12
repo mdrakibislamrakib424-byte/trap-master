@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  6912,
+  8512,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  5900,
+  7500,
   600
  ],
  "max_tier": 2,
@@ -65,7 +65,7 @@
   [
    3900,
    600,
-   2300,
+   3900,
    500
   ]
  ],
@@ -89,6 +89,10 @@
   ],
   [
    5000,
+   600
+  ],
+  [
+   5900,
    600
   ]
  ],
@@ -128,6 +132,37 @@
     ],
     "speed": 220
    }
+  },
+  {
+   "type": "falling_trap",
+   "pos": [
+    6250,
+    150
+   ],
+   "params": {
+    "fall": 416
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    6730,
+    600
+   ]
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    7150,
+    574
+   ],
+   "params": {
+    "to": [
+     160,
+     0
+    ],
+    "speed": 200
+   }
   }
  ],
  "signs": [
@@ -146,7 +181,8 @@
   "Spikes hide in the floor below.",
   "The gap is wide. Use your double jump.",
   "A saw and then the door.",
-  "The bat never flies to the floor. Stay low."
+  "The bat never flies to the floor. Stay low.",
+  "Look at the floor. A scratched slot means: jump over it."
  ],
  "enemies": [
   {

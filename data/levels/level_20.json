@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  8256,
+  9984,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  7360,
+  9060,
   600
  ],
  "max_tier": 2,
@@ -41,7 +41,7 @@
   [
    4950,
    600,
-   2574,
+   4274,
    500
   ],
   [
@@ -51,13 +51,19 @@
    80
   ],
   [
-   7460,
+   9160,
    -200,
    64,
    800
   ]
  ],
- "spikes": [],
+ "spikes": [
+  [
+   6450,
+   600,
+   3
+  ]
+ ],
  "checkpoints": [
   [
    1130,
@@ -85,6 +91,10 @@
   ],
   [
    6100,
+   600
+  ],
+  [
+   7800,
    600
   ]
  ],
@@ -182,6 +192,23 @@
     5800,
     600
    ]
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    6900,
+    600
+   ]
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    7300,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
   }
  ],
  "signs": [
@@ -202,12 +229,13 @@
   "Blinking platforms over the last pit.",
   "A bomb and a fake exit. The real door glows gold.",
   "The guardian waits past the fake exit.",
+  "Spikes, then a scratched slot. Jump over both.",
   "Dodge the shockwave, rocks and vine. After a slam, double jump on the sunk head."
  ],
  "boss": {
   "type": "root_golem",
   "pos": [
-   6820,
+   8520,
    600
   ]
  },

@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  5120,
+  6912,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  4250,
+  5850,
   600
  ],
  "max_tier": 1,
@@ -53,7 +53,7 @@
   [
    3360,
    600,
-   1040,
+   2790,
    500
   ]
  ],
@@ -67,6 +67,11 @@
    2800,
    600,
    2
+  ],
+  [
+   5550,
+   600,
+   3
   ]
  ],
  "checkpoints": [
@@ -80,6 +85,10 @@
   ],
   [
    3440,
+   600
+  ],
+  [
+   4250,
    600
   ]
  ],
@@ -111,6 +120,27 @@
     ],
     "speed": 240
    }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    4600,
+    574
+   ],
+   "params": {
+    "to": [
+     160,
+     0
+    ],
+    "speed": 200
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    5130,
+    600
+   ]
   }
  ],
  "signs": [
@@ -127,6 +157,7 @@
   "Climb the stairs and keep going right.",
   "Jump over the spikes on the ground.",
   "Wait for the saw to move away, then jump over it.",
-  "Two saws in a row. Take them one at a time."
+  "Two saws in a row. Take them one at a time.",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

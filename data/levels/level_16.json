@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  6336,
+  7936,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  5300,
+  6900,
   600
  ],
  "max_tier": 1,
@@ -29,7 +29,7 @@
   [
    3380,
    600,
-   2220,
+   3820,
    500
   ],
   [
@@ -44,6 +44,11 @@
    3000,
    600,
    2
+  ],
+  [
+   5650,
+   600,
+   3
   ]
  ],
  "checkpoints": [
@@ -65,6 +70,10 @@
   ],
   [
    4400,
+   600
+  ],
+  [
+   5300,
    600
   ]
  ],
@@ -115,6 +124,23 @@
      0
     ]
    }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    6040,
+    600
+   ]
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    6460,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
   }
  ],
  "signs": [
@@ -133,7 +159,8 @@
   "A rock hangs above. Run through quickly.",
   "Your shadow chases you. Keep moving and do not stop.",
   "The last monster waits near the door.",
-  "Not every tree stump is a stump. Watch for an open eye."
+  "Not every tree stump is a stump. Watch for an open eye.",
+  "Look at the floor. A scratched slot means: jump over it."
  ],
  "enemies": [
   {

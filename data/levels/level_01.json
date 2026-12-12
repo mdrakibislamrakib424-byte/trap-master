@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  4480,
+  6208,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  3560,
+  5160,
   536
  ],
  "max_tier": 1,
@@ -41,7 +41,7 @@
   [
    2960,
    536,
-   800,
+   2500,
    564
   ]
  ],
@@ -60,6 +60,16 @@
    3260,
    536,
    2
+  ],
+  [
+   3910,
+   536,
+   2
+  ],
+  [
+   4780,
+   536,
+   2
   ]
  ],
  "checkpoints": [
@@ -70,9 +80,21 @@
   [
    3040,
    536
+  ],
+  [
+   3560,
+   536
   ]
  ],
- "traps": [],
+ "traps": [
+  {
+   "type": "flash_saw",
+   "pos": [
+    4360,
+    536
+   ]
+  }
+ ],
  "signs": [
   {
    "pos": [
@@ -103,13 +125,14 @@
     2900,
     380
    ],
-   "text": "Checkpoint flags save your place",
+   "text": "One mistake starts the level over. You have 5 lives.",
    "size": 22
   }
  ],
  "hints": [
   "Use the left and right buttons to run, and JUMP to jump.",
   "Jump over the spikes. Hold JUMP for a higher jump.",
-  "Almost there. Jump the gap, then reach the door."
+  "Almost there. Jump the gap, then reach the door.",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

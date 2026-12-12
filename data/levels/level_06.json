@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  4608,
+  6272,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  3650,
+  5250,
   600
  ],
  "max_tier": 1,
@@ -23,7 +23,7 @@
   [
    -400,
    600,
-   4300,
+   5950,
    500
   ]
  ],
@@ -39,6 +39,10 @@
   ],
   [
    2900,
+   600
+  ],
+  [
+   3650,
    600
   ]
  ],
@@ -76,6 +80,30 @@
     3200,
     600
    ]
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    4000,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    4410,
+    600
+   ]
+  },
+  {
+   "type": "sudden_wall",
+   "pos": [
+    4830,
+    600
+   ]
   }
  ],
  "signs": [
@@ -92,6 +120,7 @@
   "A door is not always an exit. Jump over it.",
   "The green gate looks like the exit. It is not. Jump over it.",
   "Portals send you back. Jump over them.",
-  "The real exit glows gold."
+  "The real exit glows gold.",
+  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

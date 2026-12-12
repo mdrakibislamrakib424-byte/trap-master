@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  7040,
+  8640,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  6000,
+  7600,
   600
  ],
  "max_tier": 1,
@@ -23,7 +23,7 @@
   [
    -400,
    600,
-   6700,
+   8300,
    500
   ],
   [
@@ -79,6 +79,10 @@
   ],
   [
    5100,
+   600
+  ],
+  [
+   6000,
    600
   ]
  ],
@@ -172,6 +176,27 @@
      }
     ]
    }
+  },
+  {
+   "type": "sudden_spike",
+   "pos": [
+    6350,
+    600
+   ]
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    6860,
+    600
+   ]
+  },
+  {
+   "type": "surprise_saw",
+   "pos": [
+    7660,
+    574
+   ]
   }
  ],
  "signs": [
@@ -192,7 +217,8 @@
   "Green pads are not safe. A real checkpoint stays calm.",
   "One more fake door.",
   "Climb the steps. Look under the slab after you jump down.",
-  "This spot remembers you. It changes on every visit."
+  "This spot remembers you. It changes on every visit.",
+  "Look at the floor. A scratched slot means: jump over it."
  ],
  "secrets": [
   [

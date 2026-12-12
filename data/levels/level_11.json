@@ -5,7 +5,7 @@
  "bounds": [
   -448,
   -896,
-  7424,
+  9024,
   2048
  ],
  "kill_y": 1000,
@@ -14,7 +14,7 @@
   600
  ],
  "exit": [
-  6400,
+  8000,
   536
  ],
  "max_tier": 1,
@@ -89,11 +89,17 @@
   [
    4520,
    536,
-   2180,
+   3780,
    564
   ]
  ],
- "spikes": [],
+ "spikes": [
+  [
+   6750,
+   536,
+   3
+  ]
+ ],
  "checkpoints": [
   [
    2250,
@@ -109,6 +115,10 @@
   ],
   [
    5500,
+   536
+  ],
+  [
+   6400,
    536
   ]
  ],
@@ -143,6 +153,27 @@
     ],
     "speed": 200
    }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    7170,
+    536
+   ]
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    7590,
+    510
+   ],
+   "params": {
+    "to": [
+     160,
+     0
+    ],
+    "speed": 200
+   }
   }
  ],
  "signs": [
@@ -160,7 +191,8 @@
   "Spikes hide in the floor here. Jump early.",
   "More platforms. Every gap is about the same size.",
   "Watch the spikes, then time the saw.",
-  "A grumpy blob guards the path. Jump over it."
+  "A grumpy blob guards the path. Jump over it.",
+  "Look at the floor. A scratched slot means: jump over it."
  ],
  "enemies": [
   {

@@ -53,6 +53,27 @@ class Level:
         self.exit(x + length, y)
         return x, y
 
+    def gauntlet(self, first, saw_at, second):
+        """Extra length: one danger, then the flash saw, then another danger."""
+        x, y = self.encore('Look at the floor. A scratched slot means: jump over it.', 1600)
+        self.hazard(first, x + 350, y)
+        self.trap('flash_saw', x + saw_at, y)
+        self.hazard(second, x + saw_at + 420, y)
+
+    def hazard(self, kind, x, y):
+        if kind == 'spikes': self.spike(x, y, 2)
+        elif kind == 'spikes3': self.spike(x, y, 3)
+        elif kind == 'hidden': self.trap('hidden_spike', x, y, count=2)
+        elif kind == 'sudden': self.trap('sudden_spike', x, y)
+        elif kind == 'saw': self.trap('moving_saw', x, y - 26, to=[160, 0], speed=200)
+        elif kind == 'front_saw': self.trap('surprise_saw', x + 380, y - 26)
+        elif kind == 'rock': self.trap('falling_trap', x, y - 450, fall=416)
+        elif kind == 'laser': self.trap('laser_trap', x, y - 250, dir='down', length=250, phase=0.7)
+        elif kind == 'crusher': self.trap('crushing_trap', x, y - 380)
+        elif kind == 'bomb': self.trap('time_bomb', x, y)
+        elif kind == 'wall': self.trap('sudden_wall', x, y)
+        else: raise ValueError(kind)
+
     def save(self):
         assert len(self.hints) == len(self.cps) + 1, (self.num, 'need one hint per checkpoint + 1')
         max_x = max([b[0] + b[2] for b in self.blocks] + [self.exit_pos[0]]) 
@@ -91,10 +112,11 @@ l.spike(760, 600, 2)
 l.sign(1500, 440, 'Gaps are fine. Jump!', 22)
 l.cp(1740)
 l.spike(1950, 600, 3)
-l.sign(2900, 380, 'Checkpoint flags save your place', 22)
+l.sign(2900, 380, 'One mistake starts the level over. You have 5 lives.', 22)
 l.cp(3040, 536)
 l.spike(3260, 536, 2)
 l.exit(3560, 536)
+l.gauntlet('spikes', 800, 'spikes')
 l.save()
 
 # ------------------------------------------------------------------ 2  Surprise!
@@ -111,6 +133,7 @@ l.trap('hidden_spike', 1900, 600, count=2, trigger_margin=90)
 l.cp(2640)
 l.trap('sudden_spike', 3100, 600)
 l.exit(3560)
+l.gauntlet('hidden', 850, 'spikes3')
 l.save()
 
 # ------------------------------------------------------------------ 3  Do Not Trust the Floor
@@ -131,6 +154,7 @@ l.sign(40, 440, 'Do not trust the floor', 26)
 l.cp(1740)
 l.cp(3440)
 l.exit(3860)
+l.gauntlet('spikes3', 750, 'hidden')
 l.save()
 
 # ------------------------------------------------------------------ 4  Sharp Things
@@ -150,6 +174,7 @@ l.spike(2800, 600, 2)
 l.cp(3440)
 l.trap('moving_saw', 3700, 574, to=[280, 0], speed=240)
 l.exit(4250)
+l.gauntlet('saw', 880, 'spikes3')
 l.save()
 
 # ------------------------------------------------------------------ 5  Up and Over  (double jump)
@@ -166,6 +191,7 @@ l.trap('falling_ceiling', 1700, 280, w=200, h=40, fall=260)
 l.cp(3300, 408)
 l.trap('falling_ceiling', 3620, 100, w=200, h=40, fall=260)
 l.exit(4000, 408)
+l.gauntlet('spikes', 900, 'rock')
 l.save()
 
 # ------------------------------------------------------------------ 6  The Door Was Lying
@@ -184,6 +210,7 @@ l.trap('teleport_trap', 2500, 600, target=[-360, 0])
 l.cp(2900)
 l.trap('fake_door', 3200, 600)
 l.exit(3650)
+l.gauntlet('hidden', 760, 'wall')
 l.save()
 
 # ------------------------------------------------------------------ 7  Blink
@@ -203,6 +230,7 @@ l.trap('laser_trap', 2300, 350, dir='down', length=250, phase=1.4)
 l.cp(2640)
 l.trap('laser_trap', 2900, 350, dir='down', length=250, phase=0.7)
 l.exit(3200)
+l.gauntlet('laser', 850, 'spikes3')
 l.save()
 
 # ------------------------------------------------------------------ 8  Look Up
@@ -220,8 +248,9 @@ l.trap('moving_wall', 1700, 504, to=[320, 0], speed=120)
 l.cp(2200)
 l.trap('monster_trap', 2500, 600)
 l.cp(2900)
-l.trap('falling_trap', 3100, 150)
+l.trap('falling_trap', 3100, 150, fall=416)
 l.exit(3700)
+l.gauntlet('rock', 900, 'hidden')
 l.save()
 
 # ------------------------------------------------------------------ 9  Fake Everything
@@ -241,6 +270,7 @@ l.trap('fake_checkpoint', 2600, 600)
 l.cp(2900)
 l.trap('fake_safe_zone', 3150, 600, w=200)
 l.exit(3750)
+l.gauntlet('sudden', 720, 'bomb')
 l.save()
 
 # ------------------------------------------------------------------ 10  Graduation
@@ -261,6 +291,7 @@ l.trap('hidden_spike', 3100, 600, count=2)
 l.cp(3350)
 l.trap('fake_exit', 3550, 600)
 l.exit(3820)
+l.gauntlet('saw', 890, 'crusher')
 l.save()
 
 # ------------------------------------------------------------------ 11  Into the Woods (precision)
@@ -284,6 +315,7 @@ l.trap('moving_saw', 5100, 510, to=[200, 0], speed=200)
 l.exit(5500, 536)
 x, y = l.encore('A grumpy blob guards the path. Jump over it.')
 l.enemy('patroller', x + 450, y)
+l.gauntlet('spikes3', 770, 'saw')
 l.save()
 
 # ------------------------------------------------------------------ 12  Rolling Logs (moving obstacles)
@@ -310,6 +342,7 @@ l.cp(4330)
 l.exit(4800)
 x, y = l.encore('A wall can rise from the floor. Be ready to jump.')
 l.trap('sudden_wall', x + 500, y)
+l.gauntlet('wall', 920, 'front_saw')
 l.save()
 
 # ------------------------------------------------------------------ 13  Deep Pit (fake floor + blinking + secret)
@@ -334,6 +367,7 @@ l.trap('falling_ceiling', 2800, 280, w=200, h=40, fall=260)
 l.cp(3100)
 l.secret(3700, 600)
 l.exit(4600)
+l.gauntlet('hidden', 820, 'rock')
 l.save()
 
 # ------------------------------------------------------------------ 14  Night Watch (timed traps)
@@ -363,6 +397,7 @@ l.cp(4350)
 l.exit(4800)
 x, y = l.encore('Something flies at you from the front. Jump!')
 l.trap('surprise_saw', x + 700, y - 26)
+l.gauntlet('laser', 780, 'crusher')
 l.save()
 
 # ------------------------------------------------------------------ 15  Upside Down (SPECIAL: gravity + wind)
@@ -384,6 +419,7 @@ l.cp(2850)
 l.trap('reverse_gravity', 3040, 360, zone=[0, 0, 720, 240])
 l.trap('moving_saw', 3300, 386, to=[300, 0], speed=220)
 l.exit(4400)
+l.gauntlet('saw', 930, 'sudden')
 l.save()
 
 # ------------------------------------------------------------------ 16  Monster Den
@@ -409,6 +445,7 @@ l.trap('monster_trap', 3800, 600, walk=[-240, 0])
 l.exit(4400)
 x, y = l.encore('Not every tree stump is a stump. Watch for an open eye.')
 l.enemy('mimic_stump', x + 500, y)
+l.gauntlet('spikes3', 740, 'hidden')
 l.save()
 
 # ------------------------------------------------------------------ 17  Bomb Squad
@@ -436,6 +473,7 @@ l.trap('fake_safe_zone', 4200, 600, w=200)
 l.exit(4900)
 x, y = l.encore('It squats before it hops. Watch the shadow.')
 l.enemy('hopper', x + 450, y)
+l.gauntlet('bomb', 940, 'spikes3')
 l.save()
 
 # ------------------------------------------------------------------ 18  Treetop Run (vertical, double jump)
@@ -460,6 +498,7 @@ l.trap('moving_saw', 4400, 574, to=[300, 0], speed=220)
 l.exit(5000)
 x, y = l.encore('The bat never flies to the floor. Stay low.')
 l.enemy('flyer', x + 450, y)
+l.gauntlet('rock', 830, 'saw')
 l.save()
 
 # ------------------------------------------------------------------ 19  Everything Lies (secret)
@@ -494,6 +533,7 @@ l.trap('visit_trap', x + 450, y, variants=[
     {'type': 'sudden_spike', 'pos': [150, 0]},
     {'type': 'sudden_wall', 'pos': [150, 0]},
     {'type': 'none'}])
+l.gauntlet('sudden', 860, 'front_saw')
 l.save()
 
 # ------------------------------------------------------------------ 20  The Guardian's Gate (finale gauntlet)
@@ -505,8 +545,9 @@ l = Level(20, "The Guardian's Gate", [
     'Blinking platforms over the last pit.',
     'A bomb and a fake exit. The real door glows gold.',
     'The guardian waits past the fake exit.',
+    'Spikes, then a scratched slot. Jump over both.',
     'Dodge the shockwave, rocks and vine. After a slam, double jump on the sunk head.'], max_tier=2, requires='double_jump')
-l.ground(-400, 1500); l.ground(1760, 3000); l.ground(3180, 4400); l.ground(4950, 7524)
+l.ground(-400, 1500); l.ground(1760, 3000); l.ground(3180, 4400); l.ground(4950, 9224)
 l.block(3450, 40, 200, 80)
 l.sign(40, 440, "The Guardian's Gate", 30)
 l.trap('hidden_spike', 800, 600, count=3)
@@ -526,9 +567,13 @@ l.cp(5030)
 l.trap('time_bomb', 5400, 600)
 l.trap('fake_exit', 5800, 600)
 l.cp(6100)
-l.block(7460, -200, 64, 800)                                     # arena end wall
-l.boss = {'type': 'root_golem', 'pos': [6820, 600]}              # arena x 6180..7460
-l.exit(7360)
+l.spike(6450, 600, 3)
+l.trap('flash_saw', 6900, 600)
+l.trap('hidden_spike', 7300, 600, count=2)
+l.cp(7800)
+l.block(9160, -200, 64, 800)                                     # arena end wall
+l.boss = {'type': 'root_golem', 'pos': [8520, 600]}              # arena x 7880..9160
+l.exit(9060)
 l.save()
 
 # ------------------------------------------------------------------ 101  Hidden Grove (secret level)
@@ -548,6 +593,8 @@ l.trap('invisible_trap', 2300, 600, count=2)
 l.cp(2700)
 l.trap('rotating_platform', 3100, 430, length=180)
 l.exit(3600)
+x, y = l.encore('One last scratched slot.', 800)
+l.trap('flash_saw', x + 400, y)
 l.save()
 
 print('levels written')
