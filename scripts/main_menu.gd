@@ -4,7 +4,7 @@ extends Control
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 
-const VERSION_TEXT := "v0.1  -  Phase 1"
+const VERSION_TEXT := "v0.3  -  Phase 8"
 
 var _modal: Control = null
 var _logo_trap: Label = null
@@ -250,6 +250,8 @@ func _on_statistics() -> void:
     grid.add_child(UIKit.stat_tile("Total Deaths", str(GameData.total_deaths)))
     grid.add_child(UIKit.stat_tile("Current World", _current_world_name()))
     grid.add_child(UIKit.stat_tile("Last Played", _last_played_text()))
+    grid.add_child(UIKit.stat_tile("Coins", str(GameData.coins)))
+    grid.add_child(UIKit.stat_tile("XP", str(GameData.xp)))
     c.add_child(grid)
 
     c.add_child(UIKit.label("WORLD PROGRESS", 17, UIKit.C_MUTED))
@@ -337,6 +339,10 @@ func _on_about() -> void:
     c.add_child(_wrapped("Run  >  Surprise  >  Death  >  Retry  >  Learn  >  Win!", 26, UIKit.C_TEXT))
     c.add_child(_wrapped("An extreme trap platformer. Every trap has a fair solution.", 22, UIKit.C_MUTED))
     c.add_child(UIKit.label("Built with Godot 4.3", 20, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+    if OS.is_debug_build():
+        var test := UIKit.button("DEVELOPER TEST ROOMS", "", Vector2(0, 56), 20)
+        test.pressed.connect(SceneManager.change_scene.bind(SceneManager.GAME))
+        c.add_child(test)
 
 
 func _on_exit() -> void:

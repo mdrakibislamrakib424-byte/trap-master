@@ -51,8 +51,8 @@ func _on_reset() -> void:
 
 func _draw() -> void:
     var o := Vector2(_shake, 0.0)
-    draw_rect(Rect2(o, Vector2(_w, _h)), COL_FLOOR)
-    draw_rect(Rect2(o + Vector2(0.0, _h - 6.0), Vector2(_w, 6.0)), COL_FLOOR_TOP)
+    draw_rect(Rect2(o, Vector2(_w, _h)), theme_fill())
+    draw_rect(Rect2(o + Vector2(0.0, _h - 6.0), Vector2(_w, 6.0)), theme_top())
     var teeth := int(_w / 24.0)
     for i in teeth:   # tell: teeth on the underside
         var x := 6.0 + i * 24.0

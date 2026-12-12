@@ -42,8 +42,8 @@ func _on_reset() -> void:
 
 func _draw() -> void:
     var o := Vector2(_shake, 0.0)
-    draw_rect(Rect2(o, Vector2(_w, _h)), COL_FLOOR)
-    draw_rect(Rect2(o, Vector2(_w, 8.0)), COL_FLOOR_TOP)
+    draw_rect(Rect2(o, Vector2(_w, _h)), theme_fill())
+    draw_rect(Rect2(o, Vector2(_w, 8.0)), theme_top())
     var crack := Color(0, 0, 0, 0.65)   # tell: hairline cracks
     draw_polyline(PackedVector2Array([o + Vector2(_w * 0.30, 0.0), o + Vector2(_w * 0.36, 14.0), o + Vector2(_w * 0.33, 26.0)]), crack, 2.0)
     draw_polyline(PackedVector2Array([o + Vector2(_w * 0.66, 0.0), o + Vector2(_w * 0.60, 12.0), o + Vector2(_w * 0.65, 24.0)]), crack, 2.0)

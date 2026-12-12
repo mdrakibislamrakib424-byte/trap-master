@@ -1,23 +1,38 @@
 extends "res://scripts/levels/level_base.gd"
-## Plays a real level described by data/levels/level_NN.json (Phase 6).
-## The JSON holds the geometry, checkpoints, traps, signs, hints and the exit.
+## Plays a real level described by data/levels/level_NN.json (Phase 6 - 8).
+## The JSON holds the geometry, checkpoints, traps, signs, hints, secrets, enemies, boss and the exit.
 ## Reaching the exit completes the level, unlocks the next one and shows the result screen.
+## The world of the level decides the colours, the ambient effect and the music.
 
 const ExitDoorScript = preload("res://scripts/levels/exit_door.gd")
+const SecretPickupScript = preload("res://scripts/levels/secret_pickup.gd")
 const EXIT_DELAY := 0.7
 
 var _level := 1
 var _data: Dictionary = {}
 var _complete_layer: CanvasLayer = null
+var _secret_label: Label = null
+var _secret_total := 0
+var _secret_got := 0
 
 
 func _ready() -> void:
     _level = clampi(GameData.selected_level, 1, GameData.TOTAL_LEVELS)
+    if GameData.selected_level == GameData.SECRET_LEVEL and GameData.secret_level_open():
+        _level = GameData.SECRET_LEVEL
     _data = _load_data(_level)
-    GameData.set_last_level(_level)
+    if _level <= GameData.TOTAL_LEVELS:    # Continue never points at the secret level
+        GameData.set_last_level(_level)
     super._ready()
+    _build_secret_label()
     if _current_cp == 0:
-        _show_banner("LEVEL %d" % _level, str(_data.get("name", "")))
+        var sub := str(_data.get("name", ""))
+        var diff := GameData.difficulty_name(_level)
+        if diff != "":
+            sub += "   -   " + diff
+        if bool(_data.get("special", false)):
+            sub += "   -   SPECIAL LEVEL"
+        _show_banner("SECRET LEVEL" if _level == GameData.SECRET_LEVEL else "LEVEL %d" % _level, sub)
 
 
 func _load_data(number: int) -> Dictionary:
@@ -49,6 +64,10 @@ func _list(key: String) -> Array:
 
 
 # ------------------------------------------------------------------ level description
+func _world_id() -> int:
+    return int(_data.get("world", 1))
+
+
 func _world_rect() -> Rect2:
     var b := _list("bounds")
     if b.size() >= 4:
@@ -87,12 +106,58 @@ func _populate(parent: Node2D) -> void:
             var params: Dictionary = {}
             var pp: Variant = t.get("params", {})
             if pp is Dictionary:
-                params = pp
+                params = (pp as Dictionary).duplicate()
+            # traps that draw blocks use the colours of the world
+            if not params.has("fill"):
+                params["fill"] = str(_theme.get("block_fill", "#1b1d3a"))
+            if not params.has("top"):
+                params["top"] = str(_theme.get("block_top", "#4a4f9c"))
             place_trap(str(t.get("type", "")), _v(t.get("pos")), params)
+    _secret_total = _list("secrets").size()
+    for sc in _list("secrets"):
+        var star := SecretPickupScript.new()
+        star.position = _v(sc)
+        star.set_dim(GameData.has_secret(_level))
+        star.collected.connect(_on_secret_collected)
+        parent.add_child(star)
+    for e in _list("enemies"):
+        if e is Dictionary:
+            var eparams: Dictionary = {}
+            var ep: Variant = e.get("params", {})
+            if ep is Dictionary:
+                eparams = ep
+            var enemy: Node2D = EnemyFactory.create(str(e.get("type", "")), _v(e.get("pos")), eparams)
+            if enemy != null:
+                parent.add_child(enemy)
+    var boss: Node2D = null
+    var bd: Variant = _data.get("boss", null)
+    if bd is Dictionary:
+        var bparams: Dictionary = {}
+        var bp: Variant = bd.get("params", {})
+        if bp is Dictionary:
+            bparams = bp
+        boss = BossFactory.create(str(bd.get("type", "")), _v(bd.get("pos")), bparams)
+        if boss != null:
+            parent.add_child(boss)
     var door := ExitDoorScript.new()
     door.position = _v(_data.get("exit"), Vector2(1000.0, 600.0))
     door.reached.connect(_on_exit_reached)
     parent.add_child(door)
+    if boss != null and bool(_data.get("exit_locked_until_boss", false)):
+        door.visible = false
+        door.monitoring = false
+        boss.connect("defeated", _unlock_exit.bind(door))
+
+
+## Boss levels keep the exit door locked and hidden until the boss is defeated.
+## The reward is paid only the first time.
+func _unlock_exit(reward: Dictionary, door: Area2D) -> void:
+    door.visible = true
+    door.set_deferred("monitoring", true)
+    var sub := "The exit is open."
+    if GameData.claim_boss_reward(reward):
+        sub = "+%d coins   +%d XP   The exit is open." % [int(reward.get("coins", 0)), int(reward.get("xp", 0))]
+    _show_banner("BOSS DEFEATED!", sub)
 
 
 func level_key() -> String:
@@ -122,6 +187,31 @@ func _quit_scene() -> String:
     return SceneManager.LEVEL_SELECT
 
 
+# ------------------------------------------------------------------ secrets
+func _build_secret_label() -> void:
+    if _secret_total <= 0 or _hud_left == null:
+        return
+    _secret_label = UIKit.outlined(UIKit.label("", 20, UIKit.C_GOLD), 5)
+    _hud_left.add_child(_secret_label)
+    _update_secret_label()
+
+
+func _update_secret_label() -> void:
+    if _secret_label != null:
+        _secret_label.text = "SECRET  %d / %d" % [_secret_got, _secret_total]
+
+
+func _on_secret_collected() -> void:
+    _secret_got += 1
+    _update_secret_label()
+    AudioManager.play_sfx("secret")
+    var first_time := GameData.mark_secret(_level)
+    var message := "Well done!" if first_time else "You already knew this one."
+    if first_time and GameData.secret_level_open():
+        message = "A secret level opened in Level Select!"
+    _show_banner("SECRET FOUND!", message)
+
+
 # ------------------------------------------------------------------ level complete
 func _on_exit_reached() -> void:
     if _finished:
@@ -132,6 +222,8 @@ func _on_exit_reached() -> void:
     player.set_physics_process(false)
     AudioManager.play_sfx("level_complete")
     GameData.complete_level(_level)
+    if _level == GameData.SECRET_LEVEL:
+        GameData.claim_boss_reward({"badge": "hidden_grove", "coins": 150, "xp": 250})
     GameData.set_checkpoint(level_key(), 0)
     var old_best := GameData.get_best_time(_level)
     var stored := GameData.record_time(_level, _elapsed)
@@ -152,7 +244,14 @@ func _show_complete(old_best: float, record: bool) -> void:
     host.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _complete_layer.add_child(host)
 
-    var d: Dictionary = UIKit.make_modal(host, "LEVEL %d COMPLETE!" % _level, 760.0, "LEVEL SELECT", _go_select)
+    var world_done := _level % GameData.LEVELS_PER_WORLD == 0
+    var world_id := GameData.get_world_of_level(_level)
+    var title := "LEVEL %d COMPLETE!" % _level
+    if world_done:
+        title = "WORLD %d COMPLETE!" % world_id
+    if _level == GameData.SECRET_LEVEL:
+        title = "SECRET LEVEL COMPLETE!"
+    var d: Dictionary = UIKit.make_modal(host, title, 780.0, "LEVEL SELECT", _go_select)
     var c: VBoxContainer = d["content"]
     c.add_theme_constant_override("separation", 14)
 
@@ -168,10 +267,17 @@ func _show_complete(old_best: float, record: bool) -> void:
     row.add_child(UIKit.stat_tile("Time", _format_time(_elapsed)))
     row.add_child(UIKit.stat_tile("Best Time", _format_time(GameData.get_best_time(_level))))
     row.add_child(UIKit.stat_tile("Deaths", str(_deaths)))
+    if _secret_total > 0:
+        row.add_child(UIKit.stat_tile("Secret", "Found" if GameData.has_secret(_level) else "Missed"))
     c.add_child(row)
 
     if record:
         c.add_child(UIKit.label("NEW RECORD!  (before: %s)" % _format_time(old_best), 24, UIKit.C_GREEN, HORIZONTAL_ALIGNMENT_CENTER))
+    if world_done:
+        var next_world := GameData.get_world(world_id + 1)
+        if not next_world.is_empty():
+            var msg := "World %d (%s) is unlocked!" % [world_id + 1, str(next_world.get("name", ""))]
+            c.add_child(UIKit.label(msg, 24, UIKit.C_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 
     var buttons := HBoxContainer.new()
     buttons.add_theme_constant_override("separation", 12)
@@ -185,7 +291,7 @@ func _show_complete(old_best: float, record: bool) -> void:
         next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         next.pressed.connect(_next_level)
         buttons.add_child(next)
-    else:
+    elif _level != GameData.SECRET_LEVEL:
         c.add_child(UIKit.label("More levels are coming soon.", 20, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 
 

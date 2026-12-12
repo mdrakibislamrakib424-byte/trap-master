@@ -80,6 +80,14 @@ static func _build_theme() -> Theme:
     t.add_type("LevelDoneButton")
     t.set_type_variation("LevelDoneButton", "Button")
     _style_button(t, "LevelDoneButton", C_GREEN_DARK, C_GREEN, C_GREEN, Color(0.6, 1, 0.75, 0.5))
+
+    t.add_type("LevelSecretButton")
+    t.set_type_variation("LevelSecretButton", "Button")
+    _style_button(t, "LevelSecretButton", C_GREEN_DARK, C_GREEN, C_GREEN, C_GOLD)
+
+    t.add_type("LevelSpecialButton")
+    t.set_type_variation("LevelSpecialButton", "Button")
+    _style_button(t, "LevelSpecialButton", Color(0.3, 0.14, 0.45, 0.95), Color(0.42, 0.2, 0.6, 1.0), Color(0.5, 0.25, 0.7, 1.0), Color("b36bff"))
     return t
 
 

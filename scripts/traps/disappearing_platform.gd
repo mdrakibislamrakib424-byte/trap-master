@@ -36,5 +36,5 @@ func _draw() -> void:
     var a := 1.0 if _on else 0.12
     if _warn:
         a = 0.35 + 0.65 * absf(sin(_time * 18.0))
-    draw_rect(Rect2(0.0, 0.0, _w, _h), Color(COL_FLOOR, a))
-    draw_rect(Rect2(0.0, 0.0, _w, 6.0), Color(COL_FLOOR_TOP, a))
+    draw_rect(Rect2(0.0, 0.0, _w, _h), Color(theme_fill(), a))
+    draw_rect(Rect2(0.0, 0.0, _w, 6.0), Color(theme_top(), a))

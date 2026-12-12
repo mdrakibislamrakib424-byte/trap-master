@@ -14,6 +14,8 @@ const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const PlayerScript = preload("res://scripts/player/player.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const TrapFactory = preload("res://scripts/traps/trap_factory.gd")
+const EnemyFactory = preload("res://scripts/enemies/enemy_factory.gd")
+const BossFactory = preload("res://scripts/bosses/boss_factory.gd")
 const CheckpointScript = preload("res://scripts/levels/checkpoint.gd")
 const DeathMessages = preload("res://scripts/levels/death_messages.gd")
 const RageMeter = preload("res://scripts/ui/rage_meter.gd")
@@ -48,6 +50,8 @@ var _pause_layer: CanvasLayer = null
 var _elapsed := 0.0               # play time of this attempt in seconds
 var _finished := false            # true once the level is completed
 var _time_label: Label = null
+var _theme: Dictionary = {}
+var _hud_left: VBoxContainer = null
 
 
 # ------------------------------------------------------------------ virtual methods
@@ -98,6 +102,11 @@ func _hint_for_checkpoint(_index: int) -> String:
     return "Watch the traps carefully and try a different timing."
 
 
+## World whose theme (colours, ambient effect, music) is used. 0 = neutral test theme.
+func _world_id() -> int:
+    return 0
+
+
 ## Shows the play time in the HUD.
 func _show_timer() -> bool:
     return false
@@ -110,7 +119,9 @@ func _quit_scene() -> String:
 
 # ------------------------------------------------------------------ setup
 func _ready() -> void:
+    _theme = GameData.get_world_theme(_world_id())
     _build_background()
+    _build_ambient()
     world = Node2D.new()
     world.name = "World"
     add_child(world)
@@ -121,6 +132,7 @@ func _ready() -> void:
     _build_player()
     _build_hud()
     _restore_progress()
+    _play_world_music()
     SceneManager.back_requested.connect(_on_back)
 
 
@@ -129,15 +141,116 @@ func _exit_tree() -> void:
         get_tree().paused = false
 
 
+func _theme_color(key: String) -> Color:
+    return Color.html(str(_theme.get(key, "#ffffff")))
+
+
 func _build_background() -> void:
     var layer := CanvasLayer.new()
     layer.layer = -10
-    var bg := ColorRect.new()
-    bg.color = Color("0d0e1c")
+    var grad := Gradient.new()
+    grad.set_color(0, _theme_color("bg_top"))
+    grad.set_color(1, _theme_color("bg_bottom"))
+    var tex := GradientTexture2D.new()
+    tex.gradient = grad
+    tex.fill_from = Vector2(0.0, 0.0)
+    tex.fill_to = Vector2(0.0, 1.0)
+    tex.width = 8
+    tex.height = 256
+    var bg := TextureRect.new()
+    bg.texture = tex
+    bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    bg.stretch_mode = TextureRect.STRETCH_SCALE
     bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     layer.add_child(bg)
     add_child(layer)
+
+
+## Slow drifting particles in front of the background (leaves, sand, embers, snow, ash).
+func _build_ambient() -> void:
+    var kind := str(_theme.get("ambient", ""))
+    if kind == "":
+        return
+    var vs := get_viewport().get_visible_rect().size
+    var layer := CanvasLayer.new()
+    layer.layer = -5
+    add_child(layer)
+    var p := CPUParticles2D.new()
+    p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+    p.color = _theme_color("ambient_color")
+    var ramp := Gradient.new()
+    ramp.set_color(0, Color(1, 1, 1, 0.85))
+    ramp.set_color(1, Color(1, 1, 1, 0.0))
+    p.color_ramp = ramp
+    p.gravity = Vector2.ZERO
+    match kind:
+        "leaves":
+            p.position = Vector2(vs.x * 0.5, -20.0)
+            p.emission_rect_extents = Vector2(vs.x * 0.55, 2.0)
+            p.direction = Vector2(0.35, 1.0)
+            p.spread = 25.0
+            p.initial_velocity_min = 40.0
+            p.initial_velocity_max = 90.0
+            p.angular_velocity_min = -90.0
+            p.angular_velocity_max = 90.0
+            p.scale_amount_min = 4.0
+            p.scale_amount_max = 7.0
+            p.amount = 36
+            p.lifetime = 11.0
+        "sand":
+            p.position = Vector2(-30.0, vs.y * 0.5)
+            p.emission_rect_extents = Vector2(2.0, vs.y * 0.55)
+            p.direction = Vector2(1.0, 0.08)
+            p.spread = 8.0
+            p.initial_velocity_min = 300.0
+            p.initial_velocity_max = 480.0
+            p.scale_amount_min = 2.0
+            p.scale_amount_max = 3.0
+            p.amount = 40
+            p.lifetime = 4.5
+        "embers":
+            p.position = Vector2(vs.x * 0.5, vs.y + 20.0)
+            p.emission_rect_extents = Vector2(vs.x * 0.55, 2.0)
+            p.direction = Vector2(0.15, -1.0)
+            p.spread = 15.0
+            p.initial_velocity_min = 70.0
+            p.initial_velocity_max = 150.0
+            p.gravity = Vector2(0.0, -25.0)
+            p.scale_amount_min = 2.0
+            p.scale_amount_max = 4.0
+            p.amount = 36
+            p.lifetime = 7.0
+        "snow":
+            p.position = Vector2(vs.x * 0.5, -20.0)
+            p.emission_rect_extents = Vector2(vs.x * 0.55, 2.0)
+            p.direction = Vector2(0.2, 1.0)
+            p.spread = 35.0
+            p.initial_velocity_min = 30.0
+            p.initial_velocity_max = 70.0
+            p.scale_amount_min = 2.0
+            p.scale_amount_max = 4.0
+            p.amount = 60
+            p.lifetime = 12.0
+        _:
+            p.position = Vector2(vs.x * 0.5, -20.0)
+            p.emission_rect_extents = Vector2(vs.x * 0.55, 2.0)
+            p.direction = Vector2(0.3, 1.0)
+            p.spread = 30.0
+            p.initial_velocity_min = 20.0
+            p.initial_velocity_max = 45.0
+            p.scale_amount_min = 2.0
+            p.scale_amount_max = 4.0
+            p.amount = 40
+            p.lifetime = 16.0
+    p.preprocess = p.lifetime
+    layer.add_child(p)
+
+
+func _play_world_music() -> void:
+    var path := str(_theme.get("music", ""))
+    if path != "":
+        AudioManager.play_music(path)
 
 
 func _build_grid(parent: Node) -> void:
@@ -169,13 +282,13 @@ func add_block(parent: Node, rect: Rect2) -> void:
     body.add_child(cs)
 
     var fill := ColorRect.new()
-    fill.color = Color("1b1d3a")
+    fill.color = _theme_color("block_fill")
     fill.size = rect.size
     fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
     body.add_child(fill)
 
     var top := ColorRect.new()
-    top.color = Color("4a4f9c")
+    top.color = _theme_color("block_top")
     top.size = Vector2(rect.size.x, 8.0)
     top.mouse_filter = Control.MOUSE_FILTER_IGNORE
     body.add_child(top)
@@ -325,6 +438,7 @@ func _build_hud() -> void:
     left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
     left.add_theme_constant_override("separation", 6)
     bar.add_child(left)
+    _hud_left = left
 
     _death_label = UIKit.outlined(UIKit.label("DEATHS  0", 24, Color.WHITE), 6)
     left.add_child(_death_label)
@@ -442,6 +556,12 @@ func _cause_text(cause: String) -> String:
     var def := TrapFactory.definition(cause)
     if not def.is_empty():
         return "Killed by: " + str(def.get("name", cause))
+    var enemy_name := EnemyFactory.display_name(cause)
+    if enemy_name != "":
+        return "Killed by: " + enemy_name
+    var boss_name := BossFactory.display_name(cause)
+    if boss_name != "":
+        return "Killed by: " + boss_name
     match cause:
         "fall":
             return "Killed by: Gravity"

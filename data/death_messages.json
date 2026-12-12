@@ -135,6 +135,66 @@
     "void": [
       "You Left the World!",
       "Gravity Wins!"
+    ],
+    "patroller": [
+      "The blob was only doing its job.",
+      "Jump over it next time. It is a blob!"
+    ],
+    "hopper": [
+      "It hopped. You did not.",
+      "Boing! Mind the shadow."
+    ],
+    "flyer": [
+      "Bat-tle lost!",
+      "It flew right at you. Rude."
+    ],
+    "shooter": [
+      "Cannonball! Watch the glow.",
+      "The cannon had a point."
+    ],
+    "chaser": [
+      "Chomp. Faster legs next time.",
+      "It only runs at 220. You can do better."
+    ],
+    "mimic_stump": [
+      "It was a stump. It was NOT a stump.",
+      "Trust nobody. Not even trees."
+    ],
+    "sand_worm": [
+      "The sand ring was a hint.",
+      "Worm snack!"
+    ],
+    "lava_leaper": [
+      "Too hot to handle.",
+      "The lava jumped first."
+    ],
+    "ice_slider": [
+      "Slip-sliding away.",
+      "Cold, fast and mean."
+    ],
+    "shadow_echo": [
+      "You were chased by yourself.",
+      "Your own shadow got you."
+    ],
+    "root_golem": [
+      "The golem is rock solid.",
+      "Stomp the head, not the fist!"
+    ],
+    "sand_pharaoh": [
+      "The curse is real.",
+      "Press the switch only when he is stunned."
+    ],
+    "magma_titan": [
+      "Well done. Too well done.",
+      "Platforms are safe from fire."
+    ],
+    "frost_queen": [
+      "Ice to meet you.",
+      "Let it go... of the ice floor."
+    ],
+    "devil_king": [
+      "The king wins this round.",
+      "Which one was the real king?"
     ]
   }
 }

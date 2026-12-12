@@ -1,0 +1,203 @@
+{
+ "id": 19,
+ "name": "Everything Lies",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  7040,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  6000,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   6700,
+   500
+  ],
+  [
+   3930,
+   536,
+   100,
+   64
+  ],
+  [
+   4030,
+   472,
+   70,
+   128
+  ],
+  [
+   4100,
+   408,
+   600,
+   128
+  ],
+  [
+   4100,
+   536,
+   64,
+   64
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1150,
+   600
+  ],
+  [
+   1700,
+   600
+  ],
+  [
+   2150,
+   600
+  ],
+  [
+   2620,
+   600
+  ],
+  [
+   3160,
+   600
+  ],
+  [
+   3700,
+   600
+  ],
+  [
+   5100,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "secret_wall",
+   "pos": [
+    4636,
+    536
+   ],
+   "params": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  {
+   "type": "fake_door",
+   "pos": [
+    900,
+    600
+   ]
+  },
+  {
+   "type": "fake_exit",
+   "pos": [
+    1400,
+    600
+   ]
+  },
+  {
+   "type": "teleport_trap",
+   "pos": [
+    1900,
+    600
+   ],
+   "params": {
+    "target": [
+     -420,
+     0
+    ]
+   }
+  },
+  {
+   "type": "fake_checkpoint",
+   "pos": [
+    2400,
+    600
+   ]
+  },
+  {
+   "type": "fake_safe_zone",
+   "pos": [
+    2800,
+    600
+   ],
+   "params": {
+    "w": 200
+   }
+  },
+  {
+   "type": "fake_door",
+   "pos": [
+    3400,
+    600
+   ]
+  },
+  {
+   "type": "visit_trap",
+   "pos": [
+    5550,
+    600
+   ],
+   "params": {
+    "variants": [
+     {
+      "type": "sudden_spike",
+      "pos": [
+       150,
+       0
+      ]
+     },
+     {
+      "type": "sudden_wall",
+      "pos": [
+       150,
+       0
+      ]
+     },
+     {
+      "type": "none"
+     }
+    ]
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Everything lies",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "Doors lie. Jump over them.",
+  "The green gate lies too.",
+  "Portals send you back. Jump over them.",
+  "Flags can lie as well.",
+  "Green pads are not safe. A real checkpoint stays calm.",
+  "One more fake door.",
+  "Climb the steps. Look under the slab after you jump down.",
+  "This spot remembers you. It changes on every visit."
+ ],
+ "secrets": [
+  [
+   4400,
+   600
+  ]
+ ]
+}

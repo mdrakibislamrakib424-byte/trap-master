@@ -1,0 +1,105 @@
+{
+ "id": 101,
+ "name": "Hidden Grove",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  4736,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  3600,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   4400,
+   500
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   950,
+   600
+  ],
+  [
+   1850,
+   600
+  ],
+  [
+   2700,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "ice_trap",
+   "pos": [
+    350,
+    600
+   ]
+  },
+  {
+   "type": "water_trap",
+   "pos": [
+    1200,
+    470
+   ],
+   "params": {
+    "zone": [
+     0,
+     0,
+     380,
+     130
+    ]
+   }
+  },
+  {
+   "type": "invisible_trap",
+   "pos": [
+    2300,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
+  },
+  {
+   "type": "rotating_platform",
+   "pos": [
+    3100,
+    430
+   ],
+   "params": {
+    "length": 180
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "You found the secret level!",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "The floor is icy. Start and stop early.",
+  "Water slows you. Tap JUMP to swim.",
+  "Something shimmers on the floor. Jump over it.",
+  "The turning bar is optional. The door is ahead."
+ ]
+}

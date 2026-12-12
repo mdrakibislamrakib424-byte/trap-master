@@ -9,6 +9,8 @@ const WORLDS_PATH := "res://data/worlds.json"
 const SAVE_VERSION := 1
 const LEVELS_PER_WORLD := 20
 const TOTAL_LEVELS := 100
+const SECRET_LEVEL := 101              # bonus level outside the 100
+const SECRET_SOURCES := [13, 19]       # their stars open the secret level
 
 # On-screen controls (Phase 3). x = distance from the anchor edge to the button centre,
 # y = distance from the bottom edge to the button centre (viewport units).
@@ -25,12 +27,22 @@ const CONTROLS_OPACITY_MIN := 0.15
 const CONTROLS_OPACITY_MAX := 1.0
 
 var worlds: Array = []
+var difficulty_curve: Array = []    # [{"from", "to", "name"}] loaded from worlds.json
+
+const DEFAULT_THEME := {
+    "bg_top": "#0d0e1c", "bg_bottom": "#0d0e1c", "block_fill": "#1b1d3a", "block_top": "#4a4f9c",
+    "ambient": "", "ambient_color": "#ffffff", "music": "",
+}
 
 # Progress
 var completed_levels: Array = []
 var total_deaths: int = 0
 var level_checkpoints: Dictionary = {}   # level key -> last checkpoint index (absent = start)
 var best_times: Dictionary = {}          # level number (as text) -> best time in seconds
+var secrets_found: Dictionary = {}       # level number (as text) -> true
+var coins: int = 0                       # boss rewards (Phase 8)
+var xp: int = 0
+var badges: Array = []                   # badge ids
 var last_level: int = 0          # 0 = never played
 var current_world: int = 1
 var selected_level: int = 1      # level the game scene should load
@@ -69,6 +81,9 @@ func _load_worlds() -> void:
     var list: Variant = d.get("worlds", [])
     if list is Array and not (list as Array).is_empty():
         worlds = list
+    var diff: Variant = d.get("difficulty", [])
+    if diff is Array:
+        difficulty_curve = diff
 
 
 func _fallback_worlds() -> Array:
@@ -155,6 +170,10 @@ func add_death() -> void:
 func reset_progress() -> void:
     completed_levels.clear()
     total_deaths = 0
+    secrets_found.clear()
+    coins = 0
+    xp = 0
+    badges.clear()
     best_times.clear()
     level_checkpoints.clear()
     last_level = 0
@@ -179,6 +198,10 @@ func save_data() -> void:
         },
         "level_checkpoints": level_checkpoints,
         "best_times": best_times,
+        "secrets_found": secrets_found,
+        "coins": coins,
+        "xp": xp,
+        "badges": badges,
         "controls": {
             "scale": controls_scale,
             "opacity": controls_opacity,
@@ -229,6 +252,22 @@ func load_data() -> void:
         language = str(sd.get("language", "en"))
 
     _load_controls(d.get("controls", {}))
+
+    coins = maxi(0, int(d.get("coins", 0)))
+    xp = maxi(0, int(d.get("xp", 0)))
+    badges.clear()
+    var bg: Variant = d.get("badges", [])
+    if bg is Array:
+        for v in bg:
+            badges.append(str(v))
+
+    secrets_found.clear()
+    var sf: Variant = d.get("secrets_found", {})
+    if typeof(sf) == TYPE_DICTIONARY:
+        var sfd: Dictionary = sf
+        for key in sfd:
+            if bool(sfd[key]):
+                secrets_found[str(key)] = true
 
     best_times.clear()
     var bt: Variant = d.get("best_times", {})
@@ -330,3 +369,55 @@ func record_time(level: int, seconds: float) -> bool:
         save_data()
         return true
     return false
+
+
+# ---------------------------------------------------------------- secrets
+func has_secret(level: int) -> bool:
+    return secrets_found.has(str(level))
+
+
+## Returns true if this is the first time the secret of the level is found.
+func mark_secret(level: int) -> bool:
+    var key := str(level)
+    if secrets_found.has(key):
+        return false
+    secrets_found[key] = true
+    save_data()
+    return true
+
+
+func secret_level_open() -> bool:
+    for n in SECRET_SOURCES:
+        if not has_secret(n):
+            return false
+    return true
+
+
+# ---------------------------------------------------------------- boss rewards
+## Pays coins, XP and the badge once per boss. Returns true if it was paid now.
+func claim_boss_reward(reward: Dictionary) -> bool:
+    var badge := str(reward.get("badge", ""))
+    if badge == "" or badges.has(badge):
+        return false
+    badges.append(badge)
+    coins += int(reward.get("coins", 0))
+    xp += int(reward.get("xp", 0))
+    save_data()
+    return true
+
+
+# ---------------------------------------------------------------- difficulty + world themes
+func difficulty_name(level: int) -> String:
+    for e in difficulty_curve:
+        if level >= int(e["from"]) and level <= int(e["to"]):
+            return str(e["name"])
+    return ""
+
+
+## Colours, ambient effect and music of a world. World 0 (test rooms) uses the neutral theme.
+func get_world_theme(id: int) -> Dictionary:
+    var out: Dictionary = DEFAULT_THEME.duplicate()
+    var t: Variant = get_world(id).get("theme", null)
+    if t is Dictionary:
+        out.merge(t, true)
+    return out

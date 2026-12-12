@@ -55,7 +55,7 @@ func _draw() -> void:
     var off := position.y - _origin.y
     draw_line(Vector2(_w / 2.0, -600.0), Vector2(_w / 2.0, 0.0), Color(1, 1, 1, 0.15), 4.0)   # chain
     draw_rect(Rect2(0.0, drop + _h - off - 5.0, _w, 5.0), Color(1.0, 0.3, 0.36, 0.45))   # tell: landing shadow
-    draw_rect(Rect2(0.0, 0.0, _w, _h), COL_FLOOR)
+    draw_rect(Rect2(0.0, 0.0, _w, _h), theme_fill())
     draw_rect(Rect2(0.0, 0.0, _w, _h), COL_METAL, false, 3.0)
     for i in int(_w / 26.0):
         var x := 5.0 + i * 26.0

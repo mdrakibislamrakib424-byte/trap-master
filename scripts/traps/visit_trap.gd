@@ -34,6 +34,11 @@ func _activate() -> void:
     var pp: Variant = vd.get("params", {})
     if pp is Dictionary:
         params = pp
+    after(0.02, _spawn.bind(vid, pos, params))
+
+
+## Runs outside the physics callback; after() cancels it if the trap is reset first.
+func _spawn(vid: String, pos: Vector2, params: Dictionary) -> void:
     var child := TrapFactory.create(vid, pos, params)
     if child == null:
         return

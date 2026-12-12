@@ -1,0 +1,170 @@
+{
+ "id": 12,
+ "name": "Rolling Logs",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  6720,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  5700,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   6400,
+   500
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1350,
+   600
+  ],
+  [
+   1880,
+   600
+  ],
+  [
+   2500,
+   600
+  ],
+  [
+   3070,
+   600
+  ],
+  [
+   4330,
+   600
+  ],
+  [
+   4800,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "moving_wall",
+   "pos": [
+    900,
+    504
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 140
+   }
+  },
+  {
+   "type": "moving_wall",
+   "pos": [
+    1500,
+    504
+   ],
+   "params": {
+    "to": [
+     260,
+     0
+    ],
+    "speed": 170
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    2050,
+    574
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 240
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    2650,
+    574
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 240
+   }
+  },
+  {
+   "type": "moving_spikes",
+   "pos": [
+    3400,
+    600
+   ],
+   "params": {
+    "count": 4,
+    "to": [
+     300,
+     0
+    ],
+    "speed": 170
+   }
+  },
+  {
+   "type": "moving_wall",
+   "pos": [
+    3900,
+    504
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 150
+   }
+  },
+  {
+   "type": "sudden_wall",
+   "pos": [
+    5300,
+    600
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Everything moves here",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "Walls slide back and forth. Jump over them.",
+  "The second wall is faster. Watch its rhythm.",
+  "Two saws. Pass the first one, stop, then the second.",
+  "Wait for the saw to move away.",
+  "Spikes and a wall slide along the floor. Jump early.",
+  "Last wall, then the door.",
+  "A wall can rise from the floor. Be ready to jump."
+ ]
+}

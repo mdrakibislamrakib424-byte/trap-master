@@ -1,0 +1,148 @@
+{
+ "id": 15,
+ "name": "Upside Down",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  6720,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  4400,
+  600
+ ],
+ "max_tier": 2,
+ "requires": "double_jump",
+ "blocks": [
+  [
+   -400,
+   600,
+   2500,
+   500
+  ],
+  [
+   2380,
+   600,
+   3620,
+   500
+  ],
+  [
+   900,
+   300,
+   720,
+   60
+  ],
+  [
+   3000,
+   300,
+   800,
+   60
+  ]
+ ],
+ "spikes": [
+  [
+   1000,
+   600,
+   16
+  ]
+ ],
+ "checkpoints": [
+  [
+   1750,
+   600
+  ],
+  [
+   2560,
+   600
+  ],
+  [
+   2850,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "reverse_gravity",
+   "pos": [
+    940,
+    360
+   ],
+   "params": {
+    "zone": [
+     0,
+     0,
+     640,
+     240
+    ]
+   }
+  },
+  {
+   "type": "wind_trap",
+   "pos": [
+    2040,
+    320
+   ],
+   "params": {
+    "zone": [
+     0,
+     0,
+     440,
+     280
+    ],
+    "force": -900
+   }
+  },
+  {
+   "type": "reverse_gravity",
+   "pos": [
+    3040,
+    360
+   ],
+   "params": {
+    "zone": [
+     0,
+     0,
+     720,
+     240
+    ]
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    3300,
+    386
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 220
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "SPECIAL LEVEL: gravity and wind",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "Step into the purple zone. Gravity flips, so walk on the ceiling.",
+  "The wind blows in gusts. Cross the gap when it is calm. You need a double jump.",
+  "Another gravity zone with a saw on the ceiling. Jump over it.",
+  "The door is ahead."
+ ],
+ "special": true
+}

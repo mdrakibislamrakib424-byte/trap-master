@@ -533,6 +533,19 @@
           }
         ]
       }
+    },
+    {
+      "id": "secret_wall",
+      "name": "Secret Wall",
+      "script": "res://scripts/traps/secret_wall.gd",
+      "category": "secret",
+      "description": "A wall you can walk through. It hides a secret room.",
+      "tell": "Its shade is slightly different from the solid walls.",
+      "defaults": {
+        "w": 64,
+        "h": 64,
+        "sfx_trigger": "secret"
+      }
     }
   ]
 }

@@ -88,6 +88,11 @@ def danger_interval(t):
     if ty == 'falling_ceiling': return x - 20, x + p.get('w', 200) + 20
     if ty in ('monster_trap', 'surprise_monster'): return x - 170, x + 44 + 170
     if ty == 'teleport_trap': return x - 30, x + 30
+    if ty == 'moving_spikes': return x, x + p.get('to', [300, 0])[0] + 32 * p.get('count', 4)
+    if ty == 'sudden_wall': return x - 120, x + p.get('w', 40)
+    if ty == 'surprise_saw': return x - 446, x + 26
+    if ty == 'visit_trap': return x - 30, x + 250
+    if ty == 'invisible_trap': return x, x + 32 * p.get('count', 4)
     return None
 
 
@@ -138,6 +143,17 @@ def check(path):
             if sp[0] - 90 < px < sp[0] + 32 * sp[2] + 90:
                 errors.append('spikes at x=%d are too close to a respawn point at x=%d' % (sp[0], px))
 
+    # enemies must not reach a respawn point
+    for e in L.get('enemies', []):
+        for px in safe_points:
+            if abs(e['pos'][0] - px) < 300:
+                errors.append('enemy %s at x=%d is too close to a respawn point at x=%d' % (e['type'], e['pos'][0], px))
+
+    # secrets must stand on a surface
+    for sc in L.get('secrets', []):
+        if surface_at(surfs, sc[0], sc[1]) < 0:
+            errors.append('secret %s is not standing on a surface' % sc)
+
     # reachability
     if s_i >= 0 and e_i >= 0:
         r1 = reachable(surfs, s_i, 1)
@@ -154,7 +170,13 @@ def check(path):
             k = surface_at(surfs, c[0], c[1])
             if k >= 0 and k not in (r1 if tier == 1 else r2):
                 errors.append('checkpoint %s is unreachable' % c)
+        for sc in L.get('secrets', []):
+            k = surface_at(surfs, sc[0], sc[1])
+            if k >= 0 and k not in (r1 if tier == 1 else r2):
+                errors.append('secret %s is unreachable' % sc)
         notes.append('needs tier %d' % need)
+        if L.get('special'): notes.append('SPECIAL')
+        if L.get('secrets'): notes.append('%d secret' % len(L['secrets']))
     return name, errors, notes
 
 

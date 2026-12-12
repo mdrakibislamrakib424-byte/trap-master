@@ -1,0 +1,63 @@
+{
+    "bosses": [
+        {"id": "root_golem", "name": "Root Golem", "script": "res://scripts/bosses/root_golem.gd", "world": 1, "level": 20,
+         "defaults": {
+            "hp": 3, "w": 220, "h": 260, "music": "res://assets/audio/boss_music.wav",
+            "arena": {"left": -640, "right": 640, "ceiling": -520},
+            "weak_point": {"type": "stomp", "rect": [-70, -270, 140, 50]},
+            "weak_slump": 70, "vulnerable_time": 2.5, "vulnerable_after": ["ground_slam"],
+            "reward": {"coins": 100, "xp": 200, "badge": "forest_guardian"},
+            "phases": [
+                {"hp_at": 3, "checkpoint": [-560, 0], "speed": 1.0, "gap": 1.6, "attacks": ["ground_slam", "rock_rain"]},
+                {"hp_at": 2, "checkpoint": [-560, 0], "speed": 1.25, "gap": 1.2, "attacks": ["ground_slam", "vine_sweep", "rock_rain", "slam_rain"]}
+            ]}},
+        {"id": "sand_pharaoh", "name": "Sand Pharaoh", "script": "res://scripts/bosses/sand_pharaoh.gd", "world": 2, "level": 40,
+         "defaults": {
+            "hp": 4, "w": 200, "h": 260, "music": "res://assets/audio/boss_music.wav",
+            "arena": {"left": -640, "right": 640, "ceiling": -520},
+            "weak_point": {"type": "switch", "switch_pos": [-400, 0], "drop_pos": [0, -470], "drop_kind": "lid", "rect": [-80, -270, 160, 60]},
+            "vulnerable_time": 4.0, "vulnerable_after": ["burrow_strike"],
+            "reward": {"coins": 200, "xp": 400, "badge": "desert_king"},
+            "phases": [
+                {"hp_at": 4, "checkpoint": [-560, 0], "speed": 1.0, "gap": 1.8, "attacks": ["sand_wind", "scorpion_tail", "burrow_strike"]},
+                {"hp_at": 2, "checkpoint": [-560, 0], "speed": 1.15, "gap": 1.5, "attacks": ["scorpion_tail", "sand_wind", "burrow_strike"]}
+            ]}},
+        {"id": "magma_titan", "name": "Magma Titan", "script": "res://scripts/bosses/magma_titan.gd", "world": 3, "level": 60,
+         "defaults": {
+            "hp": 4, "w": 260, "h": 320, "music": "res://assets/audio/boss_music.wav",
+            "arena": {"left": -640, "right": 640, "ceiling": -520},
+            "weak_point": {"type": "stomp", "rect": [-100, -330, 200, 50]},
+            "weak_slump": 140, "vulnerable_time": 2.8, "vulnerable_after": ["fire_breath"],
+            "reward": {"coins": 300, "xp": 600, "badge": "lava_slayer"},
+            "phases": [
+                {"hp_at": 4, "checkpoint": [-560, 0], "speed": 1.0, "gap": 1.8, "attacks": ["fire_breath", "lava_geyser"]},
+                {"hp_at": 3, "checkpoint": [-560, 0], "speed": 1.15, "gap": 1.5, "attacks": ["fire_breath", "meteor_drop", "lava_geyser"]},
+                {"hp_at": 2, "checkpoint": [-560, 0], "speed": 1.3, "gap": 1.3, "attacks": ["meteor_drop", "fire_breath", "lava_geyser", "meteor_drop"]}
+            ]}},
+        {"id": "frost_queen", "name": "Frost Queen", "script": "res://scripts/bosses/frost_queen.gd", "world": 4, "level": 80,
+         "defaults": {
+            "hp": 5, "w": 200, "h": 280, "music": "res://assets/audio/boss_music.wav",
+            "arena": {"left": -640, "right": 640, "ceiling": -520},
+            "weak_point": {"type": "switch", "switch_pos": [400, 0], "drop_pos": [0, -470], "drop_kind": "chandelier", "rect": [-80, -290, 160, 60]},
+            "vulnerable_time": 4.0, "vulnerable_after": ["freeze_wave"],
+            "reward": {"coins": 400, "xp": 800, "badge": "ice_breaker"},
+            "phases": [
+                {"hp_at": 5, "checkpoint": [-560, 0], "speed": 1.0, "gap": 1.8, "attacks": ["ice_floor", "freeze_wave"]},
+                {"hp_at": 3, "checkpoint": [-560, 0], "speed": 1.15, "gap": 1.5, "attacks": ["icicle_rain", "freeze_wave", "ice_floor"]},
+                {"hp_at": 2, "checkpoint": [-560, 0], "speed": 1.3, "gap": 1.4, "attacks": ["gravity_flip", "icicle_rain", "freeze_wave", "ice_floor"]}
+            ]}},
+        {"id": "devil_king", "name": "Devil King", "script": "res://scripts/bosses/devil_king.gd", "world": 5, "level": 100,
+         "defaults": {
+            "hp": 6, "w": 180, "h": 250, "music": "res://assets/audio/boss_music.wav",
+            "arena": {"left": -640, "right": 640, "ceiling": -520},
+            "weak_point": {"type": "stomp", "rect": [-60, -290, 120, 50]},
+            "weak_slump": 90, "vulnerable_time": 3.0, "vulnerable_after": ["clone_swap"], "final_tele_min": 0.5,
+            "reward": {"coins": 1000, "xp": 2000, "badge": "devil_slayer"},
+            "phases": [
+                {"hp_at": 6, "checkpoint": [-560, 0], "speed": 1.0, "gap": 1.8, "attacks": ["dk_rain", "dk_wave", "clone_swap"]},
+                {"hp_at": 4, "checkpoint": [-560, 0], "speed": 1.15, "gap": 1.5, "attacks": ["dk_tail", "dk_geyser", "dk_rain", "clone_swap"]},
+                {"hp_at": 3, "checkpoint": [-560, 0], "speed": 1.3, "gap": 1.4, "attacks": ["dk_fire", "dk_meteor", "dk_wind", "dk_wave", "clone_swap"]},
+                {"hp_at": 2, "checkpoint": [-560, 0], "speed": 1.45, "gap": 1.4, "attacks": ["dk_flip", "dk_meteor", "dk_tail", "dk_ice", "dk_wave", "clone_swap"]}
+            ]}}
+    ]
+}

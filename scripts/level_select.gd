@@ -3,18 +3,21 @@ extends Control
 
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
+const LevelCatalog = preload("res://scripts/levels/level_catalog.gd")
 
 var _world: int = 1
 var _tab_buttons: Array = []
 var _grid: GridContainer = null
 var _info_name: Label = null
 var _info_sub: Label = null
+var _secret_button: Button = null
 
 
 func _ready() -> void:
     theme = UIKit.get_theme()
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _world = clampi(GameData.current_world, 1, maxi(1, GameData.worlds.size()))
+    AudioManager.play_music(AudioManager.MUSIC_MENU)
     add_child(AnimatedBackground.new())
     _build()
     _refresh()
@@ -85,7 +88,11 @@ func _build() -> void:
     _grid.add_theme_constant_override("v_separation", 12)
     col.add_child(_grid)
 
-    col.add_child(UIKit.label("Green = completed     Bright = unlocked     Dim = locked", 18, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+    _secret_button = UIKit.button("SECRET LEVEL  -  HIDDEN GROVE", "LevelSpecialButton", Vector2(0, 60), 24)
+    _secret_button.pressed.connect(_on_level.bind(GameData.SECRET_LEVEL))
+    col.add_child(_secret_button)
+
+    col.add_child(UIKit.label("Green = completed    Gold edge = secret found    Purple = special level    Dim = locked", 18, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 
 
 func _refresh() -> void:
@@ -98,18 +105,26 @@ func _refresh() -> void:
     var last := int(w.get("last_level", GameData.LEVELS_PER_WORLD))
     _info_name.text = str(w.get("name", "")).to_upper()
     _info_name.add_theme_color_override("font_color", Color.html(str(w.get("color", "#ffffff"))))
-    _info_sub.text = "%s   |   Levels %d-%d   |   %d / %d completed" % [
-        str(w.get("subtitle", "")), first, last,
+    var diff_a := GameData.difficulty_name(first)
+    var diff_b := GameData.difficulty_name(last)
+    var diff_text := diff_a if diff_a == diff_b else "%s to %s" % [diff_a, diff_b]
+    _info_sub.text = "%s  |  Levels %d-%d  |  %s  |  %d / %d done" % [
+        str(w.get("subtitle", "")), first, last, diff_text,
         GameData.completed_in_world(_world), GameData.LEVELS_PER_WORLD,
     ]
+
+    _secret_button.visible = _world == 1 and GameData.secret_level_open()
 
     for c in _grid.get_children():
         _grid.remove_child(c)
         c.queue_free()
     for n in range(first, last + 1):
         var variation := ""
+        var info := LevelCatalog.info(n)
         if GameData.is_level_completed(n):
-            variation = "LevelDoneButton"
+            variation = "LevelSecretButton" if GameData.has_secret(n) else "LevelDoneButton"
+        elif bool(info["special"]):
+            variation = "LevelSpecialButton"
         var b := UIKit.button(str(n), variation, Vector2(0, 96), 34)
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         if GameData.is_level_unlocked(n):

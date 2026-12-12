@@ -1,0 +1,174 @@
+{
+ "id": 11,
+ "name": "Into the Woods",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  7424,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  6400,
+  536
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   1200,
+   500
+  ],
+  [
+   950,
+   600,
+   96,
+   40
+  ],
+  [
+   1190,
+   536,
+   96,
+   40
+  ],
+  [
+   1430,
+   472,
+   96,
+   40
+  ],
+  [
+   1670,
+   536,
+   96,
+   40
+  ],
+  [
+   1910,
+   600,
+   96,
+   40
+  ],
+  [
+   2160,
+   600,
+   1240,
+   500
+  ],
+  [
+   3560,
+   600,
+   96,
+   40
+  ],
+  [
+   3800,
+   600,
+   96,
+   40
+  ],
+  [
+   4040,
+   536,
+   96,
+   40
+  ],
+  [
+   4280,
+   536,
+   96,
+   40
+  ],
+  [
+   4520,
+   536,
+   2180,
+   564
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   2250,
+   600
+  ],
+  [
+   3300,
+   600
+  ],
+  [
+   4620,
+   536
+  ],
+  [
+   5500,
+   536
+  ]
+ ],
+ "traps": [
+  {
+   "type": "hidden_spike",
+   "pos": [
+    2600,
+    600
+   ],
+   "params": {
+    "count": 3
+   }
+  },
+  {
+   "type": "sudden_spike",
+   "pos": [
+    4900,
+    536
+   ]
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    5100,
+    510
+   ],
+   "params": {
+    "to": [
+     200,
+     0
+    ],
+    "speed": 200
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Small platforms. Take your time.",
+   "size": 24
+  }
+ ],
+ "hints": [
+  "Jump from platform to platform. Do not rush.",
+  "Spikes hide in the floor here. Jump early.",
+  "More platforms. Every gap is about the same size.",
+  "Watch the spikes, then time the saw.",
+  "A grumpy blob guards the path. Jump over it."
+ ],
+ "enemies": [
+  {
+   "type": "patroller",
+   "pos": [
+    5950,
+    536
+   ]
+  }
+ ]
+}

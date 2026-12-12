@@ -1,0 +1,142 @@
+{
+ "id": 17,
+ "name": "Bomb Squad",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  6848,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  5800,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   6500,
+   500
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1180,
+   600
+  ],
+  [
+   1800,
+   600
+  ],
+  [
+   2430,
+   600
+  ],
+  [
+   2800,
+   600
+  ],
+  [
+   3900,
+   600
+  ],
+  [
+   4900,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "time_bomb",
+   "pos": [
+    900,
+    600
+   ]
+  },
+  {
+   "type": "fake_safe_zone",
+   "pos": [
+    1500,
+    600
+   ],
+   "params": {
+    "w": 200
+   }
+  },
+  {
+   "type": "time_bomb",
+   "pos": [
+    2100,
+    600
+   ]
+  },
+  {
+   "type": "fake_checkpoint",
+   "pos": [
+    2600,
+    600
+   ]
+  },
+  {
+   "type": "time_bomb",
+   "pos": [
+    3200,
+    600
+   ]
+  },
+  {
+   "type": "time_bomb",
+   "pos": [
+    3600,
+    600
+   ]
+  },
+  {
+   "type": "fake_safe_zone",
+   "pos": [
+    4200,
+    600
+   ],
+   "params": {
+    "w": 200
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Careful with the bombs",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "Bombs start a fuse when you get close. Back off or wait for the blast.",
+  "Green pads are not safe. Do not stand on them.",
+  "Another bomb. Be patient.",
+  "This flag is fake. A real checkpoint stays calm.",
+  "Two bombs close together. Use the gap between the blasts.",
+  "One last fake pad, then the door.",
+  "It squats before it hops. Watch the shadow."
+ ],
+ "enemies": [
+  {
+   "type": "hopper",
+   "pos": [
+    5350,
+    600
+   ]
+  }
+ ]
+}

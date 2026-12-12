@@ -1,0 +1,215 @@
+{
+ "id": 20,
+ "name": "The Guardian's Gate",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  8256,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  7360,
+  600
+ ],
+ "max_tier": 2,
+ "requires": "double_jump",
+ "blocks": [
+  [
+   -400,
+   600,
+   1900,
+   500
+  ],
+  [
+   1760,
+   600,
+   1240,
+   500
+  ],
+  [
+   3180,
+   600,
+   1220,
+   500
+  ],
+  [
+   4950,
+   600,
+   2574,
+   500
+  ],
+  [
+   3450,
+   40,
+   200,
+   80
+  ],
+  [
+   7460,
+   -200,
+   64,
+   800
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1130,
+   600
+  ],
+  [
+   1850,
+   600
+  ],
+  [
+   2060,
+   600
+  ],
+  [
+   3260,
+   600
+  ],
+  [
+   4150,
+   600
+  ],
+  [
+   5030,
+   600
+  ],
+  [
+   6100,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "hidden_spike",
+   "pos": [
+    800,
+    600
+   ],
+   "params": {
+    "count": 3
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    2200,
+    350
+   ],
+   "params": {
+    "dir": "down",
+    "length": 250,
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    2500,
+    574
+   ],
+   "params": {
+    "to": [
+     260,
+     0
+    ],
+    "speed": 220
+   }
+  },
+  {
+   "type": "falling_rock",
+   "pos": [
+    3550,
+    150
+   ]
+  },
+  {
+   "type": "crushing_trap",
+   "pos": [
+    3900,
+    220
+   ]
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    4440,
+    600
+   ],
+   "params": {
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    4610,
+    600
+   ],
+   "params": {
+    "phase": 1.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    4780,
+    600
+   ],
+   "params": {
+    "phase": 2.0
+   }
+  },
+  {
+   "type": "time_bomb",
+   "pos": [
+    5400,
+    600
+   ]
+  },
+  {
+   "type": "fake_exit",
+   "pos": [
+    5800,
+    600
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "The Guardian's Gate",
+   "size": 30
+  }
+ ],
+ "hints": [
+  "The finale of World 1. Everything you learned is here.",
+  "A wide gap. Use your double jump.",
+  "A laser, then a saw. Time them.",
+  "A short gap, then rocks and crushers.",
+  "Blinking platforms over the last pit.",
+  "A bomb and a fake exit. The real door glows gold.",
+  "The guardian waits past the fake exit.",
+  "Dodge the shockwave, rocks and vine. After a slam, double jump on the sunk head."
+ ],
+ "boss": {
+  "type": "root_golem",
+  "pos": [
+   6820,
+   600
+  ]
+ },
+ "exit_locked_until_boss": true
+}

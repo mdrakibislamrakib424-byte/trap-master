@@ -1,0 +1,190 @@
+{
+ "id": 13,
+ "name": "Deep Pit",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  5760,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  4600,
+  600
+ ],
+ "max_tier": 1,
+ "requires": "",
+ "blocks": [
+  [
+   -400,
+   600,
+   1200,
+   500
+  ],
+  [
+   1090,
+   600,
+   128,
+   40
+  ],
+  [
+   1346,
+   600,
+   128,
+   40
+  ],
+  [
+   2130,
+   600,
+   2870,
+   500
+  ],
+  [
+   3230,
+   536,
+   100,
+   64
+  ],
+  [
+   3330,
+   472,
+   70,
+   128
+  ],
+  [
+   3400,
+   408,
+   600,
+   128
+  ],
+  [
+   3400,
+   536,
+   64,
+   64
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   2210,
+   600
+  ],
+  [
+   3100,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    840,
+    600
+   ],
+   "params": {
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "fake_ground",
+   "pos": [
+    1218,
+    600
+   ],
+   "params": {
+    "w": 128,
+    "h": 40
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    1520,
+    600
+   ],
+   "params": {
+    "phase": 1.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    1700,
+    600
+   ],
+   "params": {
+    "phase": 2.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    1880,
+    600
+   ],
+   "params": {
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "secret_wall",
+   "pos": [
+    3936,
+    536
+   ],
+   "params": {
+    "w": 64,
+    "h": 64
+   }
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    2500,
+    600
+   ],
+   "params": {
+    "count": 3
+   }
+  },
+  {
+   "type": "falling_ceiling",
+   "pos": [
+    2800,
+    280
+   ],
+   "params": {
+    "w": 200,
+    "h": 40,
+    "fall": 260
+   }
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Pits ahead",
+   "size": 26
+  }
+ ],
+ "hints": [
+  "Blinking platforms first, then cracked tiles. Skip the cracked ones.",
+  "Spikes hide in the floor, and a ceiling waits above the next part.",
+  "Climb the steps and cross the top. Not every wall is solid."
+ ],
+ "secrets": [
+  [
+   3700,
+   600
+  ]
+ ]
+}

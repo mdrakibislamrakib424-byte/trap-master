@@ -27,5 +27,5 @@ func _on_reset() -> void:
 func _draw() -> void:
     var o := origin_local()
     draw_rect(Rect2(o.x, o.y + 2.0, _to.x + _count * 32.0, 3.0), Color(1, 1, 1, 0.10))   # track
-    draw_rect(Rect2(0.0, -6.0, _count * 32.0, 6.0), COL_FLOOR_TOP)
+    draw_rect(Rect2(0.0, -6.0, _count * 32.0, 6.0), theme_top())
     draw_spikes(_count, 34.0)

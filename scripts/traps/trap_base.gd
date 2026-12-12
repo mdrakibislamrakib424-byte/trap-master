@@ -113,6 +113,15 @@ func player_node() -> Node:
     return get_tree().get_first_node_in_group("player")
 
 
+## Block colours of the current world (the level passes them as "fill" and "top").
+func theme_fill() -> Color:
+    return Color.html(p_str("fill", "#1b1d3a"))
+
+
+func theme_top() -> Color:
+    return Color.html(p_str("top", "#4a4f9c"))
+
+
 func origin_local() -> Vector2:
     return to_local(get_parent().to_global(_origin))
 

@@ -1,9 +1,131 @@
 {
   "worlds": [
-    {"id": 1, "name": "Green Forest", "short": "FOREST", "subtitle": "Jungle, trees, pits and hidden traps", "first_level": 1, "last_level": 20, "color": "#4cc35f"},
-    {"id": 2, "name": "Dead Desert", "short": "DESERT", "subtitle": "Sand, storms and moving traps", "first_level": 21, "last_level": 40, "color": "#e3b04b"},
-    {"id": 3, "name": "Lava Hell", "short": "LAVA", "subtitle": "Fire, lava, monsters and fast obstacles", "first_level": 41, "last_level": 60, "color": "#ff6b3d"},
-    {"id": 4, "name": "Frozen Land", "short": "FROZEN", "subtitle": "Ice, slippery floors and gravity traps", "first_level": 61, "last_level": 80, "color": "#6cc4f2"},
-    {"id": 5, "name": "Devil Castle", "short": "CASTLE", "subtitle": "The hardest traps and the final boss", "first_level": 81, "last_level": 100, "color": "#b36bff"}
+    {
+      "id": 1,
+      "name": "Green Forest",
+      "short": "FOREST",
+      "subtitle": "Jungle, trees, pits and hidden traps",
+      "first_level": 1,
+      "last_level": 20,
+      "color": "#4cc35f",
+      "theme": {
+        "bg_top": "#07140d",
+        "bg_bottom": "#1a3d2a",
+        "block_fill": "#1f3a2b",
+        "block_top": "#58c46c",
+        "ambient": "leaves",
+        "ambient_color": "#8fe39a",
+        "music": "res://assets/audio/music/world1.wav"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Dead Desert",
+      "short": "DESERT",
+      "subtitle": "Sand, storms and moving traps",
+      "first_level": 21,
+      "last_level": 40,
+      "color": "#e3b04b",
+      "theme": {
+        "bg_top": "#2a1a0c",
+        "bg_bottom": "#6b4a22",
+        "block_fill": "#5a3f1f",
+        "block_top": "#e3b04b",
+        "ambient": "sand",
+        "ambient_color": "#f0cf8a",
+        "music": "res://assets/audio/music/world2.wav"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Lava Hell",
+      "short": "LAVA",
+      "subtitle": "Fire, lava, monsters and fast obstacles",
+      "first_level": 41,
+      "last_level": 60,
+      "color": "#ff6b3d",
+      "theme": {
+        "bg_top": "#1a0707",
+        "bg_bottom": "#5a1408",
+        "block_fill": "#2a1210",
+        "block_top": "#ff6b3d",
+        "ambient": "embers",
+        "ambient_color": "#ff9a4d",
+        "music": "res://assets/audio/music/world3.wav"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Frozen Land",
+      "short": "FROZEN",
+      "subtitle": "Ice, slippery floors and gravity traps",
+      "first_level": 61,
+      "last_level": 80,
+      "color": "#6cc4f2",
+      "theme": {
+        "bg_top": "#0a1830",
+        "bg_bottom": "#1d4a6e",
+        "block_fill": "#2a4d6e",
+        "block_top": "#9ad8ff",
+        "ambient": "snow",
+        "ambient_color": "#ffffff",
+        "music": "res://assets/audio/music/world4.wav"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Devil Castle",
+      "short": "CASTLE",
+      "subtitle": "The hardest traps and the final boss",
+      "first_level": 81,
+      "last_level": 100,
+      "color": "#b36bff",
+      "theme": {
+        "bg_top": "#120818",
+        "bg_bottom": "#2d1236",
+        "block_fill": "#241633",
+        "block_top": "#b36bff",
+        "ambient": "ash",
+        "ambient_color": "#c9b8d9",
+        "music": "res://assets/audio/music/world5.wav"
+      }
+    }
+  ],
+  "difficulty": [
+    {
+      "from": 1,
+      "to": 5,
+      "name": "Easy"
+    },
+    {
+      "from": 6,
+      "to": 10,
+      "name": "Medium"
+    },
+    {
+      "from": 11,
+      "to": 30,
+      "name": "Hard"
+    },
+    {
+      "from": 31,
+      "to": 50,
+      "name": "Very Hard"
+    },
+    {
+      "from": 51,
+      "to": 70,
+      "name": "Nightmare"
+    },
+    {
+      "from": 71,
+      "to": 90,
+      "name": "Extreme"
+    },
+    {
+      "from": 91,
+      "to": 100,
+      "name": "Devil Master"
+    }
   ]
 }
