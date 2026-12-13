@@ -32,7 +32,8 @@ func _on_reset() -> void:
 
 func _draw() -> void:
     if _door_alpha > 0.0:
-        draw_rect(Rect2(0.0, -_h, _w, _h), Color(0.36, 0.21, 0.13, _door_alpha))
+        if not Art.put(self, "door_wood", Rect2(0.0, -_h, _w, _h), Color(1.0, 1.0, 1.0, _door_alpha)):
+            draw_rect(Rect2(0.0, -_h, _w, _h), Color(0.36, 0.21, 0.13, _door_alpha))
         draw_rect(Rect2(0.0, -_h, _w, _h), Color(0.9, 0.3, 0.3, 0.55 * _door_alpha), false, 3.0)   # tell: red frame
         draw_circle(Vector2(_w - 14.0, -_h * 0.45), 4.0, Color(1, 0.85, 0.4, _door_alpha))
         draw_string(ThemeDB.fallback_font, Vector2(0.0, -_h - 8.0), "EXIT", HORIZONTAL_ALIGNMENT_CENTER, _w, 18, Color(0.4, 1, 0.5, _door_alpha))

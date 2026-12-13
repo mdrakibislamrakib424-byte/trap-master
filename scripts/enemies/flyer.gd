@@ -39,10 +39,10 @@ func _enemy_reset() -> void:
 func _draw() -> void:
     var flap: float = sin(_t * 16.0)
     var c := Vector2(0.0, -_h * 0.5)
-    var wing := Color("4a3a78")
-    draw_colored_polygon(PackedVector2Array([c + Vector2(-8.0, -2.0), c + Vector2(-34.0, -16.0 - flap * 12.0), c + Vector2(-26.0, 8.0), c + Vector2(-8.0, 6.0)]), wing)
-    draw_colored_polygon(PackedVector2Array([c + Vector2(8.0, -2.0), c + Vector2(34.0, -16.0 - flap * 12.0), c + Vector2(26.0, 8.0), c + Vector2(8.0, 6.0)]), wing)
-    draw_blob(c, _w * 0.28, _h * 0.42, Color("2c2150"))
-    draw_colored_polygon(PackedVector2Array([c + Vector2(-9.0, -12.0), c + Vector2(-5.0, -24.0), c + Vector2(-1.0, -12.0)]), Color("2c2150"))
-    draw_colored_polygon(PackedVector2Array([c + Vector2(9.0, -12.0), c + Vector2(5.0, -24.0), c + Vector2(1.0, -12.0)]), Color("2c2150"))
+    var k: float = _w / 48.0
+    if not draw_body("e_flyer", Rect2(c.x - 38.0 * k, c.y - 21.0 * k, 76.0 * k, 38.0 * k), 0 if flap > 0.0 else 1):
+        var wing := Color("4a3a78")
+        draw_colored_polygon(PackedVector2Array([c + Vector2(-8.0, -2.0), c + Vector2(-34.0, -16.0 - flap * 12.0), c + Vector2(-26.0, 8.0), c + Vector2(-8.0, 6.0)]), wing)
+        draw_colored_polygon(PackedVector2Array([c + Vector2(8.0, -2.0), c + Vector2(34.0, -16.0 - flap * 12.0), c + Vector2(26.0, 8.0), c + Vector2(8.0, 6.0)]), wing)
+        draw_blob(c, _w * 0.28, _h * 0.42, Color("2c2150"))
     draw_eyes(c + Vector2(0.0, -2.0), _facing, 0.9)

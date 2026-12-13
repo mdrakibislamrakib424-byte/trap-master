@@ -11,6 +11,9 @@ extends Node2D
 ## A level only describes itself by overriding the virtual methods below and calling
 ## place_trap() / add_checkpoint() / add_sign() from _populate().
 
+const Art = preload("res://scripts/art/art.gd")
+const ParallaxArt = preload("res://scripts/art/parallax.gd")
+
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const PlayerScript = preload("res://scripts/player/player.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
@@ -110,6 +113,15 @@ func _world_id() -> int:
     return 0
 
 
+## Lives of the current level (only used when _uses_lives() is true).
+func _lives_left() -> int:
+    return 0
+
+
+func _lose_life() -> bool:
+    return false
+
+
 ## True for real levels: the player has limited lives.
 func _uses_lives() -> bool:
     return false
@@ -134,11 +146,15 @@ func _quit_scene() -> String:
 func _ready() -> void:
     _theme = GameData.get_world_theme(_world_id())
     _build_background()
-    _build_ambient()
+    if GameData.high_quality and not _plain_look():
+        _build_scenery()
+        _build_ambient()
+        _build_vignette()
     world = Node2D.new()
     world.name = "World"
     add_child(world)
-    _build_grid(world)
+    if _world_id() == 0:
+        _build_grid(world)
     for rect in _blocks():
         add_block(world, rect)
     _populate(world)
@@ -172,12 +188,85 @@ func _build_background() -> void:
     tex.height = 256
     var bg := TextureRect.new()
     bg.texture = tex
+    bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
     bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     bg.stretch_mode = TextureRect.STRETCH_SCALE
     bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     layer.add_child(bg)
     add_child(layer)
+
+
+## Maze levels draw their own flat background.
+func _plain_look() -> bool:
+    return false
+
+
+## Phase 10: scrolling scenery of the world.
+func _build_scenery() -> void:
+    if _world_id() <= 0:
+        return
+    var layer := CanvasLayer.new()
+    layer.layer = -9
+    var scenery := ParallaxArt.new()
+    scenery.world = _world_id()
+    layer.add_child(scenery)
+    add_child(layer)
+
+
+## Soft dark corners, under the HUD.
+func _build_vignette() -> void:
+    var grad := Gradient.new()
+    grad.set_color(0, Color(0, 0, 0, 0.0))
+    grad.set_color(1, Color(0, 0, 0, 0.42))
+    grad.add_point(0.55, Color(0, 0, 0, 0.0))
+    var tex := GradientTexture2D.new()
+    tex.gradient = grad
+    tex.fill = GradientTexture2D.FILL_RADIAL
+    tex.fill_from = Vector2(0.5, 0.5)
+    tex.fill_to = Vector2(1.05, 0.95)
+    tex.width = 256
+    tex.height = 144
+    var rect := TextureRect.new()
+    rect.texture = tex
+    rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+    rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    rect.stretch_mode = TextureRect.STRETCH_SCALE
+    rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var layer := CanvasLayer.new()
+    layer.layer = 5
+    layer.add_child(rect)
+    add_child(layer)
+
+
+## Short colour flash over the whole screen.
+func flash_screen(color: Color, duration: float = 0.25) -> void:
+    if not GameData.high_quality:
+        return
+    var layer := CanvasLayer.new()
+    layer.layer = 8
+    var rect := ColorRect.new()
+    rect.color = color
+    rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    layer.add_child(rect)
+    add_child(layer)
+    var tw := layer.create_tween()
+    tw.tween_property(rect, "color:a", 0.0, duration)
+    tw.tween_callback(layer.queue_free)
+
+
+## Level finished: confetti and a golden flash.
+func celebrate(at: Vector2) -> void:
+    if not GameData.high_quality:
+        return
+    var p := Art.confetti()
+    p.position = at
+    p.z_index = 20
+    world.add_child(p)
+    p.restart()
+    flash_screen(Color(1.0, 0.9, 0.5, 0.35), 0.5)
 
 
 ## Slow drifting particles in front of the background (leaves, sand, embers, snow, ash).
@@ -294,17 +383,18 @@ func add_block(parent: Node, rect: Rect2) -> void:
     cs.position = rect.size / 2.0
     body.add_child(cs)
 
-    var fill := ColorRect.new()
-    fill.color = _theme_color("block_fill")
-    fill.size = rect.size
-    fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    body.add_child(fill)
-
-    var top := ColorRect.new()
-    top.color = _theme_color("block_top")
-    top.size = Vector2(rect.size.x, 8.0)
-    top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    body.add_child(top)
+    var look := Node2D.new()
+    look.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+    var tiles := _world_id()
+    var fill_color := _theme_color("block_fill")
+    var top_color := _theme_color("block_top")
+    var size := rect.size
+    look.draw.connect(func() -> void:
+        if not Art.block(look, tiles, Rect2(Vector2.ZERO, size)):
+            look.draw_rect(Rect2(Vector2.ZERO, size), fill_color)
+            look.draw_rect(Rect2(0.0, 0.0, size.x, 8.0), top_color)
+    )
+    body.add_child(look)
     parent.add_child(body)
 
 
@@ -347,7 +437,12 @@ func add_spikes(parent: Node, pos: Vector2, count: int, down: bool = false) -> v
     vis.draw.connect(func() -> void:
         for i in count:
             var x := i * 32.0
-            vis.draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 16.0, 34.0 * dir), Vector2(x + 32.0, 0.0)]), Color("ff4d5e"))
+            if Art.tex("spike") == null:
+                vis.draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 16.0, 34.0 * dir), Vector2(x + 32.0, 0.0)]), Color("ff4d5e"))
+                continue
+            vis.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, -dir))
+            Art.put(vis, "spike", Rect2(x, -34.0, 32.0, 34.0))
+            vis.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
     )
     area.body_entered.connect(func(body: Node2D) -> void:
         if body == player:
@@ -518,7 +613,7 @@ func _update_hud() -> void:
     _rage.set_value(_rage_value())
     _hint_btn.visible = _section_deaths >= (2 if _uses_lives() else HINT_AFTER_DEATHS)
     if _life_meter != null:
-        _life_meter.set_lives(GameData.lives, GameData.MAX_LIVES)
+        _life_meter.set_lives(_lives_left(), GameData.MAX_LIVES)
 
 
 func _rage_value() -> float:
@@ -553,13 +648,15 @@ func _on_player_died() -> void:
     if _counts_stats():
         GameData.add_death()
     var cause := player.last_death_cause
+    player.shake(9.0, 0.3)
+    flash_screen(Color(0.9, 0.1, 0.15, 0.35))
     var sub := _cause_text(cause)
     var game_over := false
     if _uses_lives():
         # taken right away, so leaving the level cannot save the life
-        game_over = GameData.lose_life()
+        game_over = _lose_life()
         if not game_over:
-            sub += "   -   Lives left: %d" % GameData.lives
+            sub += "   -   Lives left: %d" % _lives_left()
     _show_banner(DeathMessages.pick(cause, _is_almost(), _rage_value()), sub)
     _update_hud()
     if game_over:
@@ -581,7 +678,7 @@ func _show_game_over() -> void:
     layer.add_child(host)
     var d: Dictionary = UIKit.make_modal(host, "GAME OVER", 720.0, "MAIN MENU", SceneManager.change_scene.bind(SceneManager.MAIN_MENU))
     var c: VBoxContainer = d["content"]
-    c.add_child(UIKit.label("All %d lives are gone. Back to level 1!" % GameData.MAX_LIVES, 28, UIKit.C_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+    c.add_child(UIKit.label("You failed this level %d times. Back to level 1!" % GameData.MAX_LIVES, 28, UIKit.C_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
     c.add_child(UIKit.label("Your characters, coins and records are safe.", 22, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
     var again := UIKit.button("START FROM LEVEL 1", "PrimaryButton", Vector2(0, 72), 28)
     again.pressed.connect(SceneManager.play_level.bind(1))
@@ -614,6 +711,10 @@ func _cause_text(cause: String) -> String:
     if boss_name != "":
         return "Killed by: " + boss_name
     match cause:
+        "swing_ball":
+            return "Killed by: Swinging Ball"
+        "chasing_wall":
+            return "Killed by: The Red Wall"
         "fall":
             return "Killed by: Gravity"
         "void":

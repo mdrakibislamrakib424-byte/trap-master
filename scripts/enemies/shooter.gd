@@ -58,12 +58,14 @@ func _enemy_reset() -> void:
 
 
 func _draw() -> void:
+    draw_ground_shadow(_w * 0.6)
     var glow: float = 0.0
     if _cd < GLOW:
         glow = 1.0 - _cd / GLOW
     var base_c := Vector2(0.0, -_h * 0.5)
-    draw_rect(Rect2(-_w * 0.5, -_h * 0.4, _w, _h * 0.4), Color("3b3b4a"))
-    draw_blob(base_c, _w * 0.42, _h * 0.38, Color("55556a"))
+    if not draw_body("e_shooter", Rect2(-_w * 0.5, -_h, _w, _h), 0):
+        draw_rect(Rect2(-_w * 0.5, -_h * 0.4, _w, _h * 0.4), Color("3b3b4a"))
+        draw_blob(base_c, _w * 0.42, _h * 0.38, Color("55556a"))
     var tip: Vector2 = base_c + Vector2(0.0, -4.0) + _dir * 30.0
     draw_line(base_c + Vector2(0.0, -4.0), tip, Color("2a2a36"), 16.0)
     draw_circle(tip, 9.0, Color(1.0, 0.45 + 0.4 * glow, 0.1, 0.35 + 0.65 * glow))

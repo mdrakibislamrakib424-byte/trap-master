@@ -73,6 +73,12 @@ func _draw() -> void:
         draw_circle(Vector2.ZERO, _w * 0.5 * _ring, Color(0.25, 0.1, 0.05, 0.45))
     draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
     if _hh > 4.0:
+        var body := Art.tex("e_worm_body")
+        if body != null:
+            draw_texture_rect(body, Rect2(-_w * 0.5, -_hh, _w, _hh), true)
+            draw_body("e_worm_head", Rect2(-_w * 0.5, -_hh - 28.0, _w, 56.0))
+            draw_eyes(Vector2(0.0, -_hh - 2.0), 0.0, 1.3)
+            return
         draw_rect(Rect2(-_w * 0.5, -_hh, _w, _hh), Color("c2813f"))
         for i in int(_hh / 36.0):
             draw_line(Vector2(-_w * 0.5, -18.0 - i * 36.0), Vector2(_w * 0.5, -18.0 - i * 36.0), Color("8e5a24"), 3.0)

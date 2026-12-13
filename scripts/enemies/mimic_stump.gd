@@ -70,14 +70,12 @@ func _enemy_reset() -> void:
 
 
 func _draw() -> void:
+    draw_ground_shadow(_w * 0.6)
     var awake: bool = _state != SLEEP and _state != BLINK and _state != COOL
     var wood := Color("7a5230")
-    draw_rect(Rect2(-_w * 0.5, -_h, _w, _h), wood)
-    draw_rect(Rect2(-_w * 0.5, -_h, 8.0, _h), Color("5e3d22"))
-    draw_set_transform(Vector2(0.0, -_h), 0.0, Vector2(1.0, 0.35))
-    draw_circle(Vector2.ZERO, _w * 0.5, Color("c9985f"))
-    draw_arc(Vector2.ZERO, _w * 0.3, 0.0, TAU, 20, Color("8d6636"), 1.5)
-    draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+    if not draw_body("e_stump", Rect2(-_w * 0.5, -_h - 4.0, _w, _h + 4.0), 0):
+        draw_rect(Rect2(-_w * 0.5, -_h, _w, _h), wood)
+        draw_rect(Rect2(-_w * 0.5, -_h, 8.0, _h), Color("5e3d22"))
     if _state == SLEEP or _state == COOL:
         return
     var ey := Vector2(0.0, -_h * 0.55)

@@ -51,9 +51,12 @@ func _on_reset() -> void:
 
 func _draw() -> void:
     var o := Vector2(_shake, 0.0)
-    draw_rect(Rect2(o, Vector2(_w, _h)), theme_fill())
+    draw_block(Rect2(o, Vector2(_w, _h)), false)
     draw_rect(Rect2(o + Vector2(0.0, _h - 6.0), Vector2(_w, 6.0)), theme_top())
     var teeth := int(_w / 24.0)
+    draw_set_transform(Vector2(0.0, _h), 0.0, Vector2(1.0, -1.0))
     for i in teeth:   # tell: teeth on the underside
         var x := 6.0 + i * 24.0
-        draw_colored_polygon(PackedVector2Array([o + Vector2(x, _h), o + Vector2(x + 8.0, _h + 12.0), o + Vector2(x + 16.0, _h)]), COL_DANGER)
+        if not Art.put(self, "spike", Rect2(o.x + x, -14.0, 16.0, 14.0)):
+            draw_colored_polygon(PackedVector2Array([Vector2(o.x + x, 0.0), Vector2(o.x + x + 8.0, -12.0), Vector2(o.x + x + 16.0, 0.0)]), COL_DANGER)
+    draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

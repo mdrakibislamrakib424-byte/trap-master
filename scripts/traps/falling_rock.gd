@@ -51,6 +51,9 @@ func _on_reset() -> void:
 
 
 func _draw() -> void:
+    var shade := Color(0.62, 0.62, 0.7) if _landed else Color.WHITE
+    if Art.put(self, "rock", Rect2(-_r + _shake, -_r, _r * 2.0, _r * 2.0), shade):
+        return
     var pts := PackedVector2Array()
     for i in SHAPE.size():
         var a := i * TAU / SHAPE.size()

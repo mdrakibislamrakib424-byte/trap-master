@@ -19,6 +19,7 @@ var _coins_label: Label = null
 var _character_grid: GridContainer = null
 var _skin_box: VBoxContainer = null
 var _buy_armed := ""
+var _anim_time := 0.0
 
 
 func _ready() -> void:
@@ -105,7 +106,14 @@ func _build() -> void:
 
 
 func _draw_figure() -> void:
-    CharacterArt.draw(_figure, Characters.get_skin(_viewed, _preview_skin), 1, false)
+    var dancing := _tween != null and _tween.is_valid() and _tween.is_running()
+    CharacterArt.draw(_figure, Characters.get_skin(_viewed, _preview_skin), 1, false, Color.TRANSPARENT,
+            "victory" if dancing else "idle", int(_anim_time * (7.0 if dancing else 2.0)))
+
+
+func _process(delta: float) -> void:
+    _anim_time += delta
+    _figure.queue_redraw()
 
 
 func _refresh() -> void:

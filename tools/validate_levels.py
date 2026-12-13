@@ -183,6 +183,8 @@ def check(path):
 
 bad = 0
 for p in sorted(glob.glob(os.path.join(os.path.dirname(__file__), '..', 'data', 'levels', 'level_*.json'))):
+    if 'map' in json.load(open(p)):
+        continue                      # maze levels are checked by tools/solve_rooms.py
     name, errors, notes = check(p)
     print(('FAIL ' if errors else 'ok   ') + name + '  ' + ', '.join(notes))
     for e in errors:

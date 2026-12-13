@@ -10,7 +10,8 @@ const SAVE_VERSION := 1
 const LEVELS_PER_WORLD := 20
 const TOTAL_LEVELS := 100
 const SECRET_LEVEL := 101              # bonus level outside the 100
-const MAX_LIVES := 5                    # for the whole run; 0 sends the player back to level 1
+const MAX_LIVES := 5                    # per level; 5 fails in one level send the player back to level 1
+const COINS_PER_NEW_LEVEL := 25
 const SECRET_SOURCES := [13, 19]       # their stars open the secret level
 
 # On-screen controls (Phase 3). x = distance from the anchor edge to the button centre,
@@ -44,7 +45,7 @@ var secrets_found: Dictionary = {}       # level number (as text) -> true
 var coins: int = 0                       # boss rewards (Phase 8)
 var xp: int = 0
 var badges: Array = []                   # badge ids
-var lives: int = MAX_LIVES
+var level_fails: Dictionary = {}         # "level_06" -> lives lost in that level, until it is finished
 var best_level: int = 0                  # highest level ever finished (kept after a game over)
 var selected_character: String = "red"
 var selected_skins: Dictionary = {}      # character id -> skin id
@@ -58,6 +59,7 @@ var music_on: bool = true
 var sound_on: bool = true
 var vibration_on: bool = true
 var language: String = "en"
+var high_quality: bool = true    # Phase 10: scenery, lights and particles
 
 # Controls settings
 var controls_scale: float = 1.0
@@ -158,9 +160,12 @@ func set_last_level(level: int) -> void:
 
 
 func complete_level(level: int) -> void:
+    level_fails.erase("level_%02d" % level)    # a finished level gives 5 fresh lives next time
     if level < 1 or level > TOTAL_LEVELS:
         return
-    best_level = maxi(best_level, level)
+    if level > best_level:      # first time this far: pays for the skins
+        coins += COINS_PER_NEW_LEVEL * (level - best_level)
+        best_level = level
     if not completed_levels.has(level):
         completed_levels.append(level)
         completed_levels.sort()
@@ -178,7 +183,7 @@ func reset_progress() -> void:
     completed_levels.clear()
     total_deaths = 0
     secrets_found.clear()
-    lives = MAX_LIVES
+    level_fails.clear()
     best_level = 0
     selected_character = "red"
     selected_skins.clear()
@@ -207,6 +212,7 @@ func save_data() -> void:
             "sound_on": sound_on,
             "vibration_on": vibration_on,
             "language": language,
+            "high_quality": high_quality,
         },
         "level_checkpoints": level_checkpoints,
         "best_times": best_times,
@@ -214,7 +220,7 @@ func save_data() -> void:
         "coins": coins,
         "xp": xp,
         "badges": badges,
-        "lives": lives,
+        "level_fails": level_fails,
         "best_level": best_level,
         "character": selected_character,
         "skins": selected_skins,
@@ -267,10 +273,15 @@ func load_data() -> void:
         sound_on = bool(sd.get("sound_on", true))
         vibration_on = bool(sd.get("vibration_on", true))
         language = str(sd.get("language", "en"))
+        high_quality = bool(sd.get("high_quality", true))
 
     _load_controls(d.get("controls", {}))
 
-    lives = clampi(int(d.get("lives", MAX_LIVES)), 1, MAX_LIVES)
+    level_fails.clear()
+    var lf: Variant = d.get("level_fails", {})
+    if lf is Dictionary:
+        for key in lf:
+            level_fails[str(key)] = clampi(int(lf[key]), 0, MAX_LIVES - 1)
     var finished: int = 0 if completed_levels.is_empty() else int(completed_levels.max())
     best_level = maxi(finished, int(d.get("best_level", 0)))
     selected_character = str(d.get("character", "red"))
@@ -426,14 +437,19 @@ func secret_level_open() -> bool:
 
 
 # ---------------------------------------------------------------- lives
-## Takes one life. At zero the run starts over from level 1 and true is returned.
-## Characters, skins, coins, badges, stars and best times are kept.
-func lose_life() -> bool:
-    lives -= 1
-    if lives > 0:
+## Every level has its own 5 lives. Failing keeps the count for that level only.
+func lives_left(level: int) -> int:
+    return MAX_LIVES - int(level_fails.get("level_%02d" % level, 0))
+
+
+## Takes one life of this level. At zero the run starts over from level 1 and true is
+## returned. Characters, skins, coins, badges, stars and best times are kept.
+func lose_life(level: int) -> bool:
+    if lives_left(level) > 1:
+        level_fails["level_%02d" % level] = MAX_LIVES - lives_left(level) + 1
         save_data()
         return false
-    lives = MAX_LIVES
+    level_fails.clear()
     completed_levels.clear()
     level_checkpoints.clear()
     last_level = 0

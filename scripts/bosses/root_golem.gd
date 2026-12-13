@@ -50,23 +50,21 @@ func _slam_hit(done: Callable) -> void:
 
 
 func _draw() -> void:
+    draw_ground_shadow(_bw * 0.62)
     var wr := Rect2(_weak_rect.position + Vector2(0.0, _slump), _weak_rect.size)
     var top: float = wr.end.y
     var stone := Color("6b7a5a").lerp(Color.WHITE, _flash)
-    draw_rect(Rect2(-_bw * 0.5, top, _bw, -top), stone)
-    draw_rect(Rect2(-_bw * 0.5, top, _bw, 22.0), Color("4f7a35").lerp(Color.WHITE, _flash))
-    for i in 4:
-        draw_line(Vector2(-_bw * 0.5 + 30.0 + i * 50.0, top + 30.0), Vector2(-_bw * 0.5 + 18.0 + i * 50.0, top + 90.0), Color("4a5640"), 4.0)
-    draw_rect(wr, stone.lightened(0.08))
-    draw_rect(wr, Color("3e4a34"), false, 3.0)
-    draw_colored_polygon(PackedVector2Array([wr.position + Vector2(10.0, 0.0), wr.position + Vector2(30.0, -22.0), wr.position + Vector2(52.0, 0.0)]), Color("4f7a35"))
-    draw_colored_polygon(PackedVector2Array([wr.position + Vector2(wr.size.x - 52.0, 0.0), wr.position + Vector2(wr.size.x - 30.0, -26.0), wr.position + Vector2(wr.size.x - 10.0, 0.0)]), Color("4f7a35"))
+    if draw_part("b_golem_body", Rect2(-_bw * 0.5, top, _bw, -top)):
+        draw_part("b_golem_head", Rect2(wr.position.x, wr.position.y - wr.size.y * 4.0 / 13.0, wr.size.x, wr.size.y * 18.0 / 13.0))
+    else:
+        draw_rect(Rect2(-_bw * 0.5, top, _bw, -top), stone)
+        draw_rect(wr, stone.lightened(0.08))
     draw_boss_eyes(wr.get_center() + Vector2(0.0, 4.0), 26.0, 8.0, Color("ffb703"))
     var a: float = clampf(_arm, -0.25, 1.0)
     for sx in [-1.0, 1.0]:
         var sh := Vector2(sx * _bw * 0.5, top + 40.0)
         var hand := Vector2(sh.x + sx * 62.0, minf(lerpf(sh.y + 150.0, sh.y - 130.0, a), -16.0))
         draw_line(sh, hand, stone.darkened(0.15), 36.0)
-        draw_circle(hand, 30.0, stone.darkened(0.05))
-        draw_circle(hand, 30.0, Color("3e4a34"), false, 3.0)
+        if not draw_part("b_golem_fist", Rect2(hand - Vector2(34.0, 34.0), Vector2(68.0, 68.0))):
+            draw_circle(hand, 30.0, stone.darkened(0.05))
     draw_weak_point()

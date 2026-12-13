@@ -29,10 +29,12 @@ func _attack_meteor_drop() -> void:
 
 
 func _draw() -> void:
+    draw_ground_shadow(_bw * 0.62)
     var wr := Rect2(_weak_rect.position + Vector2(0.0, _slump), _weak_rect.size)
     var top: float = wr.end.y
     var rock := Color("4a2c2a").lerp(Color.WHITE, _flash)
-    draw_rect(Rect2(-_bw * 0.5, top, _bw, -top), rock)
+    if not draw_part("b_titan_body", Rect2(-_bw * 0.5, top, _bw, -top)):
+        draw_rect(Rect2(-_bw * 0.5, top, _bw, -top), rock)
     for i in 5:
         var y: float = top + 40.0 + i * 52.0
         var glow: float = 0.6 + 0.4 * sin(_time * 3.0 + i)
@@ -41,10 +43,9 @@ func _draw() -> void:
     for sx in [-1.0, 1.0]:
         draw_circle(Vector2(sx * (_bw * 0.5 + 6.0), top + 36.0), 40.0, rock.lightened(0.08))
         draw_rect(Rect2(sx * (_bw * 0.5 + 6.0) - 22.0, top + 36.0, 44.0, 110.0), rock)
-    draw_rect(wr, rock.lightened(0.1))
-    draw_rect(wr, Color("2a1614"), false, 3.0)
-    for i in 3:
-        draw_colored_polygon(PackedVector2Array([wr.position + Vector2(20.0 + i * 70.0, 0.0), wr.position + Vector2(40.0 + i * 70.0, -26.0), wr.position + Vector2(60.0 + i * 70.0, 0.0)]), Color("ff6a1a"))
+    if not draw_part("b_titan_head", Rect2(wr.position.x, wr.position.y - wr.size.y * 5.0 / 13.0, wr.size.x, wr.size.y * 19.0 / 13.0)):
+        draw_rect(wr, rock.lightened(0.1))
+        draw_rect(wr, Color("2a1614"), false, 3.0)
     draw_boss_eyes(wr.get_center() + Vector2(0.0, -4.0), 34.0, 9.0, Color("ff3b1f"))
     var mouth := Rect2(wr.get_center().x - 34.0, wr.end.y - 18.0, 68.0, 12.0 + 22.0 * _mouth)
     draw_rect(mouth, Color(1.0, 0.45 + 0.45 * _mouth, 0.1))

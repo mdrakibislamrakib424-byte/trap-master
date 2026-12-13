@@ -57,6 +57,11 @@ func _draw() -> void:
     draw_rect(Rect2(-REACH, cy - 3.0, REACH * 2.0, 6.0), Color(1.0, 1.0, 1.0, 0.9 * a))
     # the blade stays visible for a moment where it cut, so the player can see what hit them
     var bx := clampf(_saw_x, _w * 0.5, REACH)
+    if Art.tex("saw") != null:
+        draw_set_transform(Vector2(bx, cy), _streak * 40.0, Vector2.ONE)
+        Art.put_frame(self, "saw", 0, 4, Rect2(-54.0, -54.0, 108.0, 108.0), Color(1.0, 1.0, 1.0, a))
+        draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+        return
     var pts := PackedVector2Array()
     for i in 32:
         var ang := i * TAU / 32.0 + _streak * 40.0

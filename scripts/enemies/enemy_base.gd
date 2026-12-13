@@ -112,6 +112,12 @@ func reset_to_origin() -> void:
     _t = 0.0
 
 
+## Two-frame body sprite stretched into `rect`; false if the art is missing.
+func draw_body(sheet: String, rect: Rect2, frame: int = -1, mod: Color = Color.WHITE) -> bool:
+    var f := int(_t * 6.0) if frame < 0 else frame
+    return Art.put_frame(self, sheet, f, 2, rect, mod)
+
+
 func draw_blob(c: Vector2, rx: float, ry: float, col: Color) -> void:
     draw_set_transform(c, 0.0, Vector2(rx, ry))
     draw_circle(Vector2.ZERO, 1.0, col)

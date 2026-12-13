@@ -42,6 +42,6 @@ func _draw() -> void:
         return
     var glitch := fmod(_time, 2.4) < 0.12
     var jitter := Vector2(randf_range(-4.0, 4.0), 0.0) if glitch else Vector2.ZERO
-    draw_rect(Rect2(jitter + Vector2(-32.0, -100.0), Vector2(64.0, 100.0)), Color(0.1, 0.45, 0.25, 0.85))
-    draw_rect(Rect2(jitter + Vector2(-32.0, -100.0), Vector2(64.0, 100.0)), Color(0.5, 1.0, 0.6), false, 3.0)
-    draw_string(ThemeDB.fallback_font, jitter + Vector2(-32.0, -50.0), "EXIT", HORIZONTAL_ALIGNMENT_CENTER, 64.0, 20, Color(0.8, 1.0, 0.85))
+    if not Art.put(self, "door_trick", Rect2(jitter + Vector2(-32.0, -108.0), Vector2(64.0, 108.0))):
+        draw_rect(Rect2(jitter + Vector2(-32.0, -100.0), Vector2(64.0, 100.0)), Color(0.1, 0.45, 0.25, 0.85))
+    draw_string(ThemeDB.fallback_font, jitter + Vector2(-32.0, -116.0), "EXIT", HORIZONTAL_ALIGNMENT_CENTER, 64.0, 20, Color(0.8, 1.0, 0.85))

@@ -79,22 +79,21 @@ func _clone_appear() -> void:
 
 
 func _draw() -> void:
+    draw_ground_shadow(_bw * 0.62)
     var wr := Rect2(_weak_rect.position + Vector2(0.0, _slump), _weak_rect.size)
     var top: float = wr.end.y
     var body := Color("2a0d40").lerp(Color.WHITE, _flash)
-    draw_rect(Rect2(-_bw * 0.5, top, _bw, -top), body)
-    draw_rect(Rect2(-_bw * 0.5, top, _bw, -top), Color(0.75, 0.3, 1.0, 0.9), false, 3.0)
-    draw_rect(wr, body)
-    draw_rect(wr, Color(0.75, 0.3, 1.0, 0.9), false, 3.0)
+    if draw_part("b_devil_body", Rect2(-_bw * 0.5, top, _bw, -top)):
+        draw_part("b_devil_head", Rect2(wr.position.x - wr.size.x / 14.0, wr.position.y - wr.size.y * 7.0 / 12.0, wr.size.x * 8.0 / 7.0, wr.size.y * 20.0 / 12.0))
+    else:
+        draw_rect(Rect2(-_bw * 0.5, top, _bw, -top), body)
+        draw_rect(wr, body)
     var ec: Vector2 = wr.get_center() + Vector2(0.0, wr.size.y * 0.1)
     var glow: float = 0.18 + 0.1 * sin(_time * 5.0)
     draw_circle(ec + Vector2(-16.0, 0.0), 14.0, Color(1.0, 0.1, 0.1, glow))
     draw_circle(ec + Vector2(16.0, 0.0), 14.0, Color(1.0, 0.1, 0.1, glow))
     draw_circle(ec + Vector2(-16.0, 0.0), 7.0, Color(1.0, 0.85, 0.2))
     draw_circle(ec + Vector2(16.0, 0.0), 7.0, Color(1.0, 0.85, 0.2))
-    for i in 3:
-        var cx: float = wr.get_center().x - 40.0 + i * 40.0
-        draw_colored_polygon(PackedVector2Array([Vector2(cx - 14.0, wr.position.y), Vector2(cx, wr.position.y - 26.0), Vector2(cx + 14.0, wr.position.y)]), Color(0.95, 0.75, 0.15))
     draw_weak_point()
     draw_wind_streaks()
     draw_ice_floor()

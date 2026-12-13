@@ -36,7 +36,6 @@ func _on_reset() -> void:
 
 func _draw() -> void:
     draw_set_transform(Vector2.ZERO, _angle, Vector2.ONE)
-    draw_rect(Rect2(-_length / 2.0, -_thickness / 2.0, _length, _thickness), theme_fill())
-    draw_rect(Rect2(-_length / 2.0, -_thickness / 2.0, _length, 6.0), theme_top())
+    draw_block(Rect2(-_length / 2.0, -_thickness / 2.0, _length, _thickness))
     draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
     draw_circle(Vector2.ZERO, 9.0, COL_METAL)

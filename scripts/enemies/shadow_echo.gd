@@ -95,8 +95,8 @@ func _draw() -> void:
     if not _shown:
         return
     var a: float = _alpha * 0.85
-    draw_rect(Rect2(-_w * 0.5, -_h, _w, _h), Color(0.12, 0.05, 0.22, a))
-    draw_rect(Rect2(-_w * 0.5, -_h, _w, _h), Color(0.7, 0.3, 1.0, a * 0.8), false, 2.0)
+    if not draw_body("e_shadow", Rect2(-_w * 0.5, -_h, _w, _h), -1, Color(1.0, 1.0, 1.0, a)):
+        draw_rect(Rect2(-_w * 0.5, -_h, _w, _h), Color(0.12, 0.05, 0.22, a))
     var ey := Vector2(_facing * 5.0, -_h * 0.72)
     draw_circle(ey + Vector2(-7.0, 0.0), 4.0, Color(1.0, 0.3, 0.9, _alpha))
     draw_circle(ey + Vector2(7.0, 0.0), 4.0, Color(1.0, 0.3, 0.9, _alpha))

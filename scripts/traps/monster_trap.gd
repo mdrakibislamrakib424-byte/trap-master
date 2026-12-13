@@ -56,14 +56,9 @@ func _on_reset() -> void:
 
 func _draw() -> void:
     var o := Vector2(_shake, _y_off)
+    var tall := _h / 2.0 + _w / 2.0
+    if Art.put_frame(self, "monster", int(_time * 8.0), 2, Rect2(o + Vector2(0.0, -tall), Vector2(_w, tall))):
+        return
     var c := o + Vector2(_w / 2.0, -_h / 2.0)
     draw_circle(c, _w * 0.5, Color("7a3fc9"))
     draw_rect(Rect2(o + Vector2(0.0, -_h / 2.0), Vector2(_w, _h / 2.0)), Color("7a3fc9"))
-    draw_arc(c, _w * 0.5, PI, TAU, 16, Color(0, 0, 0, 0.5), 3.0)
-    var ex := 5.0 * _dir
-    draw_circle(c + Vector2(-8.0 + ex, -4.0), 5.0, Color.WHITE)
-    draw_circle(c + Vector2(8.0 + ex, -4.0), 5.0, Color.WHITE)
-    draw_circle(c + Vector2(-8.0 + ex * 1.4, -4.0), 2.5, Color("1a0a2e"))
-    draw_circle(c + Vector2(8.0 + ex * 1.4, -4.0), 2.5, Color("1a0a2e"))
-    for i in 3:
-        draw_colored_polygon(PackedVector2Array([o + Vector2(8.0 + i * 11.0, -4.0), o + Vector2(13.0 + i * 11.0, -12.0), o + Vector2(18.0 + i * 11.0, -4.0)]), Color.WHITE)

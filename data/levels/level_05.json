@@ -1,140 +1,75 @@
 {
  "id": 5,
- "name": "Up and Over",
+ "name": "Devil's Box",
  "world": 1,
- "bounds": [
-  -448,
-  -896,
-  6656,
-  2048
- ],
- "kill_y": 1000,
- "spawn": [
-  60,
-  600
- ],
- "exit": [
-  5600,
-  408
- ],
  "max_tier": 2,
- "requires": "double_jump",
- "blocks": [
-  [
-   -400,
-   600,
-   1400,
-   500
-  ],
-  [
-   1280,
-   600,
-   1120,
-   500
-  ],
-  [
-   2500,
-   536,
-   128,
-   40
-  ],
-  [
-   2740,
-   472,
-   128,
-   40
-  ],
-  [
-   2980,
-   408,
-   128,
-   40
-  ],
-  [
-   3220,
-   408,
-   2680,
-   692
-  ]
+ "requires": "",
+ "map": [
+  "################################",
+  "######...........vv.......######",
+  "#>.............................#",
+  "#.K.....h.....^^....^..........#",
+  "#########################...####",
+  "#..............................#",
+  "#.............................<#",
+  "#.........^^.......^^...h.....<#",
+  "###...########ff##############f#",
+  "#..............................#",
+  "#>.............................#",
+  "#>.......^...^..^^....^^...P..D#",
+  "################################",
+  "################################",
+  "################################"
  ],
- "spikes": [
-  [
-   4350,
-   408,
-   2
-  ]
- ],
- "checkpoints": [
-  [
-   1360,
-   600
-  ],
-  [
-   3300,
-   408
-  ],
-  [
-   4000,
-   408
-  ]
- ],
- "traps": [
+ "palette": {
+  "wall": "#2a0d12",
+  "edge": "#a3263a",
+  "back": "#ff9d8a",
+  "spike": "#2a0d12"
+ },
+ "balls": [
   {
-   "type": "falling_ceiling",
-   "pos": [
-    1700,
-    280
+   "cell": [
+    13,
+    9
    ],
-   "params": {
-    "w": 200,
-    "h": 40,
-    "fall": 260
-   }
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.0
   },
   {
-   "type": "falling_ceiling",
-   "pos": [
-    3620,
-    100
+   "cell": [
+    17,
+    5
    ],
-   "params": {
-    "w": 200,
-    "h": 40,
-    "fall": 260
-   }
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.5
   },
   {
-   "type": "flash_saw",
-   "pos": [
-    4900,
-    408
-   ]
-  },
-  {
-   "type": "falling_trap",
-   "pos": [
-    5320,
-    -42
+   "cell": [
+    11,
+    1
    ],
-   "params": {
-    "fall": 416
-   }
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.25
   }
+ ],
+ "hints": [
+  "Bottom to top for the key, then all the way back down. Trust nothing."
  ],
  "signs": [
   {
    "pos": [
-    40,
-    440
+    70,
+    64
    ],
-   "text": "DOUBLE JUMP: press JUMP again in the air",
-   "size": 24
+   "text": "No mercy",
+   "size": 22
   }
- ],
- "hints": [
-  "The gap is too wide for one jump. Jump again in the air.",
-  "The ceiling falls when you walk under it. Move fast or wait.",
-  "Climb the platforms, then watch the ceiling again.",
-  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

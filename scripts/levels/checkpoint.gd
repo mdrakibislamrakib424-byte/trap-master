@@ -3,6 +3,8 @@ extends Area2D
 ## this node only detects the player, shows its state and plays the activation effect.
 ## Origin: base of the pole.
 
+const Art = preload("res://scripts/art/art.gd")
+
 signal touched(checkpoint)
 
 var index := 0          # 1-based order in the level
@@ -11,6 +13,7 @@ var active := false
 var _vis: Node2D = null
 var _burst: CPUParticles2D = null
 var _wave := 0.0
+var _light: Sprite2D = null
 
 
 func _ready() -> void:
@@ -48,6 +51,12 @@ func _ready() -> void:
     _burst.color_ramp = ramp
     add_child(_burst)
 
+    if GameData.high_quality and Art.tex("glow") != null:
+        _light = Art.glow(Color(0.35, 0.82, 1.0, 0.45), 70.0)
+        _light.position = Vector2(20.0, -74.0)
+        _light.visible = false
+        add_child(_light)
+
     body_entered.connect(_on_body_entered)
     set_process(false)
 
@@ -59,6 +68,8 @@ func _on_body_entered(body: Node2D) -> void:
 
 func set_active(on: bool, animate: bool) -> void:
     active = on
+    if _light != null:
+        _light.visible = on
     set_process(on)
     if on and animate:
         _burst.restart()
@@ -77,6 +88,11 @@ func _draw_flag() -> void:
         _vis.draw_circle(Vector2(18.0, -66.0), 34.0, Color(0.35, 0.82, 1.0, 0.12))
     _vis.draw_line(Vector2(0.0, 0.0), Vector2(0.0, -90.0), col, 5.0)
     var flutter := sin(_wave) * 4.0 if active else 0.0
+    var frame := int(_wave) % 2 if active else 0
+    if Art.put_frame(_vis, "flag", frame, 2, Rect2(1.0, -92.0, 48.0, 36.0), col):
+        _vis.draw_circle(Vector2(0.0, -92.0), 4.0, col)
+        _vis.draw_circle(Vector2(0.0, 0.0), 7.0, Color(col, 0.6))
+        return
     _vis.draw_colored_polygon(PackedVector2Array([
         Vector2(0.0, -90.0),
         Vector2(46.0, -76.0 + flutter),

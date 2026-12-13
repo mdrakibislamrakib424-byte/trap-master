@@ -55,8 +55,11 @@ func _draw() -> void:
     var off := position.y - _origin.y
     draw_line(Vector2(_w / 2.0, -600.0), Vector2(_w / 2.0, 0.0), Color(1, 1, 1, 0.15), 4.0)   # chain
     draw_rect(Rect2(0.0, drop + _h - off - 5.0, _w, 5.0), Color(1.0, 0.3, 0.36, 0.45))   # tell: landing shadow
-    draw_rect(Rect2(0.0, 0.0, _w, _h), theme_fill())
+    draw_block(Rect2(0.0, 0.0, _w, _h), false)
     draw_rect(Rect2(0.0, 0.0, _w, _h), COL_METAL, false, 3.0)
+    draw_set_transform(Vector2(0.0, _h), 0.0, Vector2(1.0, -1.0))
     for i in int(_w / 26.0):
         var x := 5.0 + i * 26.0
-        draw_colored_polygon(PackedVector2Array([Vector2(x, _h), Vector2(x + 8.0, _h + 12.0), Vector2(x + 16.0, _h)]), COL_DANGER)
+        if not Art.put(self, "spike", Rect2(x, -14.0, 16.0, 14.0)):
+            draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 8.0, -12.0), Vector2(x + 16.0, 0.0)]), COL_DANGER)
+    draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -46,9 +46,10 @@ func _enemy_reset() -> void:
 
 
 func _draw() -> void:
+    draw_ground_shadow(_w * 0.55)
     var wob: float = sin(_t * 9.0) * 2.0 if _wait <= 0.0 else 0.0
-    draw_blob(Vector2(0.0, -_h * 0.5 + wob * 0.3), _w * 0.5, _h * 0.5 + wob, Color("e0573a"))
-    draw_blob(Vector2(0.0, -_h * 0.35), _w * 0.36, _h * 0.3, Color("f08a55"))
+    if not draw_body("e_patroller", Rect2(-_w * 0.5 - 2.0, -_h - wob, _w + 4.0, _h + wob), -1 if _wait <= 0.0 else 0):
+        draw_blob(Vector2(0.0, -_h * 0.5 + wob * 0.3), _w * 0.5, _h * 0.5 + wob, Color("e0573a"))
     draw_eyes(Vector2(0.0, -_h * 0.6), _facing)
     draw_line(Vector2(-14.0, -_h * 0.78), Vector2(-3.0, -_h * 0.7), Color(0.2, 0.05, 0.05), 3.0)
     draw_line(Vector2(14.0, -_h * 0.78), Vector2(3.0, -_h * 0.7), Color(0.2, 0.05, 0.05), 3.0)

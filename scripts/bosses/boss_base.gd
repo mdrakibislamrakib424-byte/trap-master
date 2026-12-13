@@ -840,6 +840,15 @@ func _tail_sweep(done: Callable) -> void:
 
 
 # ------------------------------------------------------------------ shared drawing helpers
+## Boss sprite stretched into `rect`, with a white flash when hit; false if missing.
+func draw_part(sprite: String, rect: Rect2) -> bool:
+    if not Art.put(self, sprite, rect):
+        return false
+    if _flash > 0.01:
+        Art.put(self, sprite + "_flash", rect, Color(1.0, 1.0, 1.0, clampf(_flash, 0.0, 1.0)))
+    return true
+
+
 func draw_boss_eyes(center: Vector2, gap: float, size: float, col: Color = Color(1.0, 0.9, 0.3)) -> void:
     var blink: bool = fposmod(_time, 3.1) < 0.1 and state != S.VULNERABLE
     for sx in [-1.0, 1.0]:

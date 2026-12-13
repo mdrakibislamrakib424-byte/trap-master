@@ -5,6 +5,7 @@ var _spin := 0.0
 
 
 func _build() -> void:
+    add_glow(Color(0.65, 0.3, 1.0, 0.45), 70.0, Vector2(0.0, -43.0))
     add_trigger(Rect2(-30.0, -86.0, 60.0, 90.0))
 
 

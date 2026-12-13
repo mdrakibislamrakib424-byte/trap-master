@@ -4,7 +4,7 @@ extends Control
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 
-const VERSION_TEXT := "v0.4  -  Phase 9"
+const VERSION_TEXT := "v0.6  -  Maze levels"
 
 var _modal: Control = null
 var _logo_trap: Label = null
@@ -270,6 +270,7 @@ func _on_settings() -> void:
     _toggle_row(c, "Music", GameData.music_on, _set_music)
     _toggle_row(c, "Sound Effects", GameData.sound_on, _set_sound)
     _toggle_row(c, "Vibration", GameData.vibration_on, _set_vibration)
+    _toggle_row(c, "High Graphics (turn off if the game lags)", GameData.high_quality, _set_quality)
     c.add_child(UIKit.label("Language: English  (Bangla arrives in Phase 12)", 20, UIKit.C_MUTED))
     var customize := UIKit.button("CUSTOMIZE CONTROLS", "", Vector2(0, 64), 24)
     customize.pressed.connect(_on_customize_controls)
@@ -299,6 +300,11 @@ func _toggle_row(parent: Control, text: String, value: bool, on_change: Callable
     )
     row.add_child(t)
     parent.add_child(row)
+
+
+func _set_quality(v: bool) -> void:
+    GameData.high_quality = v
+    GameData.save_data()
 
 
 func _set_music(v: bool) -> void:

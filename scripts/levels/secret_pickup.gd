@@ -2,11 +2,14 @@ extends Area2D
 ## Hidden star (Phase 7). Origin: bottom-centre. Collecting it marks the secret of the level
 ## as found. It is drawn dimmer when the secret was already found in an earlier run.
 
+const Art = preload("res://scripts/art/art.gd")
+
 signal collected
 
 var _t := 0.0
 var _taken := false
 var _dim := false
+var _light: Sprite2D = null
 
 
 func _ready() -> void:
@@ -18,6 +21,10 @@ func _ready() -> void:
     cs.position = Vector2(0.0, -34.0)
     add_child(cs)
     body_entered.connect(_on_body_entered)
+    if GameData.high_quality and Art.tex("glow") != null:
+        _light = Art.glow(Color(1.0, 0.85, 0.3, 0.55), 66.0)
+        _light.position = Vector2(0.0, -34.0)
+        add_child(_light)
 
 
 func set_dim(on: bool) -> void:
@@ -38,12 +45,19 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+    if _light != null:
+        _light.visible = not _taken and not _dim
     if _taken:
         return
     var a := 0.45 if _dim else 1.0
     var c := Vector2(0.0, -34.0)
     for i in 3:
         draw_circle(c, 40.0 - i * 10.0, Color(1.0, 0.85, 0.3, (0.05 + 0.03 * i) * a))
+    if Art.tex("star") != null:
+        draw_set_transform(c, sin(_t * 2.0) * 0.12, Vector2.ONE)
+        Art.put(self, "star", Rect2(-20.0, -20.0, 40.0, 40.0), Color(1.0, 1.0, 1.0, a))
+        draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+        return
     var pts := PackedVector2Array()
     for i in 10:
         var ang := -PI / 2.0 + i * PI / 5.0 + sin(_t * 2.0) * 0.12

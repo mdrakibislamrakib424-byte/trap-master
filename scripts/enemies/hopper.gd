@@ -74,6 +74,9 @@ func _draw() -> void:
     draw_set_transform(Vector2(_to - _ox, _lift), 0.0, Vector2(1.0, 0.25))
     draw_circle(Vector2.ZERO, _w * 0.7, Color(0.0, 0.0, 0.0, 0.35))
     draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-    draw_blob(Vector2(0.0, -_h * 0.5 + squat * 0.5), _w * 0.5 + squat * 0.5, _h * 0.5 - squat, Color("8a63d2"))
+    var rx: float = _w * 0.5 + squat * 0.5
+    var ry: float = _h * 0.5 - squat
+    if not draw_body("e_hopper", Rect2(-rx, -_h * 0.5 + squat * 0.5 - ry, rx * 2.0, ry * 2.0), 0):
+        draw_blob(Vector2(0.0, -_h * 0.5 + squat * 0.5), rx, ry, Color("8a63d2"))
     draw_eyes(Vector2(0.0, -_h * 0.55 + squat), _facing)
     draw_arc(Vector2(0.0, -_h * 0.3 + squat), 7.0, 0.2, PI - 0.2, 8, Color(0.15, 0.05, 0.2), 2.5)

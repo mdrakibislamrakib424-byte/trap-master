@@ -21,21 +21,14 @@ func _attack_gravity_flip() -> void:
 
 
 func _draw() -> void:
+    draw_ground_shadow(_bw * 0.62)
     var ice := Color("9fd8ff").lerp(Color.WHITE, _flash)
     var deep := Color("3a7bd5").lerp(Color.WHITE, _flash)
-    # dress
-    draw_colored_polygon(PackedVector2Array([Vector2(-_bw * 0.5, 0.0), Vector2(-_bw * 0.2, -200.0), Vector2(_bw * 0.2, -200.0), Vector2(_bw * 0.5, 0.0)]), deep)
-    draw_colored_polygon(PackedVector2Array([Vector2(-_bw * 0.38, 0.0), Vector2(0.0, -190.0), Vector2(_bw * 0.38, 0.0)]), ice)
-    # arms
-    draw_line(Vector2(-_bw * 0.2, -180.0), Vector2(-_bw * 0.55, -120.0), ice, 16.0)
-    draw_line(Vector2(_bw * 0.2, -180.0), Vector2(_bw * 0.55, -120.0), ice, 16.0)
-    # head and crown
     var hc := Vector2(0.0, -235.0)
-    draw_circle(hc, 44.0, Color("e7f5ff"))
+    if not draw_part("b_queen", Rect2(-_bw * 0.55, -312.0, _bw * 1.1, 316.0)):
+        draw_colored_polygon(PackedVector2Array([Vector2(-_bw * 0.5, 0.0), Vector2(-_bw * 0.2, -200.0), Vector2(_bw * 0.2, -200.0), Vector2(_bw * 0.5, 0.0)]), deep)
+        draw_circle(hc, 44.0, ice)
     draw_boss_eyes(hc + Vector2(0.0, 2.0), 16.0, 7.0, Color("1c7ed6"))
-    for i in 5:
-        var cx: float = hc.x - 40.0 + i * 20.0
-        draw_colored_polygon(PackedVector2Array([Vector2(cx - 10.0, hc.y - 34.0), Vector2(cx, hc.y - 70.0 - (i % 2) * 14.0), Vector2(cx + 10.0, hc.y - 34.0)]), Color("74c0fc"))
     if state == S.VULNERABLE:
         for i in 3:
             var ang: float = _time * 4.0 + i * TAU / 3.0

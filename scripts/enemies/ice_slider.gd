@@ -47,12 +47,13 @@ func _enemy_reset() -> void:
 
 
 func _draw() -> void:
+    draw_ground_shadow(_w * 0.55)
     var moving: bool = _wait <= 0.0
     if moving:
         for i in 4:
             var a: float = 0.35 - i * 0.08
             draw_blob(Vector2(-_dir * (_w * 0.5 + i * 26.0), -_h * 0.3), 14.0 - i * 2.0, 8.0 - i, Color(0.7, 0.9, 1.0, a))
     var shiver: float = 0.0 if moving else sin(_t * 60.0) * 2.0
-    draw_blob(Vector2(shiver, -_h * 0.5), _w * 0.5, _h * 0.5, Color("74c0fc"))
-    draw_blob(Vector2(shiver - 6.0, -_h * 0.62), _w * 0.22, _h * 0.18, Color("d0ebff"))
+    if not draw_body("e_ice", Rect2(-_w * 0.5 + shiver, -_h, _w, _h), 0 if not moving else -1):
+        draw_blob(Vector2(shiver, -_h * 0.5), _w * 0.5, _h * 0.5, Color("74c0fc"))
     draw_eyes(Vector2(shiver, -_h * 0.5), _facing)

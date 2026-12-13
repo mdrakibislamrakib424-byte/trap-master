@@ -2,10 +2,28 @@ extends RefCounted
 ## Draws a character (code art; Phase 10 replaces it with sprites). Origin: the feet.
 ## Used by the player and by the character screen, so the preview matches the game.
 
+const Art = preload("res://scripts/art/art.gd")
+
 const SIZE := Vector2(36.0, 56.0)
 
+## Sprite sheet layout (see tools/make_art.py): animation -> [first frame, frame count].
+const ANIMS := {
+    "idle": [0, 2], "run": [2, 6], "jump": [8, 1], "fall": [9, 1], "land": [10, 1], "dash": [11, 1],
+    "wall": [12, 1], "death": [13, 4], "victory": [17, 4],
+}
+const SHEET_FRAMES := 21
 
-static func draw(canvas: CanvasItem, skin: Dictionary, facing: int, flipped: bool, tint: Color = Color.TRANSPARENT) -> void:
+
+static func draw(canvas: CanvasItem, skin: Dictionary, facing: int, flipped: bool, tint: Color = Color.TRANSPARENT, anim: String = "idle", frame: int = 0) -> void:
+    if Art.tex(str(skin.get("sheet", ""))) != null:
+        var info: Array = ANIMS.get(anim, ANIMS["idle"])
+        var index := int(info[0]) + posmod(frame, int(info[1]))
+        var mod := Color.WHITE.lerp(Color(tint, 1.0), tint.a * 0.6) if tint.a > 0.0 else Color.WHITE
+        var mirror := Vector2(float(facing), -1.0 if flipped else 1.0)
+        canvas.draw_set_transform(Vector2(0.0, -SIZE.y if flipped else 0.0), 0.0, mirror)
+        Art.put_frame(canvas, str(skin["sheet"]), index, SHEET_FRAMES, Rect2(-32.0, -78.0, 64.0, 80.0), mod)
+        canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+        return
     var body := Color.html(str(skin.get("body", "#e63946")))
     var accent := Color.html(str(skin.get("accent", "#b02a35")))
     var item := str(skin.get("accessory", "none"))

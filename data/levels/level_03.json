@@ -1,189 +1,105 @@
 {
  "id": 3,
- "name": "Do Not Trust the Floor",
+ "name": "Pendulum Halls",
  "world": 1,
- "bounds": [
-  -448,
-  -896,
-  6464,
-  2048
- ],
- "kill_y": 1000,
- "spawn": [
-  60,
-  600
- ],
- "exit": [
-  5460,
-  600
- ],
- "max_tier": 1,
+ "max_tier": 2,
  "requires": "",
- "blocks": [
-  [
-   -400,
-   600,
-   1300,
-   500
-  ],
-  [
-   900,
-   600,
-   128,
-   40
-  ],
-  [
-   1156,
-   600,
-   128,
-   40
-  ],
-  [
-   1412,
-   600,
-   128,
-   40
-  ],
-  [
-   1668,
-   600,
-   932,
-   500
-  ],
-  [
-   2728,
-   600,
-   128,
-   40
-  ],
-  [
-   2984,
-   600,
-   128,
-   40
-  ],
-  [
-   3240,
-   600,
-   128,
-   40
-  ],
-  [
-   3368,
-   600,
-   2392,
-   500
-  ]
+ "map": [
+  "################################",
+  "######....................######",
+  "#..............................#",
+  "#.P.........^^.......^^........#",
+  "##########################...###",
+  "#..............................#",
+  "#..............................#",
+  "#.......^......^^.....^.......<#",
+  "##...###########################",
+  "#..............................#",
+  "#..............................#",
+  "#.........^^.......^^....h...D.#",
+  "################################",
+  "################################",
+  "################################"
  ],
- "spikes": [
-  [
-   4210,
-   600,
-   3
-  ]
- ],
- "checkpoints": [
-  [
-   1740,
-   600
-  ],
-  [
-   3440,
-   600
-  ],
-  [
-   3860,
-   600
-  ]
- ],
- "traps": [
+ "palette": {
+  "wall": "#173f5a",
+  "edge": "#2f8fae",
+  "back": "#a9e4ef",
+  "spike": "#0b2233"
+ },
+ "balls": [
   {
-   "type": "fake_ground",
-   "pos": [
-    1028,
-    600
+   "cell": [
+    8,
+    1
    ],
-   "params": {
-    "w": 128,
-    "h": 40
-   }
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.0
   },
   {
-   "type": "fake_ground",
-   "pos": [
-    1284,
-    600
+   "cell": [
+    17,
+    1
    ],
-   "params": {
-    "w": 128,
-    "h": 40
-   }
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.5
   },
   {
-   "type": "fake_ground",
-   "pos": [
-    2600,
-    600
+   "cell": [
+    19,
+    5
    ],
-   "params": {
-    "w": 128,
-    "h": 40
-   }
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.25
   },
   {
-   "type": "fake_ground",
-   "pos": [
-    2856,
-    600
+   "cell": [
+    11,
+    5
    ],
-   "params": {
-    "w": 128,
-    "h": 40
-   }
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.75
   },
   {
-   "type": "fake_ground",
-   "pos": [
-    3112,
-    600
+   "cell": [
+    15,
+    9
    ],
-   "params": {
-    "w": 128,
-    "h": 40
-   }
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.0
   },
   {
-   "type": "flash_saw",
-   "pos": [
-    4610,
-    600
-   ]
-  },
-  {
-   "type": "hidden_spike",
-   "pos": [
-    5030,
-    600
+   "cell": [
+    23,
+    9
    ],
-   "params": {
-    "count": 2
-   }
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.5
   }
+ ],
+ "hints": [
+  "Wait until a ball swings away, then run under it."
  ],
  "signs": [
   {
    "pos": [
-    40,
-    440
+    70,
+    64
    ],
-   "text": "Do not trust the floor",
-   "size": 26
+   "text": "Watch the rhythm",
+   "size": 22
   }
- ],
- "hints": [
-  "Some tiles have cracks. Jump over the cracked ones.",
-  "Cracked tiles crumble when you step on them. Skip them.",
-  "Same trick again, with more tiles. Look for the cracks.",
-  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

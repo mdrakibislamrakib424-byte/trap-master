@@ -1,138 +1,44 @@
 {
  "id": 1,
- "name": "First Steps",
+ "name": "The Long Way Down",
  "world": 1,
- "bounds": [
-  -448,
-  -896,
-  6208,
-  2048
- ],
- "kill_y": 1000,
- "spawn": [
-  60,
-  600
- ],
- "exit": [
-  5160,
-  536
- ],
- "max_tier": 1,
+ "max_tier": 2,
  "requires": "",
- "blocks": [
-  [
-   -400,
-   600,
-   1900,
-   500
-  ],
-  [
-   1660,
-   600,
-   640,
-   500
-  ],
-  [
-   2300,
-   536,
-   500,
-   564
-  ],
-  [
-   2960,
-   536,
-   2500,
-   564
-  ]
+ "map": [
+  "################################",
+  "######.......vv...........######",
+  "#..............................#",
+  "#.P......^^.......^^...........#",
+  "##########################...###",
+  "#................v.............#",
+  "#.............................<#",
+  "#......h....^^.....^^.........<#",
+  "###...##########################",
+  "#...........v..................#",
+  "#>.............................#",
+  "#>.......^^....^^.....h.....D..#",
+  "################################",
+  "################################",
+  "################################"
  ],
- "spikes": [
-  [
-   760,
-   600,
-   2
-  ],
-  [
-   1950,
-   600,
-   3
-  ],
-  [
-   3260,
-   536,
-   2
-  ],
-  [
-   3910,
-   536,
-   2
-  ],
-  [
-   4780,
-   536,
-   2
-  ]
- ],
- "checkpoints": [
-  [
-   1740,
-   600
-  ],
-  [
-   3040,
-   536
-  ],
-  [
-   3560,
-   536
-  ]
- ],
- "traps": [
-  {
-   "type": "flash_saw",
-   "pos": [
-    4360,
-    536
-   ]
-  }
+ "palette": {
+  "wall": "#8f2a1c",
+  "edge": "#c4512f",
+  "back": "#ffbe6b",
+  "spike": "#5c160e"
+ },
+ "balls": [],
+ "hints": [
+  "Jump the spikes, then drop through the gaps. Some floors hide spikes: jump early."
  ],
  "signs": [
   {
    "pos": [
-    40,
-    440
+    70,
+    64
    ],
-   "text": "RUN with the left and right buttons",
-   "size": 24
-  },
-  {
-   "pos": [
-    560,
-    440
-   ],
-   "text": "JUMP: tap for a low jump, hold for a high jump",
-   "size": 22
-  },
-  {
-   "pos": [
-    1500,
-    440
-   ],
-   "text": "Gaps are fine. Jump!",
-   "size": 22
-  },
-  {
-   "pos": [
-    2900,
-    380
-   ],
-   "text": "One mistake starts the level over. You have 5 lives.",
+   "text": "Find the door",
    "size": 22
   }
- ],
- "hints": [
-  "Use the left and right buttons to run, and JUMP to jump.",
-  "Jump over the spikes. Hold JUMP for a higher jump.",
-  "Almost there. Jump the gap, then reach the door.",
-  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

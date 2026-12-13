@@ -117,6 +117,13 @@ var _death_fx: CPUParticles2D
 var _death_tween: Tween = null
 var _pending_cause := ""
 var _skin: Dictionary = {}
+var _anim_time := 0.0        # running time of the current animation
+var _land_time := 0.0        # > 0 while the landing pose is shown
+var _death_time := 0.0
+var _victory_time := -1.0    # >= 0 while dancing
+var _shadow: Node2D = null
+var _camera_locked := false
+var _shake_tween: Tween = null
 
 
 func _ready() -> void:
@@ -141,6 +148,13 @@ func _build_body() -> void:
     _trail = _make_particles(14, 0.25, false, Color("5ad1ff"), 14.0, 20.0)
     _trail.position = Vector2(0.0, -BODY_SIZE.y / 2.0)
     add_child(_trail)
+
+    _shadow = Node2D.new()
+    _shadow.draw.connect(func() -> void:
+        _shadow.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.25))
+        _shadow.draw_circle(Vector2.ZERO, 20.0, Color(0.0, 0.0, 0.0, 0.35))
+    )
+    add_child(_shadow)
 
     _visual = Node2D.new()
     _visual.draw.connect(_draw_visual)
@@ -248,7 +262,10 @@ func _physics_process(delta: float) -> void:
 
     _update_state()
     _trail.emitting = _dash_time > 0.0
-    _camera.offset.x = lerpf(_camera.offset.x, float(_facing) * 60.0, clampf(3.0 * delta, 0.0, 1.0))
+    _land_time = maxf(_land_time - delta, 0.0)
+    _update_shadow()
+    if not _camera_locked:
+        _camera.offset.x = lerpf(_camera.offset.x, float(_facing) * 60.0, clampf(3.0 * delta, 0.0, 1.0))
     _visual.queue_redraw()
 
 
@@ -384,6 +401,7 @@ func _end_dash() -> void:
 
 # ------------------------------------------------------------ landing / state
 func _on_landed(impact: float) -> void:
+    _land_time = 0.09
     var t := clampf(impact / MAX_FALL_SPEED, 0.2, 1.0)
     _squash(Vector2(1.0 + 0.35 * t, 1.0 - 0.3 * t), 0.18)
     if impact > 300.0:
@@ -409,6 +427,10 @@ func die() -> void:
     if _state == State.DEAD:
         return
     _state = State.DEAD
+    _death_time = 0.0
+    _shadow.visible = false
+    _death_fx.color = Color.html(str(_skin.get("body", "#ff4d5e")))
+    _visual.queue_redraw()
     last_death_cause = _pending_cause
     _pending_cause = ""
     velocity = Vector2.ZERO
@@ -490,6 +512,10 @@ func respawn() -> void:
     _camera.offset.x = 0.0
     _camera.reset_smoothing()
     _state = State.IDLE
+    _victory_time = -1.0
+    _land_time = 0.0
+    _shadow.visible = true
+    _visual.queue_redraw()
     _squash(Vector2(0.6, 1.4), 0.25)
     AudioManager.play_sfx("respawn")
     respawned.emit()
@@ -534,6 +560,20 @@ func set_camera_limits(left: int, right: int, top: int, bottom: int) -> void:
     _camera.limit_bottom = bottom
 
 
+## Maze levels: the camera stands still and shows the whole room.
+func lock_camera(centre: Vector2, zoom: float) -> void:
+    _camera_locked = true
+    _camera.top_level = true
+    _camera.position_smoothing_enabled = false
+    _camera.limit_left = -100000
+    _camera.limit_right = 100000
+    _camera.limit_top = -100000
+    _camera.limit_bottom = 100000
+    _camera.global_position = centre
+    _camera.zoom = Vector2(zoom, zoom)
+    _camera.offset = Vector2.ZERO
+
+
 func state_name() -> String:
     return str(State.keys()[_state])
 
@@ -557,7 +597,68 @@ func _draw_visual() -> void:
         tint = Color(Color("5ad1ff"), 0.8)
     elif _state == State.WALL_SLIDE:
         tint = Color(Color("ffd0a8"), 0.5)
-    CharacterArt.draw(_visual, _skin, _facing, gravity_scale < 0.0, tint)
+    var anim := "idle"
+    var frame := int(_anim_time * 2.0)
+    if _victory_time >= 0.0:
+        anim = "victory"
+        frame = int(_victory_time * 7.0)
+    elif _state == State.DEAD:
+        anim = "death"
+        frame = mini(int(_death_time * 14.0), 3)
+    elif _state == State.DASH:
+        anim = "dash"
+    elif _state == State.WALL_SLIDE:
+        anim = "wall"
+    elif _state == State.JUMP:
+        anim = "jump"
+    elif _state == State.FALL:
+        anim = "fall"
+    elif _land_time > 0.0:
+        anim = "land"
+    elif _state == State.RUN:
+        anim = "run"
+        frame = int(_anim_time * 14.0)
+    CharacterArt.draw(_visual, _skin, _facing, gravity_scale < 0.0, tint, anim, frame)
+
+
+func _process(delta: float) -> void:
+    _anim_time += delta
+    if _victory_time >= 0.0:
+        _victory_time += delta
+        _visual.queue_redraw()
+    elif _state == State.DEAD:
+        _death_time += delta
+        _visual.queue_redraw()
+
+
+## Small shadow on the floor below the player; it shrinks with height.
+func _update_shadow() -> void:
+    var down := 1.0 if gravity_scale > 0.0 else -1.0
+    var from := global_position + Vector2(0.0, -BODY_SIZE.y / 2.0)
+    var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0.0, down * 260.0))
+    query.exclude = [get_rid()]
+    var hit := get_world_2d().direct_space_state.intersect_ray(query)
+    _shadow.visible = not hit.is_empty()
+    if hit.is_empty():
+        return
+    var where: Vector2 = hit["position"]
+    _shadow.global_position = where
+    var k := clampf(1.0 - absf(where.y - from.y - down * 28.0) / 260.0, 0.3, 1.0)
+    _shadow.scale = Vector2(k, k)
+
+
+## Screen shake (death, big hits).
+func shake(strength: float, duration: float) -> void:
+    if not GameData.high_quality:
+        return
+    if _shake_tween != null and _shake_tween.is_valid():
+        _shake_tween.kill()
+    _shake_tween = create_tween()
+    var steps := maxi(2, int(duration / 0.04))
+    for i in steps:
+        var k := 1.0 - float(i) / float(steps)
+        _shake_tween.tween_property(_camera, "offset:y", (-strength if i % 2 == 0 else strength) * k, 0.04)
+    _shake_tween.tween_property(_camera, "offset:y", 0.0, 0.04)
 
 
 ## Used when the game is over: the player stays dead.
@@ -568,4 +669,7 @@ func cancel_respawn() -> void:
 ## Level finished: the chosen character does its own victory animation.
 func play_victory() -> void:
     var character := Characters.get_character(GameData.selected_character)
+    _victory_time = 0.0
+    _shadow.visible = false
+    _visual.queue_redraw()
     CharacterArt.play_victory(_visual, str(character.get("victory", "jump")))

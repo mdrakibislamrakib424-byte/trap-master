@@ -68,11 +68,15 @@ func _enemy_reset() -> void:
 
 
 func _draw() -> void:
+    draw_ground_shadow(_w * 0.55)
     var hop: float = 0.0
     if _state == WAKE:
         hop = absf(sin(_t * 20.0)) * 14.0
     elif _state == CHASE:
         hop = absf(sin(_t * 12.0)) * 6.0
+    if draw_body("e_chaser", Rect2(-_w * 0.5, -_h - hop, _w, _h), 0 if _state == SLEEP else 1):
+        draw_eyes(Vector2(0.0, -_h * 0.62 - hop), _facing)
+        return
     draw_blob(Vector2(0.0, -_h * 0.5 - hop), _w * 0.5, _h * 0.5, Color("2e8b57"))
     draw_eyes(Vector2(0.0, -_h * 0.62 - hop), _facing)
     var open: float = 8.0 if _state != SLEEP else 2.0

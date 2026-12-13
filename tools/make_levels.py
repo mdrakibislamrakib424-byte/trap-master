@@ -75,6 +75,8 @@ class Level:
         else: raise ValueError(kind)
 
     def save(self):
+        if self.num <= 5:
+            return                    # levels 1-5 are mazes now: tools/make_rooms.py
         assert len(self.hints) == len(self.cps) + 1, (self.num, 'need one hint per checkpoint + 1')
         max_x = max([b[0] + b[2] for b in self.blocks] + [self.exit_pos[0]]) 
         width = int(math.ceil((max_x + 448 + 256) / 64.0)) * 64
@@ -112,7 +114,7 @@ l.spike(760, 600, 2)
 l.sign(1500, 440, 'Gaps are fine. Jump!', 22)
 l.cp(1740)
 l.spike(1950, 600, 3)
-l.sign(2900, 380, 'One mistake starts the level over. You have 5 lives.', 22)
+l.sign(2900, 380, 'One mistake starts the level over. Each level gives you 5 lives.', 22)
 l.cp(3040, 536)
 l.spike(3260, 536, 2)
 l.exit(3560, 536)

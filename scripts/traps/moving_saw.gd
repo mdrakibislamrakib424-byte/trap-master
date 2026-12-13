@@ -65,6 +65,12 @@ func _draw() -> void:
     if _mode == "patrol":
         var o := origin_local()
         draw_line(o, o + _to, Color(1, 1, 1, 0.12), 3.0)
+    if Art.tex("saw") != null:
+        draw_set_transform(Vector2.ZERO, _angle, Vector2.ONE)
+        Art.put_frame(self, "saw", 0, 4, Rect2(-_radius, -_radius, _radius * 2.0, _radius * 2.0))
+        draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+        draw_arc(Vector2.ZERO, _radius, 0.0, TAU, 32, Color(COL_DANGER, 0.55), 2.0)
+        return
     var pts := PackedVector2Array()
     for i in 32:
         var a := _angle + i * TAU / 32.0

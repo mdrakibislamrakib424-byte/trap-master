@@ -16,7 +16,11 @@ var _ox: float = 0.0
 var _flying: bool = false
 
 
+var _light: Sprite2D = null
+
+
 func _build_enemy() -> void:
+    _light = add_glow(Color(1.0, 0.42, 0.08, 0.55), 190.0, Vector2.ZERO)
     _interval = maxf(p_float("interval", 2.2), TELL + FLIGHT + 0.5)
     _span = p_float("span", 260.0)
     _apex = p_float("apex", 200.0)
@@ -67,8 +71,14 @@ func _enemy_reset() -> void:
 func _draw() -> void:
     # lava pool (drawn in world space relative to the pit centre)
     var pit := Vector2(_origin.x - position.x, _origin.y - position.y)
+    if _light != null:
+        _light.position = pit + Vector2(0.0, 20.0)
     draw_rect(Rect2(pit.x - _span * 0.5 - 20.0, pit.y + 14.0, _span + 40.0, 160.0), Color("d9480f"))
     draw_rect(Rect2(pit.x - _span * 0.5 - 20.0, pit.y + 14.0, _span + 40.0, 10.0), Color("ffa94d"))
+    var lava := Art.tex("lava")
+    if lava != null:   # moving surface
+        draw_texture_rect_region(lava, Rect2(pit.x - _span * 0.5 - 20.0, pit.y + 8.0, _span + 40.0, 32.0),
+                Rect2(fposmod(_t * 24.0, 128.0), 0.0, _span + 40.0, 32.0))
     if _ph < TELL:
         var k: float = _ph / TELL
         for i in 5:
@@ -77,6 +87,7 @@ func _draw() -> void:
         return
     if _lift < 4.0 and _ph >= TELL + FLIGHT:
         return
-    draw_blob(Vector2(0.0, -_h * 0.5), _w * 0.5, _h * 0.5, Color("ff6b1a"))
-    draw_blob(Vector2(0.0, -_h * 0.45), _w * 0.3, _h * 0.3, Color("ffd43b"))
+    if not draw_body("e_leaper", Rect2(-_w * 0.5, -_h, _w, _h)):
+        draw_blob(Vector2(0.0, -_h * 0.5), _w * 0.5, _h * 0.5, Color("ff6b1a"))
+        draw_blob(Vector2(0.0, -_h * 0.45), _w * 0.3, _h * 0.3, Color("ffd43b"))
     draw_eyes(Vector2(0.0, -_h * 0.6), _facing)

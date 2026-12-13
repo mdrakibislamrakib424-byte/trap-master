@@ -6,6 +6,14 @@ extends "res://scripts/levels/level_base.gd"
 
 const ExitDoorScript = preload("res://scripts/levels/exit_door.gd")
 const SecretPickupScript = preload("res://scripts/levels/secret_pickup.gd")
+const RoomArt = preload("res://scripts/levels/room/room_art.gd")
+const SwingBall = preload("res://scripts/levels/room/swing_ball.gd")
+const PopSpike = preload("res://scripts/levels/room/pop_spike.gd")
+const FakeFloor = preload("res://scripts/levels/room/fake_floor.gd")
+const ChasingWall = preload("res://scripts/levels/room/chasing_wall.gd")
+const RoomKey = preload("res://scripts/levels/room/room_key.gd")
+const DoorLock = preload("res://scripts/levels/room/door_lock.gd")
+const CELL := 48.0
 const EXIT_DELAY := 1.3           # leaves time for the victory animation
 const SPEED_BOOST := 1.15         # moving traps are faster than their data from level 4 on
 const BOOSTED := ["moving_saw", "moving_wall", "moving_spikes"]
@@ -17,6 +25,9 @@ var _secret_label: Label = null
 var _secret_total := 0
 var _secret_got := 0
 var _death_x := 0.0
+var _room := false               # maze level: one screen, built from a "map"
+var _lock: Node2D = null
+var _door: Area2D = null
 
 
 func _ready() -> void:
@@ -27,7 +38,12 @@ func _ready() -> void:
     if _level <= GameData.TOTAL_LEVELS:    # Continue never points at the secret level
         GameData.set_last_level(_level)
     add_to_group("lives_level")
+    _prepare_room()
     super._ready()
+    if _room:
+        _fit_camera()
+        get_viewport().size_changed.connect(_fit_camera)
+        _compact_hud()
     _build_secret_label()
     if _current_cp == 0:
         var sub := str(_data.get("name", ""))
@@ -96,6 +112,8 @@ func _blocks() -> Array:
 
 
 func _populate(parent: Node2D) -> void:
+    if _room:
+        _build_room(parent)
     for s in _list("signs"):
         if s is Dictionary:
             add_sign(parent, _v(s.get("pos")), str(s.get("text", "")), int(s.get("size", 22)))
@@ -114,6 +132,7 @@ func _populate(parent: Node2D) -> void:
                 params["fill"] = str(_theme.get("block_fill", "#1b1d3a"))
             if not params.has("top"):
                 params["top"] = str(_theme.get("block_top", "#4a4f9c"))
+            params["world"] = _world_id()
             var type := str(t.get("type", ""))
             var trap := TrapFactory.definition(type)
             if _level >= 4 and BOOSTED.has(type) and str(params.get("mode", "patrol")) == "patrol":
@@ -151,10 +170,182 @@ func _populate(parent: Node2D) -> void:
     door.position = _v(_data.get("exit"), Vector2(1000.0, 600.0))
     door.reached.connect(_on_exit_reached)
     parent.add_child(door)
+    _door = door
+    if _room:
+        _add_key(parent)
     if boss != null and bool(_data.get("exit_locked_until_boss", false)):
         door.visible = false
         door.monitoring = false
         boss.connect("defeated", _unlock_exit.bind(door))
+
+
+# ------------------------------------------------------------------ maze levels
+## Turns the letters of the map into spawn, exit, bounds and solid rectangles.
+func _prepare_room() -> void:
+    var map := _list("map")
+    _room = not map.is_empty()
+    if not _room:
+        return
+    var cols := str(map[0]).length()
+    var used := {}
+    var blocks: Array = []
+    for r in map.size():
+        for c in cols:
+            var ch := str(map[r])[c]
+            if ch == "P":
+                _data["spawn"] = [c * CELL + 24.0, r * CELL + CELL]
+            elif ch == "D":
+                _data["exit"] = [c * CELL + 24.0, r * CELL + CELL]
+            if ch != "#" or used.has(Vector2i(c, r)):
+                continue
+            # grow one rectangle to the right, then downwards
+            var w := 1
+            while c + w < cols and str(map[r])[c + w] == "#" and not used.has(Vector2i(c + w, r)):
+                w += 1
+            var h := 1
+            while r + h < map.size() and _row_free(map, used, c, r + h, w):
+                h += 1
+            for y in h:
+                for x in w:
+                    used[Vector2i(c + x, r + y)] = true
+            blocks.append([c * CELL, r * CELL, w * CELL, h * CELL])
+    _data["blocks"] = blocks
+    _data["bounds"] = [0.0, 0.0, cols * CELL, map.size() * CELL]
+    _data["kill_y"] = map.size() * CELL + 100.0
+
+
+func _row_free(map: Array, used: Dictionary, c: int, r: int, w: int) -> bool:
+    for x in w:
+        if str(map[r])[c + x] != "#" or used.has(Vector2i(c + x, r)):
+            return false
+    return true
+
+
+func _plain_look() -> bool:
+    return _room
+
+
+## In a maze level the blocks only collide; RoomArt draws them.
+func add_block(parent: Node, rect: Rect2) -> void:
+    if not _room:
+        super.add_block(parent, rect)
+        return
+    var body := StaticBody2D.new()
+    body.position = rect.position + rect.size / 2.0
+    var cs := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = rect.size
+    cs.shape = shape
+    body.add_child(cs)
+    parent.add_child(body)
+
+
+func _room_object(parent: Node, script: GDScript, at: Vector2, params: Dictionary, id: String) -> Node2D:
+    var node: Node2D = script.new()
+    node.position = at
+    node.call("configure", id, params)
+    parent.add_child(node)
+    return node
+
+
+func _build_room(parent: Node2D) -> void:
+    var map := _list("map")
+    var palette: Dictionary = _data.get("palette", {})
+    var art := RoomArt.new()
+    art.map = map
+    art.palette = palette
+    parent.add_child(art)
+
+    var spikes := Area2D.new()
+    spikes.monitorable = false
+    var look := {"spike": str(palette.get("spike", "#5c160e")), "fill": str(palette.get("wall", "#8f2a1c")),
+            "top": str(palette.get("edge", "#c4512f"))}
+    for r in map.size():
+        for c in str(map[r]).length():
+            var ch := str(map[r])[c]
+            var at := Vector2(c * CELL, r * CELL)
+            var rect := Rect2()
+            match ch:
+                "^":
+                    rect = Rect2(8.0, 26.0, 32.0, 22.0)
+                "v":
+                    rect = Rect2(8.0, 0.0, 32.0, 22.0)
+                "<":
+                    rect = Rect2(26.0, 8.0, 22.0, 32.0)
+                ">":
+                    rect = Rect2(0.0, 8.0, 22.0, 32.0)
+                "h":
+                    _room_object(parent, PopSpike, at, look.duplicate(), "hidden_spike")
+                "f":
+                    _room_object(parent, FakeFloor, at, look.duplicate(), "fake_ground")
+            if rect.size.x > 0.0:
+                var cs := CollisionShape2D.new()
+                var shape := RectangleShape2D.new()
+                shape.size = rect.size
+                cs.shape = shape
+                cs.position = at + rect.position + rect.size / 2.0
+                spikes.add_child(cs)
+    spikes.body_entered.connect(func(body: Node2D) -> void:
+        if body == player:
+            player.hurt("spikes")
+    )
+    parent.add_child(spikes)
+
+    for b in _list("balls"):
+        if b is Dictionary:
+            var params: Dictionary = (b as Dictionary).duplicate()
+            params["spike"] = look["spike"]
+            var cell := _v(b.get("cell"))
+            _room_object(parent, SwingBall, Vector2(cell.x * CELL + 24.0, cell.y * CELL), params, "swing_ball")
+    var wall: Variant = _data.get("wall", null)
+    if wall is Dictionary:
+        # "delay" is used by the trap base, so the wall gets its own name for it
+        _room_object(parent, ChasingWall, Vector2.ZERO, {"speed": wall.get("speed", 80.0), "start": wall.get("delay", 3.0)}, "chasing_wall")
+
+
+func _add_key(parent: Node2D) -> void:
+    var map := _list("map")
+    for r in map.size():
+        var c := str(map[r]).find("K")
+        if c < 0:
+            continue
+        var key := _room_object(parent, RoomKey, Vector2(c * CELL + 24.0, r * CELL + 24.0), {}, "room_key")
+        _lock = DoorLock.new()
+        _lock.position = _door.position
+        parent.add_child(_lock)
+        _door.set_deferred("monitoring", false)
+        key.connect("taken_changed", _on_key)
+
+
+func _on_key(taken: bool) -> void:
+    _lock.visible = not taken
+    _door.set_deferred("monitoring", taken)
+    if taken:
+        _show_banner("GOT THE KEY!", "The door is open.")
+
+
+## The whole room on one screen, with the free space below it for the touch buttons.
+func _fit_camera() -> void:
+    var view := get_viewport().get_visible_rect().size
+    var size := _world_rect().size
+    var zoom := minf(view.x / size.x, view.y / size.y)
+    player.lock_camera(Vector2(size.x / 2.0, view.y / zoom / 2.0), zoom)
+
+
+## Lives and deaths side by side, so the HUD stays on the top wall.
+func _compact_hud() -> void:
+    if _rage != null:
+        _rage.visible = false
+    if _time_label != null:
+        _time_label.visible = false
+    if _life_meter != null and _death_label != null:
+        var row := HBoxContainer.new()
+        row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        row.add_theme_constant_override("separation", 18)
+        _hud_left.add_child(row)
+        _hud_left.move_child(row, 0)
+        _life_meter.reparent(row)
+        _death_label.reparent(row)
 
 
 ## Boss levels keep the exit door locked and hidden until the boss is defeated.
@@ -166,6 +357,7 @@ func _unlock_exit(reward: Dictionary, door: Area2D) -> void:
     if GameData.claim_boss_reward(reward):
         sub = "+%d coins   +%d XP   The exit is open." % [int(reward.get("coins", 0)), int(reward.get("xp", 0))]
     _show_banner("BOSS DEFEATED!", sub)
+    celebrate(player.global_position + Vector2(0.0, -80.0))
 
 
 func level_key() -> String:
@@ -186,6 +378,14 @@ func _show_timer() -> bool:
 
 func _uses_lives() -> bool:
     return true
+
+
+func _lives_left() -> int:
+    return GameData.lives_left(_level)
+
+
+func _lose_life() -> bool:
+    return GameData.lose_life(_level)
 
 
 ## The data still lists the sections of a level ("checkpoints"); they pick the hint
@@ -258,6 +458,7 @@ func _on_exit_reached() -> void:
     player.invulnerable = true
     player.set_physics_process(false)
     player.play_victory()
+    celebrate(player.global_position + Vector2(0.0, -60.0))
     AudioManager.play_sfx("level_complete")
     GameData.complete_level(_level)
     if _level == GameData.SECRET_LEVEL:

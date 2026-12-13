@@ -28,7 +28,12 @@ static func get_character(id: String) -> Dictionary:
 
 static func get_skin(character_id: String, skin_id: String) -> Dictionary:
     var skins: Array = get_character(character_id).get("skins", [])
+    var found: Dictionary = skins[0] if not skins.is_empty() else {}
     for s in skins:
         if str(s["id"]) == skin_id:
-            return s
-    return skins[0] if not skins.is_empty() else {}
+            found = s
+    if found.is_empty():
+        return found
+    found = found.duplicate()
+    found["sheet"] = "hero_%s_%s" % [str(get_character(character_id).get("id", "")), str(found.get("id", ""))]
+    return found

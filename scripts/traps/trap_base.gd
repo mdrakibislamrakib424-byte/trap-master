@@ -10,6 +10,8 @@ extends Node2D
 ##   _on_reset()   restore the initial state (called whenever the player respawns)
 ## Data comes from data/traps.json (defaults) merged with the overrides of each placement.
 
+const Art = preload("res://scripts/art/art.gd")
+
 signal activated
 
 const COL_DANGER := Color("ff4d5e")
@@ -38,6 +40,7 @@ func configure(id: String, params: Dictionary) -> void:
 
 func _ready() -> void:
     add_to_group("traps")
+    texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
     _origin = position
     _build()
 
@@ -122,6 +125,39 @@ func theme_top() -> Color:
     return Color.html(p_str("top", "#4a4f9c"))
 
 
+## World number (tile set). 0 in the test rooms.
+func theme_world() -> int:
+    return p_int("world", 0)
+
+
+## Solid piece drawn with the tiles of the world, or flat colours if the art is missing.
+func draw_block(rect: Rect2, surface: bool = true, alpha: float = 1.0) -> void:
+    if Art.block(self, theme_world(), rect, surface, alpha):
+        return
+    draw_rect(rect, Color(theme_fill(), alpha))
+    if surface:
+        draw_rect(Rect2(rect.position, Vector2(rect.size.x, minf(8.0, rect.size.y))), Color(theme_top(), alpha))
+
+
+## Soft light behind this object; null on low graphics.
+func add_glow(color: Color, radius: float, at: Vector2) -> Sprite2D:
+    if not GameData.high_quality or Art.tex("glow") == null:
+        return null
+    var light := Art.glow(color, radius)
+    light.position = at
+    add_child(light)
+    return light
+
+
+## Soft shadow on the floor under a creature whose origin is at its feet.
+func draw_ground_shadow(half_width: float) -> void:
+    if not GameData.high_quality:
+        return
+    draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.22))
+    draw_circle(Vector2.ZERO, half_width, Color(0.0, 0.0, 0.0, 0.33))
+    draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func origin_local() -> Vector2:
     return to_local(get_parent().to_global(_origin))
 
@@ -150,8 +186,13 @@ func after(seconds: float, fn: Callable) -> void:
 
 
 func draw_spikes(count: int, height: float = 34.0, color: Color = COL_DANGER, offset: Vector2 = Vector2.ZERO) -> void:
+    if height < 1.0:
+        return
     for i in count:
         var x := i * 32.0
+        var mod := Color(1.0, 1.0, 1.0, color.a)
+        if Art.put(self, "spike", Rect2(offset + Vector2(x, -height), Vector2(32.0, height)), mod):
+            continue
         draw_colored_polygon(PackedVector2Array([
             offset + Vector2(x, 0.0),
             offset + Vector2(x + 16.0, -height),

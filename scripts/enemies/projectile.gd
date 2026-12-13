@@ -3,6 +3,7 @@ extends Node2D
 ## Frees itself on solids (raycast on layer 1), at end of lifetime and on
 ## reset_trap(). Global cap of MAX_LIVE; the oldest one is freed first.
 
+const Art = preload("res://scripts/art/art.gd")
 const MAX_LIVE := 40
 
 static var _live: Array = []
@@ -55,6 +56,8 @@ func _ready() -> void:
     if _player != null:
         _ray.exclude = [_player.get_rid()]
     _build_poly()
+    if GameData.high_quality and (style == "meteor" or style == "ball") and Art.tex("glow") != null:
+        add_child(Art.glow(Color(color.r, color.g, color.b, 0.55), radius * 3.0))
     queue_redraw()
 
 
@@ -113,6 +116,8 @@ func _build_poly() -> void:
 
 
 func _draw() -> void:
+    if _draw_sprite():
+        return
     match style:
         "icicle":
             var p: PackedVector2Array = _poly
@@ -140,3 +145,28 @@ func _draw() -> void:
             draw_circle(Vector2.ZERO, radius * 1.35, Color(color.r, color.g, color.b, 0.3))
             draw_circle(Vector2.ZERO, radius, color)
             draw_circle(Vector2.ZERO, radius * 0.5, color.lightened(0.6))
+
+
+func _draw_sprite() -> bool:
+    var r := radius
+    match style:
+        "icicle":
+            var down := 1.0 if gravity >= 0.0 else -1.0
+            if Art.tex("p_icicle") == null:
+                return false
+            draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, down))
+            Art.put(self, "p_icicle", Rect2(-r * 1.2, -r * 1.8, r * 2.4, r * 3.8), color)
+            draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+            return true
+        "rock":
+            return Art.put(self, "p_rock", Rect2(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3), color)
+        "meteor":
+            var back: Vector2 = -velocity.normalized() * r * 2.4
+            draw_line(Vector2.ZERO, back, Color(1.0, 0.6, 0.1, 0.6), r * 1.4)
+            return Art.put(self, "p_meteor", Rect2(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3))
+        "snow":
+            return Art.put(self, "p_snow", Rect2(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2))
+        "tumble":
+            return Art.put(self, "p_tumble", Rect2(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2))
+        _:
+            return Art.put(self, "p_orb", Rect2(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4), color)

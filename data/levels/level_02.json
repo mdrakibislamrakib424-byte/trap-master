@@ -1,125 +1,55 @@
 {
  "id": 2,
- "name": "Surprise!",
+ "name": "Key Keeper",
  "world": 1,
- "bounds": [
-  -448,
-  -896,
-  6208,
-  2048
- ],
- "kill_y": 1000,
- "spawn": [
-  60,
-  600
- ],
- "exit": [
-  5160,
-  600
- ],
- "max_tier": 1,
+ "max_tier": 2,
  "requires": "",
- "blocks": [
-  [
-   -400,
-   600,
-   2800,
-   500
-  ],
-  [
-   2560,
-   600,
-   2900,
-   500
-  ]
+ "map": [
+  "################################",
+  "######....................######",
+  "#.............................<#",
+  "#...........^......^^.......K..#",
+  "####...#########################",
+  "#..............................#",
+  "#>.............................#",
+  "#>........^^..........^^.......#",
+  "###############...########...###",
+  "#...................#..........#",
+  "#..................<#>.........#",
+  "#.P.....^^...^.....<#>..h.....D#",
+  "################################",
+  "################################",
+  "################################"
  ],
- "spikes": [
-  [
-   1500,
-   600,
-   2
-  ],
-  [
-   4830,
-   600,
-   3
-  ]
- ],
- "checkpoints": [
-  [
-   1250,
-   600
-  ],
-  [
-   2640,
-   600
-  ],
-  [
-   3560,
-   600
-  ]
- ],
- "traps": [
+ "palette": {
+  "wall": "#2f4a3a",
+  "edge": "#58a06c",
+  "back": "#cfe8b4",
+  "spike": "#17291f"
+ },
+ "balls": [
   {
-   "type": "hidden_spike",
-   "pos": [
-    860,
-    600
+   "cell": [
+    16,
+    1
    ],
-   "params": {
-    "count": 3
-   }
-  },
-  {
-   "type": "hidden_spike",
-   "pos": [
-    1900,
-    600
-   ],
-   "params": {
-    "count": 2,
-    "trigger_margin": 90
-   }
-  },
-  {
-   "type": "sudden_spike",
-   "pos": [
-    3100,
-    600
-   ]
-  },
-  {
-   "type": "hidden_spike",
-   "pos": [
-    3910,
-    600
-   ],
-   "params": {
-    "count": 2
-   }
-  },
-  {
-   "type": "flash_saw",
-   "pos": [
-    4410,
-    600
-   ]
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.0
   }
+ ],
+ "hints": [
+  "Climb with a double jump. The key is at the top, the door is bottom right."
  ],
  "signs": [
   {
    "pos": [
-    40,
-    440
+    70,
+    64
    ],
-   "text": "Not everything is what it seems",
-   "size": 24
+   "text": "The door needs a key",
+   "size": 22
   }
- ],
- "hints": [
-  "Some spikes are hiding in the floor. Jump early.",
-  "Spikes pop up when you get close. Jump before they appear.",
-  "The last spikes appear right in front of you. Be ready.",
-  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

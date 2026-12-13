@@ -36,6 +36,6 @@ func _on_reset() -> void:
 
 
 func _draw() -> void:
-    draw_rect(Rect2(0.0, 0.0, _w, _h), Color(theme_fill(), _alpha))
+    draw_block(Rect2(0.0, 0.0, _w, _h), false, _alpha)
     # tell: a slightly different shade inside the block
     draw_rect(Rect2(3.0, 3.0, _w - 6.0, _h - 6.0), Color(1, 1, 1, 0.05 * _alpha))
