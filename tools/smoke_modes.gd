@@ -365,7 +365,13 @@ func _check_endless() -> void:
     player.set("invulnerable", true)
     var most := 0
     for i in 90:
-        player.call("teleport", Vector2(60.0 + 650.0 * float(i), 540.0))
+        var x_now := 60.0 + 650.0 * float(i)
+        player.call("teleport", Vector2(x_now, 540.0))
+        # a real run walks through every checkpoint; these long jumps skip over the flags,
+        # and nothing behind the respawn point may be thrown away, so touch the passed ones
+        for cp in (run.get("_checkpoint_nodes") as Array):
+            if (cp as Node2D).position.x <= x_now and int(cp.get("index")) > int(run.get("_current_cp")):
+                run.call("_on_checkpoint_touched", cp)
         await _frames(6)
         most = maxi(most, (run.get("_chunks") as Array).size())
     _ok(int(run.get("_generated")) >= 40, "endless: too few sections were built")
@@ -384,7 +390,8 @@ func _check_endless() -> void:
     # game over: lives run out, the window opens and the run is recorded
     player.set("invulnerable", false)
     run.set("_lives", 1)
-    player.call("teleport", Vector2(1200.0, 540.0))
+    var home: Vector2 = player.get("spawn_position")     # the start of the course is gone by now
+    player.call("teleport", home + Vector2(40.0, -60.0))
     await _frames(30)
     player.call("hurt", "smoke_test")
     await _frames(140)

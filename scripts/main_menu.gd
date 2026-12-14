@@ -5,7 +5,7 @@ const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 const MenuPanels = preload("res://scripts/ui/menu_panels.gd")
 
-const VERSION_TEXT := "v0.12.2  -  Levels 1-10: new mazes"
+const VERSION_TEXT := "v0.12.3  -  Levels 1-10: new mazes"
 
 var _modal: Control = null
 var _logo_trap: Label = null
