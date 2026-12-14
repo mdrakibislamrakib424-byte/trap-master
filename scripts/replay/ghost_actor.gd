@@ -39,7 +39,7 @@ func set_time(t: float) -> void:
     _time = t
     _pose = data.pose_at(t)
     global_position = _pose["pos"]
-    var over := t - data.end_time()
+    var over: float = t - data.end_time()
     var alpha := colour.a
     if over > 0.0:
         alpha *= clampf(1.0 - over / FADE_TIME, 0.0, 1.0)
@@ -54,7 +54,7 @@ func _draw() -> void:
     var anim_code: int = int(_pose["anim"])
     var anim: String = str(ReplayData.ANIM_NAMES[clampi(anim_code, 0, ReplayData.ANIM_NAMES.size() - 1)])
     var frame := int(_time * 2.0)
-    var over := _time - data.end_time()
+    var over: float = _time - data.end_time()
     if over > 0.0:      # the run is over: cheer at the exit, or fall apart where it died
         if data.result == ReplayData.RESULT_FINISHED:
             anim = "victory"
