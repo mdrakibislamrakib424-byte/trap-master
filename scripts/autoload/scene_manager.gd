@@ -13,6 +13,7 @@ const CHARACTERS := "res://scenes/characters.tscn"
 const LEVEL := "res://scenes/level.tscn"
 const LEVEL_DATA := "res://data/levels/level_%02d.json"
 const CONTROLS_EDITOR := "res://scenes/controls_editor.tscn"
+const TUTORIAL := "res://scenes/tutorial.tscn"
 
 const FADE_TIME := 0.18
 

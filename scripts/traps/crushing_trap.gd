@@ -61,5 +61,5 @@ func _draw() -> void:
     for i in int(_w / 26.0):
         var x := 5.0 + i * 26.0
         if not Art.put(self, "spike", Rect2(x, -14.0, 16.0, 14.0)):
-            draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 8.0, -12.0), Vector2(x + 16.0, 0.0)]), COL_DANGER)
+            draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 8.0, -12.0), Vector2(x + 16.0, 0.0)]), GameData.danger_color(COL_DANGER))
     draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

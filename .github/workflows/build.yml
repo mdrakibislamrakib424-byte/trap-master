@@ -83,6 +83,10 @@ jobs:
           path: build/trap-master.apk
 
       # Runs after the upload, so the APK is there even if this step finds a problem.
+      - name: Check Bangla translation file
+        run: |
+          if command -v python3 >/dev/null 2>&1; then python3 tools/check_lang.py; else echo "python3 not available, skipped"; fi
+
       - name: Smoke test (opens every screen and level)
         shell: bash
         run: |
@@ -95,5 +99,40 @@ jobs:
             echo "######## SMOKE TEST FAILED (screenshot eta pathao) ########"
             grep -A3 -E "SCRIPT ERROR|Parse Error" smoke.log | head -40
             grep "SMOKE" smoke.log | tail -5
+            exit 1
+          fi
+
+      - name: Check Phase 13 data
+        run: |
+          if command -v python3 >/dev/null 2>&1; then python3 tools/check_phase13.py; else echo "python3 not available, skipped"; fi
+
+      - name: Smoke test Phase 13 (rewards, shop, daily, achievements)
+        shell: bash
+        run: |
+          set +e
+          timeout 300 godot --headless --fixed-fps 60 res://tools/smoke_phase13.tscn > smoke13.log 2>&1
+          STATUS=$?
+          cat smoke13.log
+          if [ "$STATUS" -ne 0 ] || ! grep -q "SMOKE PHASE13 DONE" smoke13.log || grep -q -E "SCRIPT ERROR|Parse Error" smoke13.log; then
+            echo "######## PHASE 13 SMOKE TEST FAILED ########"
+            grep -A3 -E "SCRIPT ERROR|Parse Error" smoke13.log | head -40
+            exit 1
+          fi
+
+      - name: Check game mode data (Phase 14)
+        run: |
+          if command -v python3 >/dev/null 2>&1; then python3 tools/validate_modes.py; else echo "python3 not available, skipped"; fi
+
+      - name: Smoke test - game modes (Phase 14)
+        shell: bash
+        run: |
+          set +e
+          timeout 900 godot --headless --fixed-fps 60 res://tools/smoke_modes.tscn > smoke_modes.log 2>&1
+          STATUS=$?
+          cat smoke_modes.log
+          if [ "$STATUS" -ne 0 ] || ! grep -q "SMOKE MODES DONE" smoke_modes.log || grep -q -E "SCRIPT ERROR|Parse Error" smoke_modes.log; then
+            echo ""
+            echo "######## MODES SMOKE TEST FAILED (screenshot eta pathao) ########"
+            grep -A3 -E "SCRIPT ERROR|Parse Error" smoke_modes.log | head -40
             exit 1
           fi

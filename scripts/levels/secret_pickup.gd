@@ -21,7 +21,7 @@ func _ready() -> void:
     cs.position = Vector2(0.0, -34.0)
     add_child(cs)
     body_entered.connect(_on_body_entered)
-    if GameData.high_quality and Art.tex("glow") != null:
+    if GameData.fx_lights() and Art.tex("glow") != null:
         _light = Art.glow(Color(1.0, 0.85, 0.3, 0.55), 66.0)
         _light.position = Vector2(0.0, -34.0)
         add_child(_light)

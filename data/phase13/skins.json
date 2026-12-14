@@ -1,0 +1,284 @@
+{
+ "skins": [
+  {
+   "character": "red",
+   "id": "p13_ember",
+   "name": "Ember",
+   "body": "#ff6b2c",
+   "accent": "#7a1d00",
+   "accessory": "horns",
+   "unlock": {
+    "type": "coins",
+    "value": 200
+   },
+   "source": "shop",
+   "earn": "Buy in the shop"
+  },
+  {
+   "character": "red",
+   "id": "p13_royal",
+   "name": "Royal",
+   "body": "#7b2cbf",
+   "accent": "#ffd166",
+   "accessory": "crown",
+   "unlock": {
+    "type": "coins",
+    "value": 400
+   },
+   "source": "shop",
+   "earn": "Buy in the shop"
+  },
+  {
+   "character": "red",
+   "id": "p13_survivor",
+   "name": "Survivor",
+   "body": "#8d99ae",
+   "accent": "#2b2d42",
+   "accessory": "headband",
+   "unlock": {
+    "type": "coins",
+    "value": 450
+   },
+   "source": "achievement",
+   "earn": "Earn free: Survivor achievement"
+  },
+  {
+   "character": "red",
+   "id": "p13_slayer",
+   "name": "Slayer",
+   "body": "#3a0ca3",
+   "accent": "#f72585",
+   "accessory": "cape",
+   "unlock": {
+    "type": "coins",
+    "value": 600
+   },
+   "source": "achievement",
+   "earn": "Earn free: Devil Hunter achievement"
+  },
+  {
+   "character": "red",
+   "id": "p13_wk_neon",
+   "name": "Neon",
+   "body": "#39ff14",
+   "accent": "#0b3d0b",
+   "accessory": "cap",
+   "unlock": {
+    "type": "coins",
+    "value": 500
+   },
+   "source": "weekly",
+   "earn": "Earn free: a Weekly Special Level"
+  },
+  {
+   "character": "blue",
+   "id": "p13_frost",
+   "name": "Frost",
+   "body": "#a9def9",
+   "accent": "#1b4965",
+   "accessory": "scarf",
+   "unlock": {
+    "type": "coins",
+    "value": 220
+   },
+   "source": "shop",
+   "earn": "Buy in the shop"
+  },
+  {
+   "character": "blue",
+   "id": "p13_phantom",
+   "name": "Phantom",
+   "body": "#4a4e69",
+   "accent": "#c9ada7",
+   "accessory": "hood",
+   "unlock": {
+    "type": "coins",
+    "value": 420
+   },
+   "source": "shop",
+   "earn": "Buy in the shop"
+  },
+  {
+   "character": "blue",
+   "id": "p13_ghost",
+   "name": "Ghost",
+   "body": "#e9ecef",
+   "accent": "#6c757d",
+   "accessory": "hood",
+   "unlock": {
+    "type": "coins",
+    "value": 500
+   },
+   "source": "achievement",
+   "earn": "Earn free: No Death achievement"
+  },
+  {
+   "character": "blue",
+   "id": "p13_speed",
+   "name": "Speedster",
+   "body": "#00b4d8",
+   "accent": "#ffd60a",
+   "accessory": "headband",
+   "unlock": {
+    "type": "coins",
+    "value": 450
+   },
+   "source": "achievement",
+   "earn": "Earn free: Speed Demon achievement"
+  },
+  {
+   "character": "blue",
+   "id": "p13_wk_aqua",
+   "name": "Aqua",
+   "body": "#2ec4b6",
+   "accent": "#0b525b",
+   "accessory": "scarf",
+   "unlock": {
+    "type": "coins",
+    "value": 500
+   },
+   "source": "weekly",
+   "earn": "Earn free: a Weekly Special Level"
+  },
+  {
+   "character": "green",
+   "id": "p13_jungle",
+   "name": "Jungle",
+   "body": "#2d6a4f",
+   "accent": "#d8f3dc",
+   "accessory": "cap",
+   "unlock": {
+    "type": "coins",
+    "value": 250
+   },
+   "source": "shop",
+   "earn": "Buy in the shop"
+  },
+  {
+   "character": "green",
+   "id": "p13_hunter",
+   "name": "Hunter",
+   "body": "#6b705c",
+   "accent": "#ddbea9",
+   "accessory": "headband",
+   "unlock": {
+    "type": "coins",
+    "value": 450
+   },
+   "source": "achievement",
+   "earn": "Earn free: Secret Finder achievement"
+  },
+  {
+   "character": "green",
+   "id": "p13_wk_moss",
+   "name": "Moss",
+   "body": "#7cb518",
+   "accent": "#3a5a0f",
+   "accessory": "crown",
+   "unlock": {
+    "type": "coins",
+    "value": 500
+   },
+   "source": "weekly",
+   "earn": "Earn free: a Weekly Special Level"
+  },
+  {
+   "character": "purple",
+   "id": "p13_nebula",
+   "name": "Nebula",
+   "body": "#5a189a",
+   "accent": "#e0aaff",
+   "accessory": "halo",
+   "unlock": {
+    "type": "coins",
+    "value": 300
+   },
+   "source": "shop",
+   "earn": "Buy in the shop"
+  },
+  {
+   "character": "purple",
+   "id": "p13_master",
+   "name": "Star Master",
+   "body": "#240046",
+   "accent": "#ff9e00",
+   "accessory": "crown",
+   "unlock": {
+    "type": "coins",
+    "value": 600
+   },
+   "source": "level",
+   "earn": "Earn free: reach player level 10"
+  },
+  {
+   "character": "purple",
+   "id": "p13_wk_sunset",
+   "name": "Sunset",
+   "body": "#ff7b00",
+   "accent": "#7b2cbf",
+   "accessory": "cape",
+   "unlock": {
+    "type": "coins",
+    "value": 500
+   },
+   "source": "weekly",
+   "earn": "Earn free: a Weekly Special Level"
+  },
+  {
+   "character": "orange",
+   "id": "p13_inferno",
+   "name": "Inferno",
+   "body": "#d00000",
+   "accent": "#ffba08",
+   "accessory": "horns",
+   "unlock": {
+    "type": "coins",
+    "value": 300
+   },
+   "source": "shop",
+   "earn": "Buy in the shop"
+  },
+  {
+   "character": "orange",
+   "id": "p13_champion",
+   "name": "Champion",
+   "body": "#ffd700",
+   "accent": "#7f5539",
+   "accessory": "crown",
+   "unlock": {
+    "type": "coins",
+    "value": 2500
+   },
+   "source": "achievement",
+   "earn": "Earn free: Ultimate Master achievement"
+  },
+  {
+   "character": "orange",
+   "id": "p13_legend",
+   "name": "Legend",
+   "body": "#1d1d1d",
+   "accent": "#ff6d00",
+   "accessory": "cape",
+   "unlock": {
+    "type": "coins",
+    "value": 1200
+   },
+   "source": "level",
+   "earn": "Earn free: reach player level 20"
+  },
+  {
+   "character": "orange",
+   "id": "p13_wk_glow",
+   "name": "Glow",
+   "body": "#ffee32",
+   "accent": "#b5651d",
+   "accessory": "halo",
+   "unlock": {
+    "type": "coins",
+    "value": 500
+   },
+   "source": "weekly",
+   "earn": "Earn free: a Weekly Special Level"
+  }
+ ]
+}

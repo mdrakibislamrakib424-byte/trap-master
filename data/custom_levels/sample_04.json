@@ -1,0 +1,213 @@
+{
+ "name": "Devil's Gauntlet",
+ "author": "TRAP MASTER",
+ "world": 5,
+ "bounds": [
+  -448,
+  -896,
+  12698,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  11650,
+  600
+ ],
+ "max_tier": 1,
+ "blocks": [
+  [
+   -400,
+   600,
+   12400,
+   500
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1900,
+   600
+  ],
+  [
+   3000,
+   600
+  ],
+  [
+   4300,
+   600
+  ],
+  [
+   5600,
+   600
+  ],
+  [
+   6900,
+   600
+  ],
+  [
+   8000,
+   600
+  ],
+  [
+   9500,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "fake_safe_zone",
+   "pos": [
+    1150,
+    600
+   ],
+   "params": {
+    "w": 200
+   }
+  },
+  {
+   "type": "time_bomb",
+   "pos": [
+    2350,
+    600
+   ]
+  },
+  {
+   "type": "crushing_trap",
+   "pos": [
+    3350,
+    220
+   ]
+  },
+  {
+   "type": "crushing_trap",
+   "pos": [
+    3650,
+    220
+   ],
+   "params": {
+    "phase": 1.5
+   }
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    4600,
+    600
+   ],
+   "params": {
+    "count": 3
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    5000,
+    574
+   ],
+   "params": {
+    "to": [
+     160,
+     0
+    ],
+    "speed": 200
+   }
+  },
+  {
+   "type": "falling_ceiling",
+   "pos": [
+    7250,
+    280
+   ],
+   "params": {
+    "w": 200,
+    "h": 40,
+    "fall": 260
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    8300,
+    574
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 240
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    8800,
+    574
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 240
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    9850,
+    600
+   ]
+  },
+  {
+   "type": "sudden_wall",
+   "pos": [
+    10250,
+    600
+   ]
+  },
+  {
+   "type": "hidden_spike",
+   "pos": [
+    10650,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "type": "patroller",
+   "pos": [
+    6150,
+    600
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Devil's Gauntlet",
+   "size": 30
+  }
+ ],
+ "hints": [
+  "A safe zone is not always safe. Keep moving.",
+  "The bomb is slow. Run past it.",
+  "Count the crushers. Go in between.",
+  "Two traps in a row. Land, then jump again.",
+  "Jump on the enemy's path, not into it.",
+  "Rocks fall when you pass under them. Run!",
+  "Watch the saw once, then run through the gap.",
+  "Two traps in a row. Land, then jump again."
+ ]
+}

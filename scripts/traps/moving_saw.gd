@@ -69,7 +69,7 @@ func _draw() -> void:
         draw_set_transform(Vector2.ZERO, _angle, Vector2.ONE)
         Art.put_frame(self, "saw", 0, 4, Rect2(-_radius, -_radius, _radius * 2.0, _radius * 2.0))
         draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-        draw_arc(Vector2.ZERO, _radius, 0.0, TAU, 32, Color(COL_DANGER, 0.55), 2.0)
+        draw_arc(Vector2.ZERO, _radius, 0.0, TAU, 32, Color(GameData.danger_color(COL_DANGER), 0.55), 2.0)
         return
     var pts := PackedVector2Array()
     for i in 32:
@@ -78,5 +78,5 @@ func _draw() -> void:
         pts.append(Vector2(cos(a), sin(a)) * r)
     draw_colored_polygon(pts, COL_METAL)
     pts.append(pts[0])
-    draw_polyline(pts, COL_DANGER, 2.0)
+    draw_polyline(pts, GameData.danger_color(COL_DANGER), 2.0)
     draw_circle(Vector2.ZERO, _radius * 0.3, Color("2a2d52"))

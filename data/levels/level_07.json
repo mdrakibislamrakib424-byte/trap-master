@@ -2,169 +2,212 @@
  "id": 7,
  "name": "Blink",
  "world": 1,
- "bounds": [
-  -448,
-  -896,
-  5824,
-  2048
- ],
- "kill_y": 1000,
- "spawn": [
-  60,
-  600
- ],
- "exit": [
-  4800,
-  600
- ],
- "max_tier": 1,
+ "max_tier": 2,
  "requires": "",
- "blocks": [
-  [
-   -400,
-   600,
-   1200,
-   500
-  ],
-  [
-   1520,
-   600,
-   3580,
-   500
-  ]
+ "map": [
+  "################################################################",
+  "######....................................................######",
+  "#..............................................................#",
+  "#............h^h...........................hh^...............P.#",
+  "####...#########################################################",
+  "#..............................................................#",
+  "#..............................................................#",
+  "#...........^hh...................hh^..........................#",
+  "##########################################################...###",
+  "#..............................................................#",
+  "#..............................................................#",
+  "#..D.......^hh..................h^h............................#",
+  "###################..........############..........#############",
+  "###################^^^^^^^^^^############^^^^^^^^^^#############",
+  "################################################################"
  ],
- "spikes": [
-  [
-   4470,
-   600,
-   3
-  ]
- ],
- "checkpoints": [
-  [
-   1600,
-   600
-  ],
-  [
-   2640,
-   600
-  ],
-  [
-   3200,
-   600
-  ]
- ],
+ "palette": {
+  "wall": "#173f5a",
+  "edge": "#2f8fae",
+  "back": "#a9e4ef",
+  "spike": "#0b2233"
+ },
+ "balls": [],
  "traps": [
+  {
+   "type": "laser_trap",
+   "pos": [
+    2520,
+    48
+   ],
+   "params": {
+    "dir": "down",
+    "length": 144,
+    "on_time": 0.8,
+    "off_time": 1.6,
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    1800,
+    48
+   ],
+   "params": {
+    "dir": "down",
+    "length": 144,
+    "on_time": 0.8,
+    "off_time": 1.6,
+    "phase": 1.2
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    1440,
+    192
+   ],
+   "params": {
+    "w": 48,
+    "speed": 1000,
+    "reach": 440,
+    "from": -1
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    1080,
+    48
+   ],
+   "params": {
+    "dir": "down",
+    "length": 144,
+    "on_time": 0.8,
+    "off_time": 1.6,
+    "phase": 0.7
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    1080,
+    240
+   ],
+   "params": {
+    "dir": "down",
+    "length": 144,
+    "on_time": 0.8,
+    "off_time": 1.6,
+    "phase": 0.7
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    1416,
+    266
+   ],
+   "params": {
+    "to": [
+     0,
+     92
+    ],
+    "speed": 150,
+    "radius": 24
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    2088,
+    240
+   ],
+   "params": {
+    "dir": "down",
+    "length": 144,
+    "on_time": 0.8,
+    "off_time": 1.6,
+    "phase": 1.4
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    2448,
+    384
+   ],
+   "params": {
+    "w": 48,
+    "speed": 1000,
+    "reach": 440,
+    "from": 1
+   }
+  },
   {
    "type": "disappearing_platform",
    "pos": [
-    840,
-    600
+    2256,
+    576
    ],
    "params": {
+    "w": 96,
+    "h": 20,
+    "on_time": 1.9,
+    "off_time": 1.1,
     "phase": 0.0
    }
   },
   {
    "type": "disappearing_platform",
    "pos": [
-    1010,
-    600
+    2064,
+    576
    ],
    "params": {
+    "w": 96,
+    "h": 20,
+    "on_time": 1.9,
+    "off_time": 1.1,
     "phase": 1.0
    }
   },
   {
    "type": "disappearing_platform",
    "pos": [
-    1180,
-    600
+    1200,
+    576
    ],
    "params": {
+    "w": 96,
+    "h": 20,
+    "on_time": 1.9,
+    "off_time": 1.1,
     "phase": 2.0
    }
   },
   {
    "type": "disappearing_platform",
    "pos": [
-    1350,
-    600
+    1008,
+    576
    ],
    "params": {
+    "w": 96,
+    "h": 20,
+    "on_time": 1.9,
+    "off_time": 1.1,
     "phase": 0.0
    }
-  },
-  {
-   "type": "laser_trap",
-   "pos": [
-    2000,
-    350
-   ],
-   "params": {
-    "dir": "down",
-    "length": 250,
-    "phase": 0.0
-   }
-  },
-  {
-   "type": "laser_trap",
-   "pos": [
-    2300,
-    350
-   ],
-   "params": {
-    "dir": "down",
-    "length": 250,
-    "phase": 1.4
-   }
-  },
-  {
-   "type": "laser_trap",
-   "pos": [
-    2900,
-    350
-   ],
-   "params": {
-    "dir": "down",
-    "length": 250,
-    "phase": 0.7
-   }
-  },
-  {
-   "type": "laser_trap",
-   "pos": [
-    3550,
-    350
-   ],
-   "params": {
-    "dir": "down",
-    "length": 250,
-    "phase": 0.7
-   }
-  },
-  {
-   "type": "flash_saw",
-   "pos": [
-    4050,
-    600
-   ]
   }
+ ],
+ "hints": [
+  "Platforms blink before they vanish, lasers flicker before they fire. Wait, then go."
  ],
  "signs": [
   {
    "pos": [
-    40,
-    440
+    2650,
+    64
    ],
    "text": "Platforms blink, then disappear",
-   "size": 24
+   "size": 22
   }
- ],
- "hints": [
-  "The platforms blink before they vanish. Hop forward when the next one is solid.",
-  "Lasers flicker before they fire. Cross while they are off.",
-  "One last laser, then the door.",
-  "Look at the floor. A scratched slot means: jump over it."
  ]
 }

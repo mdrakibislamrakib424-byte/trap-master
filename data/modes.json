@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "rewards_enabled": true,
+  "modes": [
+    {
+      "id": "adventure",
+      "name": "ADVENTURE",
+      "tagline": "The main story: 100 levels, 5 worlds, 5 bosses",
+      "description": "The classic Trap Master run. Beat every level, unlock new worlds and defeat the guardian at the end of each one. You have 5 lives in every level.",
+      "color": "#e63946",
+      "available": true,
+      "unlock": {"type": "free"}
+    },
+    {
+      "id": "speedrun",
+      "name": "SPEEDRUN",
+      "tagline": "Beat the clock",
+      "description": "Run a single level or a whole world against the clock. Deaths do not reset the timer, so every mistake costs time. Unlimited retries, your adventure progress is never touched.",
+      "color": "#ffc857",
+      "available": true,
+      "unlock": {"type": "level", "value": 1},
+      "locked_text": "Finish Level 1 in Adventure to unlock Speedrun."
+    },
+    {
+      "id": "endless",
+      "name": "ENDLESS",
+      "tagline": "How far can you run?",
+      "description": "A new trap course is built in front of you as you run. It gets harder the further you go. 3 lives, a checkpoint every few sections and +1 life at each checkpoint. Your score is the distance.",
+      "color": "#43c97a",
+      "available": true,
+      "unlock": {"type": "level", "value": 5},
+      "locked_text": "Finish Level 5 in Adventure to unlock Endless."
+    },
+    {
+      "id": "boss_rush",
+      "name": "BOSS RUSH",
+      "tagline": "All 5 bosses, one after the other",
+      "description": "Face the Root Golem, Sand Pharaoh, Magma Titan, Frost Queen and Devil King back to back. You get 5 lives for the whole rush and heal 1 life after each boss.",
+      "color": "#b36bff",
+      "available": true,
+      "unlock": {"type": "boss", "value": "forest_guardian"},
+      "locked_text": "Defeat the Root Golem (Level 20) in Adventure to unlock Boss Rush."
+    },
+    {
+      "id": "custom",
+      "name": "CUSTOM LEVELS",
+      "tagline": "Play levels made by you and other players",
+      "description": "Play levels that were not made by the game: the sample levels that come with it and the levels you make in the Level Editor. Unlimited retries. Best times are kept, but there are no coins or XP.",
+      "color": "#5ad1ff",
+      "available": true,
+      "unlock": {"type": "level", "value": 1},
+      "locked_text": "Finish Level 1 in Adventure to unlock Custom Levels."
+    }
+  ],
+  "speedrun": {
+    "rewards": {"world_first": {"coins": 150, "xp": 300}, "level_first": {"coins": 10, "xp": 20}}
+  },
+  "endless": {
+    "start_lives": 3,
+    "max_lives": 5,
+    "checkpoint_every": 4,
+    "px_per_meter": 50,
+    "ramp_sections": 5,
+    "ahead_px": 3400,
+    "behind_px": 1700,
+    "rewards": [
+      {"meters": 300, "badge": "endless_300", "coins": 50, "xp": 100},
+      {"meters": 1000, "badge": "endless_1000", "coins": 150, "xp": 300},
+      {"meters": 2000, "badge": "endless_2000", "coins": 400, "xp": 800}
+    ]
+  },
+  "boss_rush": {
+    "order": ["root_golem", "sand_pharaoh", "magma_titan", "frost_queen", "devil_king"],
+    "start_lives": 5,
+    "max_lives": 5,
+    "heal_between": 1,
+    "rewards": {
+      "boss": {"coins": 40, "xp": 80},
+      "clear": {"badge": "boss_rush_master", "coins": 500, "xp": 1000}
+    },
+    "hints": {
+      "root_golem": "Dodge the shockwave, rocks and vine. After a slam: stomp the sunk head.",
+      "sand_pharaoh": "Survive wind, tail and burrow. When he is stunned: press the switch!",
+      "magma_titan": "Stand on a platform for the fire. After it: stomp the kneeling head.",
+      "frost_queen": "Mind the ice floor and the flip. When she is stunned: press the switch!",
+      "devil_king": "Stomp the head of the REAL king (faint red glow around the eyes)."
+    }
+  }
+}

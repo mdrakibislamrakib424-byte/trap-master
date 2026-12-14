@@ -4,6 +4,7 @@ extends Control
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 const LevelCatalog = preload("res://scripts/levels/level_catalog.gd")
+const ReplayPanel = preload("res://scripts/replay/replay_panel.gd")
 
 var _world: int = 1
 var _tab_buttons: Array = []
@@ -11,6 +12,7 @@ var _grid: GridContainer = null
 var _info_name: Label = null
 var _info_sub: Label = null
 var _secret_button: Button = null
+var _modal: Control = null
 
 
 func _ready() -> void:
@@ -47,8 +49,11 @@ func _build() -> void:
     title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     top.add_child(title)
+    var replays := UIKit.button("REPLAYS", "", Vector2(170, 60), 22)
+    replays.pressed.connect(_on_replays)
+    top.add_child(replays)
     var progress := UIKit.label("%d / %d" % [GameData.completed_levels.size(), GameData.TOTAL_LEVELS], 26, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
-    progress.custom_minimum_size = Vector2(160, 0)
+    progress.custom_minimum_size = Vector2(120, 0)
     progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     top.add_child(progress)
     col.add_child(top)
@@ -59,7 +64,7 @@ func _build() -> void:
     for w in GameData.worlds:
         var id := int(w["id"])
         var unlocked := GameData.is_world_unlocked(id)
-        var text := "%d  LOCKED" % id
+        var text := "%d  " % id + Loc.t("LOCKED")
         if unlocked:
             text = "%d  %s" % [id, str(w["short"])]
         var tab := UIKit.button(text, "", Vector2(0, 64), 22)
@@ -107,8 +112,8 @@ func _refresh() -> void:
     _info_name.add_theme_color_override("font_color", Color.html(str(w.get("color", "#ffffff"))))
     var diff_a := GameData.difficulty_name(first)
     var diff_b := GameData.difficulty_name(last)
-    var diff_text := diff_a if diff_a == diff_b else "%s to %s" % [diff_a, diff_b]
-    _info_sub.text = "%s  |  Levels %d-%d  |  %s  |  %d / %d done" % [
+    var diff_text := diff_a if diff_a == diff_b else Loc.t("%s to %s") % [diff_a, diff_b]
+    _info_sub.text = Loc.t("%s  |  Levels %d-%d  |  %s  |  %d / %d done") % [
         str(w.get("subtitle", "")), first, last, diff_text,
         GameData.completed_in_world(_world), GameData.LEVELS_PER_WORLD,
     ]
@@ -143,5 +148,22 @@ func _on_level(n: int) -> void:
     SceneManager.play_level(n)
 
 
+## Phase 15: best runs and last attempts, with WATCH buttons.
+func _on_replays() -> void:
+    _close_modal()
+    var d: Dictionary = UIKit.make_modal(self, "REPLAYS AND RECORDS", 900.0, "CLOSE", _close_modal, 440.0)
+    _modal = d["root"]
+    ReplayPanel.fill(d["content"], SceneManager.LEVEL_SELECT)
+
+
+func _close_modal() -> void:
+    if _modal != null and is_instance_valid(_modal):
+        _modal.queue_free()
+    _modal = null
+
+
 func _on_back() -> void:
+    if _modal != null:
+        _close_modal()
+        return
     SceneManager.change_scene(SceneManager.MAIN_MENU)

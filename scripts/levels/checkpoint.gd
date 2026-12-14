@@ -51,7 +51,7 @@ func _ready() -> void:
     _burst.color_ramp = ramp
     add_child(_burst)
 
-    if GameData.high_quality and Art.tex("glow") != null:
+    if GameData.fx_lights() and Art.tex("glow") != null:
         _light = Art.glow(Color(0.35, 0.82, 1.0, 0.45), 70.0)
         _light.position = Vector2(20.0, -74.0)
         _light.visible = false

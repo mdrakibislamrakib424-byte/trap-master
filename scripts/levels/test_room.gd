@@ -133,7 +133,7 @@ func _add_spikes(parent: Node, pos: Vector2, count: int) -> void:
     vis.draw.connect(func() -> void:
         for i in count:
             var x := i * 32.0
-            vis.draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 16.0, -34.0), Vector2(x + 32.0, 0.0)]), Color("ff4d5e"))
+            vis.draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 16.0, -34.0), Vector2(x + 32.0, 0.0)]), GameData.danger_color(Color("ff4d5e")))
     )
     area.body_entered.connect(_on_hazard_body_entered)
     parent.add_child(area)

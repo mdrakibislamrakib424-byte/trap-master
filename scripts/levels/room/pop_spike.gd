@@ -1,5 +1,6 @@
 extends "res://scripts/traps/trap_base.gd"
-## Hidden spikes of one cell: they pop up when the player comes near. Origin: top-left of the cell.
+## Hidden spikes of one cell: nothing shows until the player comes near, then they shoot up.
+## The maps put them in the same row as visible spikes. Origin: top-left of the cell.
 
 const RoomArt = preload("res://scripts/levels/room/room_art.gd")
 
@@ -18,8 +19,8 @@ func _activate() -> void:
 
 func _tick(delta: float) -> void:
     if triggered and _rise < 1.0:
-        _rise = minf(_rise + delta * 9.0, 1.0)
-        if _rise >= 0.6:
+        _rise = minf(_rise + delta * 12.0, 1.0)
+        if _rise >= 0.7:
             set_hazard_enabled(_hazard, true)
         queue_redraw()
 

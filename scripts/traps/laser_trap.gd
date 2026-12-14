@@ -60,4 +60,4 @@ func _draw_beam() -> void:
 func _draw_emitter() -> void:
     draw_rect(Rect2(-14.0, -14.0, 28.0, 28.0), Color("2a2d52"))
     draw_rect(Rect2(-14.0, -14.0, 28.0, 28.0), COL_METAL, false, 2.0)
-    draw_circle(Vector2.ZERO, 5.0, COL_DANGER if (_on or _warn) else Color("6b6f99"))
+    draw_circle(Vector2.ZERO, 5.0, GameData.danger_color(COL_DANGER) if (_on or _warn) else Color("6b6f99"))

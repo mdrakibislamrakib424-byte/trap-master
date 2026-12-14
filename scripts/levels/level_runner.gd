@@ -7,6 +7,8 @@ extends "res://scripts/levels/level_base.gd"
 const ExitDoorScript = preload("res://scripts/levels/exit_door.gd")
 const SecretPickupScript = preload("res://scripts/levels/secret_pickup.gd")
 const RoomArt = preload("res://scripts/levels/room/room_art.gd")
+const ReplayStore = preload("res://scripts/replay/replay_store.gd")
+const ReplayPlayer = preload("res://scripts/replay/replay_player.gd")
 const SwingBall = preload("res://scripts/levels/room/swing_ball.gd")
 const PopSpike = preload("res://scripts/levels/room/pop_spike.gd")
 const FakeFloor = preload("res://scripts/levels/room/fake_floor.gd")
@@ -14,6 +16,7 @@ const ChasingWall = preload("res://scripts/levels/room/chasing_wall.gd")
 const RoomKey = preload("res://scripts/levels/room/room_key.gd")
 const DoorLock = preload("res://scripts/levels/room/door_lock.gd")
 const CELL := 48.0
+const VIEW_COLS := 32           # maze levels: width of one screen
 const EXIT_DELAY := 1.3           # leaves time for the victory animation
 const SPEED_BOOST := 1.15         # moving traps are faster than their data from level 4 on
 const BOOSTED := ["moving_saw", "moving_wall", "moving_spikes"]
@@ -25,9 +28,13 @@ var _secret_label: Label = null
 var _secret_total := 0
 var _secret_got := 0
 var _death_x := 0.0
-var _room := false               # maze level: one screen, built from a "map"
+var _room := false               # maze level, built from a "map"
 var _lock: Node2D = null
+var _cam_zoom := 1.0
 var _door: Area2D = null
+var _replay_mode := false          # Phase 15: the level shows a recorded run instead of being played
+var _replay_player: Node = null
+var _compare: Dictionary = {}      # Phase 15: this run against the best run (result screen)
 
 
 func _ready() -> void:
@@ -35,7 +42,9 @@ func _ready() -> void:
     if GameData.selected_level == GameData.SECRET_LEVEL and GameData.secret_level_open():
         _level = GameData.SECRET_LEVEL
     _data = _load_data(_level)
-    if _level <= GameData.TOTAL_LEVELS:    # Continue never points at the secret level
+    var replay_request := ReplayStore.take_request(_level)
+    _replay_mode = not replay_request.is_empty()
+    if _level <= GameData.TOTAL_LEVELS and not _replay_mode:    # Continue never points at the secret level
         GameData.set_last_level(_level)
     add_to_group("lives_level")
     _prepare_room()
@@ -45,6 +54,9 @@ func _ready() -> void:
         get_viewport().size_changed.connect(_fit_camera)
         _compact_hud()
     _build_secret_label()
+    if _replay_mode:
+        _begin_replay(replay_request)
+        return
     if _current_cp == 0:
         var sub := str(_data.get("name", ""))
         var diff := GameData.difficulty_name(_level)
@@ -52,7 +64,32 @@ func _ready() -> void:
             sub += "   -   " + diff
         if bool(_data.get("special", false)):
             sub += "   -   SPECIAL LEVEL"
-        _show_banner("SECRET LEVEL" if _level == GameData.SECRET_LEVEL else "LEVEL %d" % _level, sub)
+        _show_banner(Loc.t("SECRET LEVEL") if _level == GameData.SECRET_LEVEL else Loc.t("LEVEL %d") % _level, sub)
+
+
+## Phase 15.3: opens the level as a replay screen. The player is moved by the recording, the HUD
+## and the touch buttons are hidden, nothing is saved (see replay_player.gd).
+func _begin_replay(request: Dictionary) -> void:
+    var kind := str(request.get("kind", ReplayStore.KIND_BEST))
+    var back := str(request.get("back", SceneManager.LEVEL_SELECT))
+    var run = ReplayStore.load_run(_level, kind)
+    _finished = true              # no timer, no exit, no pause menu
+    _touch.release_all()
+    _touch.set_process_input(false)
+    _hud_layer.visible = false
+    if run == null:               # the file was deleted or the level changed: nothing to show
+        SceneManager.change_scene.call_deferred(back)
+        return
+    _replay_player = ReplayPlayer.new()
+    _replay_player.configure(self, player, run, kind, back, _level)
+    add_child(_replay_player)
+
+
+func _on_back() -> void:
+    if _replay_player != null:
+        _replay_player.exit_replay()
+        return
+    super._on_back()
 
 
 func _load_data(number: int) -> Dictionary:
@@ -324,12 +361,41 @@ func _on_key(taken: bool) -> void:
         _show_banner("GOT THE KEY!", "The door is open.")
 
 
-## The whole room on one screen, with the free space below it for the touch buttons.
+## A maze level shows 32 columns at a time, with free space below for the touch buttons.
+## Levels wider than that scroll sideways with the player.
 func _fit_camera() -> void:
     var view := get_viewport().get_visible_rect().size
     var size := _world_rect().size
-    var zoom := minf(view.x / size.x, view.y / size.y)
-    player.lock_camera(Vector2(size.x / 2.0, view.y / zoom / 2.0), zoom)
+    var zoom := minf(view.x / minf(size.x, VIEW_COLS * CELL), view.y / size.y)
+    player.lock_camera(Vector2(_camera_x(view.x / zoom), view.y / zoom / 2.0), zoom)
+    _cam_zoom = zoom
+
+
+func _camera_x(visible_width: float) -> float:
+    var width := _world_rect().size.x
+    if visible_width >= width:
+        return width / 2.0
+    var facing := float(player.get("_facing"))
+    return clampf(player.global_position.x + facing * 160.0, visible_width / 2.0, width - visible_width / 2.0)
+
+
+func _follow_camera(delta: float) -> void:
+    var view := get_viewport().get_visible_rect().size
+    var seen := view.x / _cam_zoom
+    var target := _camera_x(seen)
+    var cam := get_viewport().get_camera_2d()
+    if cam == null:
+        return
+    var x := cam.global_position.x
+    # after a respawn or a jump in a replay, go there at once
+    x = target if absf(target - x) > seen * 0.6 else lerpf(x, target, 1.0 - exp(-8.0 * delta))
+    cam.global_position = Vector2(x, view.y / _cam_zoom / 2.0)
+
+
+func _process(delta: float) -> void:
+    super._process(delta)
+    if _room and player != null:
+        _follow_camera(delta)
 
 
 ## Lives and deaths side by side, so the HUD stays on the top wall.
@@ -355,7 +421,7 @@ func _unlock_exit(reward: Dictionary, door: Area2D) -> void:
     door.set_deferred("monitoring", true)
     var sub := "The exit is open."
     if GameData.claim_boss_reward(reward):
-        sub = "+%d coins   +%d XP   The exit is open." % [int(reward.get("coins", 0)), int(reward.get("xp", 0))]
+        sub = Loc.t("+%d coins   +%d XP   The exit is open.") % [int(reward.get("coins", 0)), int(reward.get("xp", 0))]
     _show_banner("BOSS DEFEATED!", sub)
     celebrate(player.global_position + Vector2(0.0, -80.0))
 
@@ -369,7 +435,12 @@ func _uses_save() -> bool:
 
 
 func _counts_stats() -> bool:
-    return true
+    return not _replay_mode
+
+
+## Phase 15: real levels record their runs, show ghosts and death marks (not while a replay is watched).
+func _replay_level() -> int:
+    return 0 if _replay_mode else _level
 
 
 func _show_timer() -> bool:
@@ -377,7 +448,7 @@ func _show_timer() -> bool:
 
 
 func _uses_lives() -> bool:
-    return true
+    return not _replay_mode
 
 
 func _lives_left() -> int:
@@ -435,10 +506,13 @@ func _build_secret_label() -> void:
 
 func _update_secret_label() -> void:
     if _secret_label != null:
-        _secret_label.text = "SECRET  %d / %d" % [_secret_got, _secret_total]
+        _secret_label.text = Loc.t("SECRET") + "  %d / %d" % [_secret_got, _secret_total]
 
 
 func _on_secret_collected() -> void:
+    if _replay_mode:              # watching a replay never changes the save
+        AudioManager.play_sfx("secret")
+        return
     _secret_got += 1
     _update_secret_label()
     AudioManager.play_sfx("secret")
@@ -460,6 +534,8 @@ func _on_exit_reached() -> void:
     player.play_victory()
     celebrate(player.global_position + Vector2(0.0, -60.0))
     AudioManager.play_sfx("level_complete")
+    AudioManager.duck_music(1.4)
+    GameData.note_level_finished(_deaths, _count_escapes())
     GameData.complete_level(_level)
     if _level == GameData.SECRET_LEVEL:
         GameData.claim_boss_reward({"badge": "hidden_grove", "coins": 150, "xp": 250})
@@ -467,7 +543,19 @@ func _on_exit_reached() -> void:
     var old_best := GameData.get_best_time(_level)
     var stored := GameData.record_time(_level, _elapsed)
     var record := stored and old_best > 0.0
+    if _director != null:          # Phase 15: save the run, compare it with the best run
+        _compare = _director.finish_level(_elapsed, _deaths)
+        _compare["summary"] = _director.death_summary()
     get_tree().create_timer(EXIT_DELAY).timeout.connect(_show_complete.bind(old_best, record))
+
+
+## Traps that went off during the successful run and did not stop the player (Statistics).
+func _count_escapes() -> int:
+    var n := 0
+    for t in get_tree().get_nodes_in_group("traps"):
+        if is_ancestor_of(t) and not t.is_in_group("enemies") and bool(t.get("triggered")):
+            n += 1
+    return n
 
 
 func _show_complete(old_best: float, record: bool) -> void:
@@ -485,12 +573,12 @@ func _show_complete(old_best: float, record: bool) -> void:
 
     var world_done := _level % GameData.LEVELS_PER_WORLD == 0
     var world_id := GameData.get_world_of_level(_level)
-    var title := "LEVEL %d COMPLETE!" % _level
+    var title := Loc.t("LEVEL %d COMPLETE!") % _level
     if world_done:
-        title = "WORLD %d COMPLETE!" % world_id
+        title = Loc.t("WORLD %d COMPLETE!") % world_id
     if _level == GameData.SECRET_LEVEL:
         title = "SECRET LEVEL COMPLETE!"
-    var d: Dictionary = UIKit.make_modal(host, title, 780.0, "LEVEL SELECT", _go_select)
+    var d: Dictionary = UIKit.make_modal(host, title, 780.0, "LEVEL SELECT", _go_select, 400.0)
     var c: VBoxContainer = d["content"]
     c.add_theme_constant_override("separation", 14)
 
@@ -498,7 +586,7 @@ func _show_complete(old_best: float, record: bool) -> void:
     if _deaths == 1:
         line = "You died 1 time."
     elif _deaths > 1:
-        line = "You died %d times." % _deaths
+        line = Loc.t("You died %d times.") % _deaths
     c.add_child(UIKit.label(line, 30, UIKit.C_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 
     var row := HBoxContainer.new()
@@ -511,11 +599,12 @@ func _show_complete(old_best: float, record: bool) -> void:
     c.add_child(row)
 
     if record:
-        c.add_child(UIKit.label("NEW RECORD!  (before: %s)" % _format_time(old_best), 24, UIKit.C_GREEN, HORIZONTAL_ALIGNMENT_CENTER))
+        c.add_child(UIKit.label(Loc.t("NEW RECORD!  (before: %s)") % _format_time(old_best), 24, GameData.safe_color(UIKit.C_GREEN), HORIZONTAL_ALIGNMENT_CENTER))
+    _add_compare_block(c)
     if world_done:
         var next_world := GameData.get_world(world_id + 1)
         if not next_world.is_empty():
-            var msg := "World %d (%s) is unlocked!" % [world_id + 1, str(next_world.get("name", ""))]
+            var msg := Loc.t("World %d (%s) is unlocked!") % [world_id + 1, str(next_world.get("name", ""))]
             c.add_child(UIKit.label(msg, 24, UIKit.C_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 
     var buttons := HBoxContainer.new()
@@ -532,6 +621,55 @@ func _show_complete(old_best: float, record: bool) -> void:
         buttons.add_child(next)
     elif _level != GameData.SECRET_LEVEL:
         c.add_child(UIKit.label("More levels are coming soon.", 20, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+
+    if _director != null:           # Phase 15.3: watch the run that was just finished, or the best run
+        var watch := HBoxContainer.new()
+        watch.add_theme_constant_override("separation", 12)
+        c.add_child(watch)
+        var this_run := UIKit.button("WATCH THIS RUN", "", Vector2(0, 56), 20)
+        this_run.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        this_run.disabled = not ReplayStore.has_run(_level, ReplayStore.KIND_LAST)
+        this_run.pressed.connect(_watch.bind(ReplayStore.KIND_LAST))
+        watch.add_child(this_run)
+        var best_run := UIKit.button("WATCH BEST RUN", "", Vector2(0, 56), 20)
+        best_run.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        best_run.disabled = not ReplayStore.has_run(_level, ReplayStore.KIND_BEST)
+        best_run.pressed.connect(_watch.bind(ReplayStore.KIND_BEST))
+        watch.add_child(best_run)
+
+
+## Phase 15.5: this run against the best run, and what the level has done to the player so far.
+func _add_compare_block(c: VBoxContainer) -> void:
+    if _compare.is_empty() or not bool(_compare.get("saved", false)):
+        return
+    if bool(_compare.get("had_best", false)):
+        var best_time := float(_compare.get("best_time", 0.0))
+        var delta := _elapsed - best_time
+        var sign_text := "+" if delta >= 0.0 else "-"
+        var row := HBoxContainer.new()
+        row.add_theme_constant_override("separation", 12)
+        row.add_child(UIKit.stat_tile("Best Run", _format_time(best_time)))
+        row.add_child(UIKit.stat_tile("Difference", "%s%.2fs" % [sign_text, absf(delta)]))
+        row.add_child(UIKit.stat_tile("Best Run Deaths", str(int(_compare.get("best_deaths", 0)))))
+        c.add_child(row)
+        if bool(_compare.get("new_best", false)):
+            c.add_child(UIKit.label("NEW BEST RUN! It is saved as your ghost.", 22, GameData.safe_color(UIKit.C_GREEN), HORIZONTAL_ALIGNMENT_CENTER))
+    else:
+        c.add_child(UIKit.label("First recorded run. It is now your ghost to beat!", 22, GameData.safe_color(UIKit.C_GREEN), HORIZONTAL_ALIGNMENT_CENTER))
+    var summary: Variant = _compare.get("summary", {})
+    if summary is Dictionary and int((summary as Dictionary).get("total", 0)) > 0:
+        var text := Loc.t("All-time deaths in this level: %d") % int(summary["total"])
+        if str(summary.get("cause", "")) != "":
+            var killer := _cause_text(str(summary["cause"])).trim_prefix("Killed by: ")
+            text += "   -   " + Loc.t("Deadliest: %s (%d)") % [killer, int(summary.get("cause_deaths", 0))]
+        var line := UIKit.label(text, 20, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+        line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        c.add_child(line)
+
+
+func _watch(kind: String) -> void:
+    get_tree().paused = false
+    ReplayStore.request_replay(_level, kind, SceneManager.LEVEL_SELECT)
 
 
 func _go_select() -> void:

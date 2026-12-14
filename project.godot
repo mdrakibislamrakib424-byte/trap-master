@@ -12,8 +12,10 @@ config/quit_on_go_back=false
 
 InputSetup="*res://scripts/autoload/input_setup.gd"
 GameData="*res://scripts/autoload/game_data.gd"
+Loc="*res://scripts/autoload/loc.gd"
 SceneManager="*res://scripts/autoload/scene_manager.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
+Phase13="*res://scripts/phase13/p13_core.gd"
 
 [display]
 

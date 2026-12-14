@@ -1,0 +1,190 @@
+{
+ "name": "Trap Alley",
+ "author": "TRAP MASTER",
+ "world": 2,
+ "bounds": [
+  -448,
+  -896,
+  10298,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  9250,
+  600
+ ],
+ "max_tier": 1,
+ "blocks": [
+  [
+   -400,
+   600,
+   6300,
+   500
+  ],
+  [
+   6620,
+   600,
+   2980,
+   500
+  ]
+ ],
+ "spikes": [],
+ "checkpoints": [
+  [
+   1800,
+   600
+  ],
+  [
+   3000,
+   600
+  ],
+  [
+   4000,
+   600
+  ],
+  [
+   5200,
+   600
+  ],
+  [
+   6900,
+   600
+  ],
+  [
+   7900,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "sudden_wall",
+   "pos": [
+    1200,
+    600
+   ]
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    2180,
+    350
+   ],
+   "params": {
+    "dir": "down",
+    "length": 250,
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    2480,
+    350
+   ],
+   "params": {
+    "dir": "down",
+    "length": 250,
+    "phase": 1.4
+   }
+  },
+  {
+   "type": "falling_rock",
+   "pos": [
+    3400,
+    150
+   ]
+  },
+  {
+   "type": "moving_wall",
+   "pos": [
+    4340,
+    504
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 140
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    5940,
+    600
+   ],
+   "params": {
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    6110,
+    600
+   ],
+   "params": {
+    "phase": 1.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    6280,
+    600
+   ],
+   "params": {
+    "phase": 2.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    6450,
+    600
+   ],
+   "params": {
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    7300,
+    600
+   ]
+  },
+  {
+   "type": "electric_trap",
+   "pos": [
+    8220,
+    578
+   ]
+  }
+ ],
+ "enemies": [],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Trap Alley",
+   "size": 30
+  }
+ ],
+ "hints": [
+  "A wall can slam shut. Move on or jump over.",
+  "Lasers blink. Wait for the dark phase.",
+  "Rocks fall when you pass under them. Run!",
+  "A wall can slam shut. Move on or jump over.",
+  "The platforms blink. Do not stop on them.",
+  "Watch the saw once, then run through the gap.",
+  "The spark is timed. Jump when it is gone."
+ ]
+}

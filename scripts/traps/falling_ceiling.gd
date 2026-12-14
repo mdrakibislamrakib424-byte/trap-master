@@ -58,5 +58,5 @@ func _draw() -> void:
     for i in teeth:   # tell: teeth on the underside
         var x := 6.0 + i * 24.0
         if not Art.put(self, "spike", Rect2(o.x + x, -14.0, 16.0, 14.0)):
-            draw_colored_polygon(PackedVector2Array([Vector2(o.x + x, 0.0), Vector2(o.x + x + 8.0, -12.0), Vector2(o.x + x + 16.0, 0.0)]), COL_DANGER)
+            draw_colored_polygon(PackedVector2Array([Vector2(o.x + x, 0.0), Vector2(o.x + x + 8.0, -12.0), Vector2(o.x + x + 16.0, 0.0)]), GameData.danger_color(COL_DANGER))
     draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

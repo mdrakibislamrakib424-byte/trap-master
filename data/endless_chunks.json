@@ -1,0 +1,1095 @@
+{
+ "version": 1,
+ "margin": 240,
+ "start": {
+  "id": "start",
+  "family": "start",
+  "tier": 0,
+  "width": 900,
+  "blocks": [
+   [
+    0,
+    600,
+    900,
+    500
+   ]
+  ],
+  "spikes": [],
+  "traps": [],
+  "enemies": [],
+  "signs": [
+   [
+    90,
+    420,
+    "ENDLESS MODE",
+    30
+   ],
+   [
+    90,
+    462,
+    "Run right. A checkpoint comes every few sections.",
+    20
+   ]
+  ]
+ },
+ "rest": {
+  "id": "rest",
+  "family": "rest",
+  "tier": 0,
+  "width": 720,
+  "blocks": [
+   [
+    0,
+    600,
+    720,
+    500
+   ]
+  ],
+  "spikes": [],
+  "traps": [],
+  "enemies": [],
+  "signs": [
+   [
+    250,
+    440,
+    "CHECKPOINT   +1 LIFE",
+    22
+   ]
+  ],
+  "checkpoint": [
+   360,
+   600
+  ]
+ },
+ "chunks": [
+  {
+   "id": "spikes_2",
+   "family": "spikes",
+   "tier": 1,
+   "width": 900,
+   "blocks": [
+    [
+     0,
+     600,
+     900,
+     500
+    ]
+   ],
+   "spikes": [
+    [
+     440,
+     600,
+     2
+    ]
+   ],
+   "traps": [],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "hidden_pair",
+   "family": "hidden",
+   "tier": 1,
+   "width": 960,
+   "blocks": [
+    [
+     0,
+     600,
+     960,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "hidden_spike",
+     "pos": [
+      470,
+      600
+     ],
+     "params": {
+      "count": 2
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "saw_lane",
+   "family": "saw",
+   "tier": 1,
+   "width": 1100,
+   "blocks": [
+    [
+     0,
+     600,
+     1100,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "moving_saw",
+     "pos": [
+      380,
+      574
+     ],
+     "params": {
+      "to": [
+       300,
+       0
+      ],
+      "speed": 220
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "hop_gap",
+   "family": "gap",
+   "tier": 1,
+   "width": 1000,
+   "blocks": [
+    [
+     0,
+     600,
+     430,
+     500
+    ],
+    [
+     570,
+     600,
+     430,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "low_wall",
+   "family": "block",
+   "tier": 1,
+   "width": 1000,
+   "blocks": [
+    [
+     0,
+     600,
+     1000,
+     500
+    ],
+    [
+     450,
+     536,
+     100,
+     64
+    ]
+   ],
+   "spikes": [],
+   "traps": [],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "spikes_3",
+   "family": "spikes",
+   "tier": 1,
+   "width": 1000,
+   "blocks": [
+    [
+     0,
+     600,
+     1000,
+     500
+    ]
+   ],
+   "spikes": [
+    [
+     420,
+     600,
+     3
+    ]
+   ],
+   "traps": [],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "sudden_wall",
+   "family": "wall",
+   "tier": 2,
+   "width": 1000,
+   "blocks": [
+    [
+     0,
+     600,
+     1000,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "sudden_wall",
+     "pos": [
+      500,
+      600
+     ]
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "laser_pair",
+   "family": "laser",
+   "tier": 2,
+   "width": 1200,
+   "blocks": [
+    [
+     0,
+     600,
+     1200,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "laser_trap",
+     "pos": [
+      480,
+      350
+     ],
+     "params": {
+      "dir": "down",
+      "length": 250,
+      "phase": 0.0
+     }
+    },
+    {
+     "type": "laser_trap",
+     "pos": [
+      780,
+      350
+     ],
+     "params": {
+      "dir": "down",
+      "length": 250,
+      "phase": 1.4
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "falling_rock",
+   "family": "rock",
+   "tier": 2,
+   "width": 1000,
+   "blocks": [
+    [
+     0,
+     600,
+     1000,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "falling_rock",
+     "pos": [
+      500,
+      150
+     ]
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "moving_wall",
+   "family": "wall",
+   "tier": 2,
+   "width": 1200,
+   "blocks": [
+    [
+     0,
+     600,
+     1200,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "moving_wall",
+     "pos": [
+      440,
+      504
+     ],
+     "params": {
+      "to": [
+       300,
+       0
+      ],
+      "speed": 140
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "monster",
+   "family": "monster",
+   "tier": 2,
+   "width": 1100,
+   "blocks": [
+    [
+     0,
+     600,
+     1100,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "monster_trap",
+     "pos": [
+      560,
+      600
+     ]
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "blink_bridge",
+   "family": "blink",
+   "tier": 2,
+   "width": 1700,
+   "blocks": [
+    [
+     0,
+     600,
+     800,
+     500
+    ],
+    [
+     1520,
+     600,
+     180,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "disappearing_platform",
+     "pos": [
+      840,
+      600
+     ],
+     "params": {
+      "phase": 0.0
+     }
+    },
+    {
+     "type": "disappearing_platform",
+     "pos": [
+      1010,
+      600
+     ],
+     "params": {
+      "phase": 1.0
+     }
+    },
+    {
+     "type": "disappearing_platform",
+     "pos": [
+      1180,
+      600
+     ],
+     "params": {
+      "phase": 2.0
+     }
+    },
+    {
+     "type": "disappearing_platform",
+     "pos": [
+      1350,
+      600
+     ],
+     "params": {
+      "phase": 0.0
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "twin_gap",
+   "family": "gap",
+   "tier": 2,
+   "width": 1300,
+   "blocks": [
+    [
+     0,
+     600,
+     360,
+     500
+    ],
+    [
+     520,
+     600,
+     180,
+     500
+    ],
+    [
+     860,
+     600,
+     440,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "moving_spikes",
+   "family": "spikes",
+   "tier": 3,
+   "width": 1200,
+   "blocks": [
+    [
+     0,
+     600,
+     1200,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "moving_spikes",
+     "pos": [
+      440,
+      600
+     ],
+     "params": {
+      "count": 4,
+      "to": [
+       300,
+       0
+      ],
+      "speed": 170
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "flash_saw",
+   "family": "saw",
+   "tier": 3,
+   "width": 1000,
+   "blocks": [
+    [
+     0,
+     600,
+     1000,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "flash_saw",
+     "pos": [
+      500,
+      600
+     ]
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "electric",
+   "family": "electric",
+   "tier": 3,
+   "width": 1100,
+   "blocks": [
+    [
+     0,
+     600,
+     1100,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "electric_trap",
+     "pos": [
+      420,
+      578
+     ]
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "surprise_saw",
+   "family": "saw",
+   "tier": 3,
+   "width": 1300,
+   "blocks": [
+    [
+     0,
+     600,
+     1300,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "surprise_saw",
+     "pos": [
+      800,
+      574
+     ]
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "fake_safe",
+   "family": "fake",
+   "tier": 3,
+   "width": 1100,
+   "blocks": [
+    [
+     0,
+     600,
+     1100,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "fake_safe_zone",
+     "pos": [
+      450,
+      600
+     ],
+     "params": {
+      "w": 200
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "time_bomb",
+   "family": "bomb",
+   "tier": 3,
+   "width": 1100,
+   "blocks": [
+    [
+     0,
+     600,
+     1100,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "time_bomb",
+     "pos": [
+      550,
+      600
+     ]
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "crush_pair",
+   "family": "crush",
+   "tier": 3,
+   "width": 1300,
+   "blocks": [
+    [
+     0,
+     600,
+     1300,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "crushing_trap",
+     "pos": [
+      450,
+      220
+     ]
+    },
+    {
+     "type": "crushing_trap",
+     "pos": [
+      750,
+      220
+     ],
+     "params": {
+      "phase": 1.5
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "hidden3_saw",
+   "family": "combo",
+   "tier": 3,
+   "width": 1300,
+   "blocks": [
+    [
+     0,
+     600,
+     1300,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "hidden_spike",
+     "pos": [
+      400,
+      600
+     ],
+     "params": {
+      "count": 3
+     }
+    },
+    {
+     "type": "moving_saw",
+     "pos": [
+      800,
+      574
+     ],
+     "params": {
+      "to": [
+       160,
+       0
+      ],
+      "speed": 200
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "patroller",
+   "family": "enemy",
+   "tier": 4,
+   "width": 1300,
+   "blocks": [
+    [
+     0,
+     600,
+     1300,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [],
+   "enemies": [
+    {
+     "type": "patroller",
+     "pos": [
+      650,
+      600
+     ]
+    }
+   ],
+   "signs": []
+  },
+  {
+   "id": "hopper",
+   "family": "enemy",
+   "tier": 4,
+   "width": 1300,
+   "blocks": [
+    [
+     0,
+     600,
+     1300,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [],
+   "enemies": [
+    {
+     "type": "hopper",
+     "pos": [
+      650,
+      600
+     ]
+    }
+   ],
+   "signs": []
+  },
+  {
+   "id": "flyer",
+   "family": "enemy",
+   "tier": 4,
+   "width": 1300,
+   "blocks": [
+    [
+     0,
+     600,
+     1300,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [],
+   "enemies": [
+    {
+     "type": "flyer",
+     "pos": [
+      650,
+      600
+     ]
+    }
+   ],
+   "signs": []
+  },
+  {
+   "id": "mimic",
+   "family": "enemy",
+   "tier": 4,
+   "width": 1100,
+   "blocks": [
+    [
+     0,
+     600,
+     1100,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [],
+   "enemies": [
+    {
+     "type": "mimic_stump",
+     "pos": [
+      600,
+      600
+     ]
+    }
+   ],
+   "signs": []
+  },
+  {
+   "id": "spike_run",
+   "family": "spikes",
+   "tier": 4,
+   "width": 1300,
+   "blocks": [
+    [
+     0,
+     600,
+     1300,
+     500
+    ]
+   ],
+   "spikes": [
+    [
+     420,
+     600,
+     2
+    ],
+    [
+     760,
+     600,
+     3
+    ]
+   ],
+   "traps": [],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "falling_ceiling",
+   "family": "rock",
+   "tier": 4,
+   "width": 1100,
+   "blocks": [
+    [
+     0,
+     600,
+     1100,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "falling_ceiling",
+     "pos": [
+      450,
+      280
+     ],
+     "params": {
+      "w": 200,
+      "h": 40,
+      "fall": 260
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "twin_saws",
+   "family": "saw",
+   "tier": 4,
+   "width": 1500,
+   "blocks": [
+    [
+     0,
+     600,
+     1500,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "moving_saw",
+     "pos": [
+      400,
+      574
+     ],
+     "params": {
+      "to": [
+       300,
+       0
+      ],
+      "speed": 240
+     }
+    },
+    {
+     "type": "moving_saw",
+     "pos": [
+      900,
+      574
+     ],
+     "params": {
+      "to": [
+       300,
+       0
+      ],
+      "speed": 240
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "gauntlet_a",
+   "family": "combo",
+   "tier": 5,
+   "width": 1900,
+   "blocks": [
+    [
+     0,
+     600,
+     1900,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "flash_saw",
+     "pos": [
+      450,
+      600
+     ]
+    },
+    {
+     "type": "sudden_wall",
+     "pos": [
+      850,
+      600
+     ]
+    },
+    {
+     "type": "hidden_spike",
+     "pos": [
+      1250,
+      600
+     ],
+     "params": {
+      "count": 2
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "gauntlet_b",
+   "family": "combo",
+   "tier": 5,
+   "width": 1800,
+   "blocks": [
+    [
+     0,
+     600,
+     1800,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "time_bomb",
+     "pos": [
+      450,
+      600
+     ]
+    },
+    {
+     "type": "falling_rock",
+     "pos": [
+      900,
+      150
+     ]
+    },
+    {
+     "type": "hidden_spike",
+     "pos": [
+      1250,
+      600
+     ],
+     "params": {
+      "count": 3
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  },
+  {
+   "id": "mimic_spikes",
+   "family": "combo",
+   "tier": 5,
+   "width": 1600,
+   "blocks": [
+    [
+     0,
+     600,
+     1600,
+     500
+    ]
+   ],
+   "spikes": [
+    [
+     400,
+     600,
+     2
+    ]
+   ],
+   "traps": [],
+   "enemies": [
+    {
+     "type": "mimic_stump",
+     "pos": [
+      900,
+      600
+     ]
+    }
+   ],
+   "signs": []
+  },
+  {
+   "id": "saw_wall",
+   "family": "combo",
+   "tier": 5,
+   "width": 1700,
+   "blocks": [
+    [
+     0,
+     600,
+     1700,
+     500
+    ]
+   ],
+   "spikes": [],
+   "traps": [
+    {
+     "type": "moving_wall",
+     "pos": [
+      440,
+      504
+     ],
+     "params": {
+      "to": [
+       300,
+       0
+      ],
+      "speed": 150
+     }
+    },
+    {
+     "type": "moving_saw",
+     "pos": [
+      950,
+      574
+     ],
+     "params": {
+      "to": [
+       300,
+       0
+      ],
+      "speed": 240
+     }
+    }
+   ],
+   "enemies": [],
+   "signs": []
+  }
+ ]
+}

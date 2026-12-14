@@ -56,7 +56,7 @@ func _ready() -> void:
     if _player != null:
         _ray.exclude = [_player.get_rid()]
     _build_poly()
-    if GameData.high_quality and (style == "meteor" or style == "ball") and Art.tex("glow") != null:
+    if GameData.fx_lights() and (style == "meteor" or style == "ball") and Art.tex("glow") != null:
         add_child(Art.glow(Color(color.r, color.g, color.b, 0.55), radius * 3.0))
     queue_redraw()
 

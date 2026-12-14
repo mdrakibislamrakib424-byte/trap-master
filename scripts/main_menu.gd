@@ -3,12 +3,12 @@ extends Control
 
 const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
+const MenuPanels = preload("res://scripts/ui/menu_panels.gd")
 
-const VERSION_TEXT := "v0.6  -  Maze levels"
+const VERSION_TEXT := "v0.12.1  -  Levels 1-10: new mazes"
 
 var _modal: Control = null
 var _logo_trap: Label = null
-var _reset_armed := false
 
 
 func _ready() -> void:
@@ -19,6 +19,15 @@ func _ready() -> void:
     _build_layout()
     _start_logo_pulse()
     SceneManager.back_requested.connect(_on_back_requested)
+    _open_pending.call_deferred()        # after the Phase 13 top bar was added, so modals stay above it
+
+
+func _open_pending() -> void:
+    if MenuPanels.reopen_settings:       # the menu was rebuilt after a language or colour change
+        MenuPanels.reopen_settings = false
+        MenuPanels.settings(self)
+    else:
+        MenuPanels.show_load_notice(self)
 
 
 # ------------------------------------------------------------------ layout
@@ -148,13 +157,13 @@ func _current_world_name() -> String:
 
 func _last_played_text() -> String:
     if GameData.last_level > 0:
-        return "Level %d" % GameData.last_level
+        return Loc.t("Level %d") % GameData.last_level
     return "-"
 
 
-func _open_modal(title: String, width: float = 760.0, close_text: String = "CLOSE") -> VBoxContainer:
+func _open_modal(title: String, width: float = 760.0, close_text: String = "CLOSE", max_height: float = 0.0) -> VBoxContainer:
     _close_modal()
-    var d: Dictionary = UIKit.make_modal(self, title, width, close_text, _close_modal)
+    var d: Dictionary = UIKit.make_modal(self, title, width, close_text, _close_modal, max_height)
     _modal = d["root"]
     return d["content"]
 
@@ -186,6 +195,9 @@ func _coming_soon(title: String, phase: String, description: String) -> void:
 
 # ------------------------------------------------------------------ actions
 func _on_play() -> void:
+    if not GameData.tutorial_done and GameData.completed_levels.is_empty():
+        MenuPanels.tutorial_prompt(self)       # first time: offer the practice course
+        return
     SceneManager.play_level(GameData.highest_unlocked_level())
 
 
@@ -221,7 +233,7 @@ func _on_world_chosen(id: int) -> void:
 
 
 func _on_game_modes() -> void:
-    _coming_soon("GAME MODES", "Phase 14", "Adventure, Speedrun, Endless, Boss Rush and Custom Level modes.")
+    SceneManager.change_scene("res://scenes/modes.tscn")
 
 
 func _on_characters() -> void:
@@ -241,101 +253,11 @@ func _on_leaderboard() -> void:
 
 
 func _on_statistics() -> void:
-    var c := _open_modal("STATISTICS", 820.0)
-    var grid := GridContainer.new()
-    grid.columns = 2
-    grid.add_theme_constant_override("h_separation", 12)
-    grid.add_theme_constant_override("v_separation", 12)
-    grid.add_child(UIKit.stat_tile("Completed Levels", "%d / %d" % [GameData.completed_levels.size(), GameData.TOTAL_LEVELS]))
-    grid.add_child(UIKit.stat_tile("Total Deaths", str(GameData.total_deaths)))
-    grid.add_child(UIKit.stat_tile("Current World", _current_world_name()))
-    grid.add_child(UIKit.stat_tile("Last Played", _last_played_text()))
-    grid.add_child(UIKit.stat_tile("Coins", str(GameData.coins)))
-    grid.add_child(UIKit.stat_tile("XP", str(GameData.xp)))
-    c.add_child(grid)
-
-    c.add_child(UIKit.label("WORLD PROGRESS", 17, UIKit.C_MUTED))
-    var row := HBoxContainer.new()
-    row.add_theme_constant_override("separation", 8)
-    for w in GameData.worlds:
-        var id := int(w["id"])
-        row.add_child(UIKit.stat_tile("World %d" % id, "%d / %d" % [GameData.completed_in_world(id), GameData.LEVELS_PER_WORLD], 26))
-    c.add_child(row)
-    c.add_child(_wrapped("Best time, playtime and jump stats arrive in Phase 12.", 20, UIKit.C_MUTED))
+    MenuPanels.statistics(self)
 
 
 func _on_settings() -> void:
-    _reset_armed = false
-    var c := _open_modal("SETTINGS", 700.0)
-    _toggle_row(c, "Music", GameData.music_on, _set_music)
-    _toggle_row(c, "Sound Effects", GameData.sound_on, _set_sound)
-    _toggle_row(c, "Vibration", GameData.vibration_on, _set_vibration)
-    _toggle_row(c, "High Graphics (turn off if the game lags)", GameData.high_quality, _set_quality)
-    c.add_child(UIKit.label("Language: English  (Bangla arrives in Phase 12)", 20, UIKit.C_MUTED))
-    var customize := UIKit.button("CUSTOMIZE CONTROLS", "", Vector2(0, 64), 24)
-    customize.pressed.connect(_on_customize_controls)
-    c.add_child(customize)
-    var reset := UIKit.button("RESET PROGRESS", "DangerButton", Vector2(0, 64), 24)
-    reset.pressed.connect(_on_reset_pressed.bind(reset))
-    c.add_child(reset)
-
-
-func _on_customize_controls() -> void:
-    GameData.controls_return_scene = SceneManager.MAIN_MENU
-    SceneManager.change_scene(SceneManager.CONTROLS_EDITOR)
-
-
-func _toggle_row(parent: Control, text: String, value: bool, on_change: Callable) -> void:
-    var row := HBoxContainer.new()
-    var l := UIKit.label(text, 28)
-    l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-    row.add_child(l)
-    var t := UIKit.button("ON" if value else "OFF", "ToggleButton", Vector2(150, 60), 24)
-    t.toggle_mode = true
-    t.button_pressed = value
-    t.toggled.connect(func(is_on: bool) -> void:
-        t.text = "ON" if is_on else "OFF"
-        on_change.call(is_on)
-    )
-    row.add_child(t)
-    parent.add_child(row)
-
-
-func _set_quality(v: bool) -> void:
-    GameData.high_quality = v
-    GameData.save_data()
-
-
-func _set_music(v: bool) -> void:
-    GameData.music_on = v
-    GameData.save_data()
-    AudioManager.apply_settings()
-
-
-func _set_sound(v: bool) -> void:
-    GameData.sound_on = v
-    GameData.save_data()
-
-
-func _set_vibration(v: bool) -> void:
-    GameData.vibration_on = v
-    GameData.save_data()
-
-
-func _on_reset_pressed(btn: Button) -> void:
-    if not _reset_armed:
-        _reset_armed = true
-        btn.text = "TAP AGAIN TO CONFIRM"
-        get_tree().create_timer(3.0).timeout.connect(func() -> void:
-            _reset_armed = false
-            if is_instance_valid(btn):
-                btn.text = "RESET PROGRESS"
-        )
-    else:
-        _reset_armed = false
-        GameData.reset_progress()
-        SceneManager.change_scene(SceneManager.MAIN_MENU)
+    MenuPanels.settings(self)
 
 
 func _on_about() -> void:
@@ -355,5 +277,8 @@ func _on_exit() -> void:
     var c := _open_modal("QUIT GAME?", 640.0, "STAY")
     c.add_child(_wrapped("Your progress is saved automatically.", 24, UIKit.C_MUTED))
     var yes := UIKit.button("YES, QUIT", "DangerButton", Vector2(0, 72), 28)
-    yes.pressed.connect(func() -> void: get_tree().quit())
+    yes.pressed.connect(func() -> void:
+        GameData.flush()
+        get_tree().quit()
+    )
     c.add_child(yes)

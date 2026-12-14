@@ -24,6 +24,7 @@ const CheckpointScript = preload("res://scripts/levels/checkpoint.gd")
 const DeathMessages = preload("res://scripts/levels/death_messages.gd")
 const RageMeter = preload("res://scripts/ui/rage_meter.gd")
 const LifeMeter = preload("res://scripts/ui/life_meter.gd")
+const ReplayDirector = preload("res://scripts/replay/replay_director.gd")
 
 const HINT_AFTER_DEATHS := 5      # deaths in one section before the HINT button appears
 const RAGE_MAX_DEATHS := 10       # deaths in one section that fill the rage meter
@@ -58,6 +59,8 @@ var _time_label: Label = null
 var _theme: Dictionary = {}
 var _hud_left: VBoxContainer = null
 var _life_meter: Control = null
+var _hud_layer: CanvasLayer = null    # the whole HUD (the replay screen hides it)
+var _director: Node = null              # Phase 15: records runs, draws ghosts and death marks
 
 
 # ------------------------------------------------------------------ virtual methods
@@ -142,14 +145,20 @@ func _quit_scene() -> String:
     return SceneManager.GAME
 
 
+## Phase 15: the level number that records runs and shows ghosts and death marks. 0 = none.
+func _replay_level() -> int:
+    return 0
+
+
 # ------------------------------------------------------------------ setup
 func _ready() -> void:
     _theme = GameData.get_world_theme(_world_id())
     _build_background()
-    if GameData.high_quality and not _plain_look():
+    if GameData.fx_scenery() and not _plain_look():
         _build_scenery()
         _build_ambient()
-        _build_vignette()
+        if GameData.fx_lights():
+            _build_vignette()
     world = Node2D.new()
     world.name = "World"
     add_child(world)
@@ -160,12 +169,14 @@ func _ready() -> void:
     _populate(world)
     _build_player()
     _build_hud()
+    _build_replay()
     _restore_progress()
     _play_world_music()
     SceneManager.back_requested.connect(_on_back)
 
 
 func _exit_tree() -> void:
+    GameData.flush()
     if get_tree() != null:
         get_tree().paused = false
 
@@ -242,7 +253,7 @@ func _build_vignette() -> void:
 
 ## Short colour flash over the whole screen.
 func flash_screen(color: Color, duration: float = 0.25) -> void:
-    if not GameData.high_quality:
+    if not GameData.fx_flash():
         return
     var layer := CanvasLayer.new()
     layer.layer = 8
@@ -259,7 +270,7 @@ func flash_screen(color: Color, duration: float = 0.25) -> void:
 
 ## Level finished: confetti and a golden flash.
 func celebrate(at: Vector2) -> void:
-    if not GameData.high_quality:
+    if not GameData.fx_scenery():
         return
     var p := Art.confetti()
     p.position = at
@@ -437,8 +448,11 @@ func add_spikes(parent: Node, pos: Vector2, count: int, down: bool = false) -> v
     vis.draw.connect(func() -> void:
         for i in count:
             var x := i * 32.0
-            if Art.tex("spike") == null:
-                vis.draw_colored_polygon(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 16.0, 34.0 * dir), Vector2(x + 32.0, 0.0)]), Color("ff4d5e"))
+            if Art.tex("spike") == null or GameData.color_friendly:
+                var tip := PackedVector2Array([Vector2(x, 0.0), Vector2(x + 16.0, 34.0 * dir), Vector2(x + 32.0, 0.0)])
+                vis.draw_colored_polygon(tip, GameData.danger_color(Color("ff4d5e")))
+                if GameData.color_friendly:
+                    vis.draw_polyline(PackedVector2Array([tip[0], tip[1], tip[2], tip[0]]), Color.WHITE, 2.0)
                 continue
             vis.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, -dir))
             Art.put(vis, "spike", Rect2(x, -34.0, 32.0, 34.0))
@@ -483,7 +497,7 @@ func _restore_progress() -> void:
     _set_checkpoint(saved, false)
     player.global_position = player.spawn_position
     player.respawn()
-    _show_banner(DeathMessages.welcome_back(), "Continuing from checkpoint %d" % saved)
+    _show_banner(DeathMessages.welcome_back(), Loc.t("Continuing from checkpoint %d") % saved)
 
 
 func _restart_level() -> void:
@@ -509,12 +523,24 @@ func _build_player() -> void:
     player.set_camera_limits(int(wr.position.x), int(wr.end.x), int(wr.position.y), int(wr.end.y))
     player.died.connect(_on_player_died)
     player.respawned.connect(_on_player_respawned)
+    player.jumped.connect(_on_player_jumped)
+    player.dashed.connect(_on_player_dashed)
+
+
+func _build_replay() -> void:
+    var number := _replay_level()
+    if number <= 0:
+        return
+    _director = ReplayDirector.new()
+    _director.configure(player, world, number, _hud_left, _time_label)
+    add_child(_director)
 
 
 func _build_hud() -> void:
     var hud := CanvasLayer.new()
     hud.layer = 10
     add_child(hud)
+    _hud_layer = hud
 
     var root := Control.new()
     root.theme = UIKit.get_theme()
@@ -609,7 +635,7 @@ func _build_hud() -> void:
 func _update_hud() -> void:
     if _death_label == null:
         return
-    _death_label.text = "DEATHS  %d" % _deaths
+    _death_label.text = Loc.t("DEATHS") + "  %d" % _deaths
     _rage.set_value(_rage_value())
     _hint_btn.visible = _section_deaths >= (2 if _uses_lives() else HINT_AFTER_DEATHS)
     if _life_meter != null:
@@ -629,8 +655,10 @@ func _process(delta: float) -> void:
         return
     if not _finished:
         _elapsed += delta
+        if _counts_stats():
+            GameData.add_play_time(delta)
     if _time_label != null:
-        _time_label.text = "TIME  " + _format_time(_elapsed)
+        _time_label.text = Loc.t("TIME") + "  " + _format_time(_elapsed)
     if _debug == null:
         return
     var cause := player.last_death_cause if player.last_death_cause != "" else "-"
@@ -642,6 +670,17 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ death + messages
+## Statistics (Phase 12): jumps and dashes of real levels. Swimming strokes are not jumps.
+func _on_player_jumped(kind: String) -> void:
+    if _counts_stats() and kind != "swim":
+        GameData.note_jump()
+
+
+func _on_player_dashed() -> void:
+    if _counts_stats():
+        GameData.note_dash()
+
+
 func _on_player_died() -> void:
     _deaths += 1
     _section_deaths += 1
@@ -649,14 +688,14 @@ func _on_player_died() -> void:
         GameData.add_death()
     var cause := player.last_death_cause
     player.shake(9.0, 0.3)
-    flash_screen(Color(0.9, 0.1, 0.15, 0.35))
+    flash_screen(GameData.danger_color(Color(0.9, 0.1, 0.15, 0.35)))
     var sub := _cause_text(cause)
     var game_over := false
     if _uses_lives():
         # taken right away, so leaving the level cannot save the life
         game_over = _lose_life()
         if not game_over:
-            sub += "   -   Lives left: %d" % _lives_left()
+            sub += "   -   " + Loc.t("Lives left: %d") % _lives_left()
     _show_banner(DeathMessages.pick(cause, _is_almost(), _rage_value()), sub)
     _update_hud()
     if game_over:
@@ -678,7 +717,7 @@ func _show_game_over() -> void:
     layer.add_child(host)
     var d: Dictionary = UIKit.make_modal(host, "GAME OVER", 720.0, "MAIN MENU", SceneManager.change_scene.bind(SceneManager.MAIN_MENU))
     var c: VBoxContainer = d["content"]
-    c.add_child(UIKit.label("You failed this level %d times. Back to level 1!" % GameData.MAX_LIVES, 28, UIKit.C_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+    c.add_child(UIKit.label(Loc.t("You failed this level %d times. Back to level 1!") % GameData.MAX_LIVES, 28, UIKit.C_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
     c.add_child(UIKit.label("Your characters, coins and records are safe.", 22, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
     var again := UIKit.button("START FROM LEVEL 1", "PrimaryButton", Vector2(0, 72), 28)
     again.pressed.connect(SceneManager.play_level.bind(1))
@@ -755,6 +794,8 @@ func _pause() -> void:
     _reset_armed = false
     _touch.release_all()
     get_tree().paused = true
+    AudioManager.set_muffled(true)
+    GameData.flush()
 
     _pause_layer = CanvasLayer.new()
     _pause_layer.layer = 50
@@ -787,11 +828,23 @@ func _pause() -> void:
     controls.pressed.connect(_on_controls_pressed)
     c.add_child(controls)
 
-    var row := HBoxContainer.new()
-    row.add_theme_constant_override("separation", 10)
-    row.add_child(_toggle("MUSIC", GameData.music_on, _set_music))
-    row.add_child(_toggle("SOUND", GameData.sound_on, _set_sound))
-    c.add_child(row)
+    if _director != null:      # Phase 15: ghosts and skulls can be switched here, without leaving the level
+        var row := HBoxContainer.new()
+        row.add_theme_constant_override("separation", 10)
+        var ghost_btn := UIKit.button(_ghost_text(), "", Vector2(0, 58), 22)
+        ghost_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        ghost_btn.pressed.connect(_on_pause_ghost.bind(ghost_btn))
+        row.add_child(ghost_btn)
+        var marks_btn := UIKit.button(_marks_text(), "", Vector2(0, 58), 22)
+        marks_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        marks_btn.pressed.connect(_on_pause_marks.bind(marks_btn))
+        row.add_child(marks_btn)
+        c.add_child(row)
+
+    c.add_child(UIKit.volume_row("Music", GameData.music_volume, GameData.music_on,
+            AudioManager.set_music_volume, _commit_volume, _set_music, 52.0, 22))
+    c.add_child(UIKit.volume_row("Sound", GameData.sfx_volume, GameData.sound_on,
+            AudioManager.set_sfx_volume, _commit_sfx_volume, _set_sound, 52.0, 22))
 
     var quit := UIKit.button("QUIT TO MENU", "", Vector2(0, 58), 22)
     quit.pressed.connect(_on_pause_quit)
@@ -806,18 +859,7 @@ func _resume() -> void:
         _pause_layer.queue_free()
         _pause_layer = null
     get_tree().paused = false
-
-
-func _toggle(label_text: String, value: bool, on_change: Callable) -> Button:
-    var b := UIKit.button("%s %s" % [label_text, "ON" if value else "OFF"], "ToggleButton", Vector2(0, 58), 20)
-    b.toggle_mode = true
-    b.button_pressed = value
-    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    b.toggled.connect(func(on: bool) -> void:
-        b.text = "%s %s" % [label_text, "ON" if on else "OFF"]
-        on_change.call(on)
-    )
-    return b
+    AudioManager.set_muffled(false)
 
 
 func _set_music(on: bool) -> void:
@@ -829,6 +871,16 @@ func _set_music(on: bool) -> void:
 func _set_sound(on: bool) -> void:
     GameData.sound_on = on
     GameData.save_data()
+    AudioManager.apply_settings()
+
+
+func _commit_volume() -> void:
+    GameData.save_data()
+
+
+func _commit_sfx_volume() -> void:
+    GameData.save_data()
+    AudioManager.preview_sfx()
 
 
 func _on_pause_hint() -> void:
@@ -853,6 +905,26 @@ func _on_pause_restart(btn: Button) -> void:
     else:
         _reset_armed = false
         _restart_level()
+
+
+func _ghost_text() -> String:
+    return Loc.t("GHOSTS") + ": " + Loc.t(str(GameData.GHOST_NAMES[GameData.ghost_mode]))
+
+
+func _marks_text() -> String:
+    return Loc.t("SKULLS") + ": " + Loc.t("ON" if GameData.death_marks else "OFF")
+
+
+func _on_pause_ghost(btn: Button) -> void:
+    if _director != null:
+        _director.cycle_ghost_mode()
+        btn.text = _ghost_text()
+
+
+func _on_pause_marks(btn: Button) -> void:
+    if _director != null:
+        _director.toggle_marks()
+        btn.text = _marks_text()
 
 
 func _on_controls_pressed() -> void:

@@ -270,6 +270,8 @@ func shake(strength: float, duration: float) -> void:
     var cam: Camera2D = get_viewport().get_camera_2d()
     if cam == null:
         return
+    if not GameData.fx_shake():
+        return
     if p_bool("reduce_shake", false):
         strength *= 0.5
     if _shake_tw != null and _shake_tw.is_valid():
@@ -388,7 +390,7 @@ func _start_intro() -> void:
     shake(5.0, 0.5)
     var m: String = p_str("music", "")
     if m != "" and ResourceLoader.exists(m):
-        _prev_music = AudioManager._wanted_music
+        _prev_music = AudioManager.current_music()
         AudioManager.play_music(m)
         _music_started = true
     bafter(INTRO_TIME, _start_phase.bind(true))
@@ -530,6 +532,8 @@ func _defeat() -> void:
     _hud.call("hide_boss")
     _restore_music()
     play_near("boss_defeat")
+    AudioManager.duck_music(2.4)
+    bafter(0.9, AudioManager.play_sfx.bind("victory"))
     shake(18.0, 0.9)
     var burst := CPUParticles2D.new()
     burst.position = Vector2(0.0, -_bh * 0.5)
@@ -567,9 +571,10 @@ func _restore_music() -> void:
     if not _music_started:
         return
     _music_started = false
-    AudioManager.stop_music()
     if _prev_music != "":
         AudioManager.play_music(_prev_music)
+    else:
+        AudioManager.stop_music()
 
 
 func _exit_tree() -> void:

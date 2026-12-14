@@ -1,7 +1,7 @@
 # TRAP MASTER
 
 Level Devil-style trap platformer (Godot 4.3, Android).
-Roadmap: Phase 0 (setup) and Phase 1 (Main Menu) done, Phase 2 (Player movement) done, Phase 3 (Mobile controls) done, Phase 4 (Trap system) done, Phase 5 (Checkpoint, retry, death) done, Phase 6 (First 10 levels) done, Phase 7A (Worlds, difficulty, World 1 levels 1-20) done, Phase 8 (Enemies and bosses) done. Root Golem guards the exit of level 20.
+Roadmap: Phase 0 (setup) and Phase 1 (Main Menu) done, Phase 2 (Player movement) done, Phase 3 (Mobile controls) done, Phase 4 (Trap system) done, Phase 5 (Checkpoint, retry, death) done, Phase 6 (First 10 levels) done, Phase 7A (Worlds, difficulty, World 1 levels 1-20) done, Phase 8 (Enemies and bosses) done, Phase 10 (Graphics) done, Phase 11 (Sound and music) done, Phase 12 (Save, stats, settings, tutorial, backup, Bangla) done, Phase 13 (Rewards, achievements, daily challenge) done, Phase 14 (Game modes) done, Phase 15 (Replay and ghost) done. Root Golem guards the exit of level 20.
 
 
 ## Phase 8 - Enemies and bosses
@@ -37,3 +37,53 @@ Roadmap: Phase 0 (setup) and Phase 1 (Main Menu) done, Phase 2 (Player movement)
 - One screen per level, built from a letter map: `tools/make_rooms.py` (letters are explained there).
 - Side spikes, swinging balls, key and locked door, chasing wall, pop-up spikes, fake floor.
 - `python3 tools/solve_rooms.py` proves that every maze can be beaten.
+
+## v0.7 - Phase 11 (sound and music)
+- **Sound manager** (`scripts/autoload/audio_manager.gd`): buses Music / SFX / MusicFX, music cross-fade,
+  12 sound voices, per-sound loudness, minimum gap and pitch variation (see the `MIX` table).
+- **Volume**: separate Music and Sound sliders with their own ON/OFF buttons, in Settings and in the pause menu.
+  Saved in the save file (`music_volume`, `sfx_volume`).
+- **Player sounds**: jump, double jump, wall jump, landing (soft and hard), dash, footsteps, swimming.
+- **New effects**: enemy shot, boss intro / roar / hit / defeat, victory fanfare, UI tick
+  (`python3 tools/make_audio.py`; older effects were cleaned of clicks with `--polish`).
+- **Music**: menu, 5 world tracks and boss music cross-fade; restarting a level keeps the music playing.
+  Pause menu muffles the music; the level-complete jingle and boss defeat dip it.
+- Trap sounds get quieter with distance; 10 more traps got an activation sound (`data/traps.json`).
+- The app mutes itself when it goes to the background.
+- Check everything with `python3 tools/validate_audio.py` (missing files, clipping, clicks, loop points).
+  The GitHub smoke test also checks that every sound name used in the code exists.
+
+## v0.8 - Phase 12 (save, stats, settings)
+See PHASE12.md. Safe saving with automatic recovery, statistics, Bangla / English, graphics quality,
+accessibility, tutorial, backup and restore.
+
+## v0.9 - Phase 13 (rewards, achievements, daily)
+See PHASE13_README.md. XP and player level, 45 achievements, costume shop (20 new costumes), daily
+challenge, daily login reward, weekly special level and events. Merged with Phase 12:
+* the Phase 13 state is inside every backup, backup code and safety copy
+* every Phase 13 text has a Bangla translation (`python3 tools/check_lang.py`)
+* colour-friendly mode also changes the Phase 13 screens
+* the Phase 12 jump and dash counters feed the Phase 13 achievements; level 15 unlocks the secret level
+* GitHub build runs `tools/check_phase13.py` and `tools/smoke_phase13.tscn`
+
+## v0.10 - Phase 14 (game modes)
+See PHASE14_README_bn.md and docs/PHASE14_NOTES_en.md. Adventure, Speedrun (level / world), Endless,
+Boss Rush and Custom Levels, opened from GAME MODES in the main menu. Merged with Phase 12 and 13:
+* the mode records (`user://trap_master_modes.json`) are inside every backup, backup code and safety
+  copy, and "Reset progress" clears them; restoring a backup made before Phase 14 keeps the records
+* the mode screens, results and messages have Bangla text (`python3 tools/check_lang.py`)
+* colour-friendly mode also changes the mode result windows
+* the Statistics screen shows Endless best, Boss Rush best and the number of speedruns
+* modes never change the Adventure save, the Phase 12 statistics (jumps, play time, streak) or the
+  Phase 13 level rewards; one-time coin / XP rewards of a mode use `GameData.claim_boss_reward()`
+* GitHub build runs `tools/validate_modes.py` and `tools/smoke_modes.tscn`
+
+## v0.11 - Phase 15 (replay and ghost)
+See PHASE15.md. Every attempt of a real level is recorded; the best run and the last attempt race you as
+ghosts; replays can be watched with pause, speed and a slider; skulls mark where you died; the result
+screen compares with your best run. Merged with Phase 12, 13 and 14:
+* watching a replay never pays coins, XP, achievements or daily progress (Phase 13 ignores replay mode)
+* speedruns and custom levels do not record ghosts (the ghosts belong to the Adventure levels)
+* "Reset progress" deletes all replay files; the replay files are not part of the backup code
+* all new texts have Bangla (`python3 tools/check_lang.py`)
+* Phase 13 got 9 new achievements for Phase 14 (Endless distance, Boss Rush, Speedrun, custom levels)

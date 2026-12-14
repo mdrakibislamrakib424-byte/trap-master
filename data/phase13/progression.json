@@ -1,0 +1,55 @@
+{
+  "max_level": 30,
+  "xp_curve": {"base": 50},
+  "level_up": {"coins_base": 40, "coins_per_level": 10},
+  "titles": [
+    {"level": 1, "name": "Rookie"},
+    {"level": 3, "name": "Runner"},
+    {"level": 5, "name": "Trap Dodger"},
+    {"level": 8, "name": "Survivor"},
+    {"level": 12, "name": "Trap Breaker"},
+    {"level": 16, "name": "Devil Dodger"},
+    {"level": 20, "name": "Trap Master"},
+    {"level": 25, "name": "Legend"},
+    {"level": 30, "name": "Devil Master"}
+  ],
+  "milestones": [
+    {"level": 5, "coins": 100, "badge": "rank_trap_dodger"},
+    {"level": 10, "coins": 200, "badge": "rank_veteran", "skin": "purple:p13_master"},
+    {"level": 15, "coins": 250, "badge": "rank_expert", "bonus": "secret_level"},
+    {"level": 20, "coins": 400, "badge": "rank_trap_master", "skin": "orange:p13_legend"},
+    {"level": 25, "coins": 500, "badge": "rank_legend"},
+    {"level": 30, "coins": 800, "badge": "rank_devil_master"}
+  ],
+  "rules": {
+    "first_clear": {"xp_base": 40, "xp_per_level": 3, "coins": 0},
+    "repeat": {"xp": 8, "daily_cap": 64},
+    "flawless": {"min_level": 3, "xp": 25, "coins": 10},
+    "record": {"xp": 15, "coins": 5},
+    "secret_first": {"xp": 50, "coins": 20},
+    "world_clear": {"xp": 150, "coins": 100}
+  },
+  "login_cycle": [
+    {"coins": 20},
+    {"coins": 30},
+    {"coins": 40, "xp": 30},
+    {"coins": 50},
+    {"coins": 60, "xp": 50},
+    {"coins": 80},
+    {"coins": 150, "xp": 150}
+  ],
+  "badge_names": {
+    "forest_guardian": "Forest Guardian",
+    "desert_king": "Desert King",
+    "lava_slayer": "Lava Slayer",
+    "ice_breaker": "Ice Breaker",
+    "devil_slayer": "Devil Slayer",
+    "hidden_grove": "Hidden Grove",
+    "rank_trap_dodger": "Rank: Trap Dodger",
+    "rank_veteran": "Rank: Veteran",
+    "rank_expert": "Rank: Expert",
+    "rank_trap_master": "Rank: Trap Master",
+    "rank_legend": "Rank: Legend",
+    "rank_devil_master": "Rank: Devil Master"
+  }
+}

@@ -105,6 +105,7 @@ var _dash_cooldown := 0.0
 var _dash_dir := 1
 var _can_dash := true
 var _wall_sliding := false
+var _step_timer := 0.0
 
 var _shape: CollisionShape2D
 var _visual: Node2D
@@ -134,6 +135,9 @@ func _ready() -> void:
     _build_body()
     spawn_position = global_position
     air_jumps_left = MAX_AIR_JUMPS
+    jumped.connect(_on_jumped_sound)
+    landed.connect(_on_landed_sound)
+    dashed.connect(_on_dashed_sound)
 
 
 func _build_body() -> void:
@@ -261,6 +265,7 @@ func _physics_process(delta: float) -> void:
         _on_landed(vy_before)
 
     _update_state()
+    _update_steps(delta)
     _trail.emitting = _dash_time > 0.0
     _land_time = maxf(_land_time - delta, 0.0)
     _update_shadow()
@@ -422,6 +427,42 @@ func _update_state() -> void:
         _state = State.FALL
 
 
+# ------------------------------------------------------------ sounds (Phase 11)
+func _on_jumped_sound(kind: String) -> void:
+    match kind:
+        "double":
+            AudioManager.play_sfx("double_jump")
+        "wall":
+            AudioManager.play_sfx("wall_jump")
+        "swim":
+            AudioManager.play_sfx("splash", -6.0)
+        _:
+            AudioManager.play_sfx("jump")
+
+
+func _on_landed_sound(impact: float) -> void:
+    if impact > MAX_FALL_SPEED * 0.6:
+        AudioManager.play_sfx("land_hard")
+    else:
+        AudioManager.play_sfx("land")
+
+
+func _on_dashed_sound() -> void:
+    AudioManager.play_sfx("dash")
+
+
+## A footstep while running on the ground. Faster running means faster steps.
+func _update_steps(delta: float) -> void:
+    if _state != State.RUN or not is_on_floor() or in_water:
+        _step_timer = 0.1
+        return
+    _step_timer -= delta
+    if _step_timer <= 0.0:
+        var speed := clampf(absf(velocity.x) / RUN_SPEED, 0.4, 1.4)
+        _step_timer = 0.3 / speed
+        AudioManager.play_sfx("step")
+
+
 # ------------------------------------------------------------ death / respawn
 func die() -> void:
     if _state == State.DEAD:
@@ -552,6 +593,90 @@ func set_in_water(value: bool) -> void:
     in_water = value
 
 
+# ------------------------------------------------------------ replay (Phase 15)
+## Animation code of this moment (the numbers of replay_data.gd). The run recorder stores it.
+## The order is the same as in _draw_visual(), so a ghost shows the same picture as the player.
+func replay_anim() -> int:
+    if _state == State.DEAD:
+        return 7
+    if _state == State.DASH:
+        return 5
+    if _state == State.WALL_SLIDE:
+        return 4
+    if _state == State.JUMP:
+        return 2
+    if _state == State.FALL:
+        return 3
+    if _land_time > 0.0:
+        return 6
+    if _state == State.RUN:
+        return 1
+    return 0
+
+
+func facing_dir() -> int:
+    return _facing
+
+
+## Replay mode: the recorded run moves the player. Input and physics are off, the body still
+## touches the traps (so they go off like in the real run) and nothing can kill it, until
+## replay_die() is called at the recorded death.
+func replay_begin() -> void:
+    set_physics_process(false)
+    _respawn_timer.stop()
+    invulnerable = true
+    velocity = Vector2.ZERO
+    _trail.emitting = false
+
+
+## Puts the player in the recorded pose. `delta` moves the camera look-ahead like the real game;
+## the shadow needs the physics space, so it is only updated from a physics frame.
+func replay_pose(pos: Vector2, anim: int, facing: int, flipped: bool, delta: float, with_shadow: bool = true) -> void:
+    if _state == State.DEAD:
+        return
+    global_position = pos
+    _facing = facing
+    var want := -1.0 if flipped else 1.0
+    if gravity_scale != want:
+        set_gravity_scale(want)
+    _land_time = 0.0
+    _wall_sliding = anim == 4
+    match anim:
+        1:
+            _state = State.RUN
+        2:
+            _state = State.JUMP
+        3:
+            _state = State.FALL
+        4:
+            _state = State.WALL_SLIDE
+        5:
+            _state = State.DASH
+        6:
+            _state = State.IDLE
+            _land_time = 0.09
+        _:
+            _state = State.IDLE
+    _trail.emitting = anim == 5
+    if with_shadow:
+        _update_shadow()
+    if not _camera_locked:
+        _camera.offset.x = lerpf(_camera.offset.x, float(_facing) * 60.0, clampf(3.0 * delta, 0.0, 1.0))
+    _visual.queue_redraw()
+
+
+## The recorded run ended with a death: play the normal death (animation, sound, message).
+func replay_die(cause: String) -> void:
+    invulnerable = false
+    hurt(cause)
+    _respawn_timer.stop()
+    invulnerable = true
+
+
+func replay_snap_camera() -> void:
+    _camera.reset_smoothing()
+
+
 # ------------------------------------------------------------ helpers for rooms / HUD
 func set_camera_limits(left: int, right: int, top: int, bottom: int) -> void:
     _camera.limit_left = left
@@ -649,7 +774,7 @@ func _update_shadow() -> void:
 
 ## Screen shake (death, big hits).
 func shake(strength: float, duration: float) -> void:
-    if not GameData.high_quality:
+    if not GameData.fx_shake():
         return
     if _shake_tween != null and _shake_tween.is_valid():
         _shake_tween.kill()

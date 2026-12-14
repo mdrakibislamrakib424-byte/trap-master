@@ -1,0 +1,132 @@
+{
+ "name": "First Steps",
+ "author": "TRAP MASTER",
+ "world": 1,
+ "bounds": [
+  -448,
+  -896,
+  9158,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  8110,
+  600
+ ],
+ "max_tier": 1,
+ "blocks": [
+  [
+   5110,
+   536,
+   100,
+   64
+  ],
+  [
+   -400,
+   600,
+   3390,
+   500
+  ],
+  [
+   3130,
+   600,
+   5330,
+   500
+  ]
+ ],
+ "spikes": [
+  [
+   1140,
+   600,
+   2
+  ],
+  [
+   6080,
+   600,
+   3
+  ]
+ ],
+ "checkpoints": [
+  [
+   1700,
+   600
+  ],
+  [
+   2660,
+   600
+  ],
+  [
+   3660,
+   600
+  ],
+  [
+   4760,
+   600
+  ],
+  [
+   5760,
+   600
+  ],
+  [
+   6760,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "hidden_spike",
+   "pos": [
+    2070,
+    600
+   ],
+   "params": {
+    "count": 2
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    3940,
+    574
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 220
+   }
+  },
+  {
+   "type": "monster_trap",
+   "pos": [
+    7220,
+    600
+   ]
+  }
+ ],
+ "enemies": [],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "First Steps",
+   "size": 30
+  }
+ ],
+ "hints": [
+  "Spikes never move. Jump early and high.",
+  "The floor hides spikes. Jump before you reach the spot.",
+  "A short run-up is enough for this jump.",
+  "Watch the saw once, then run through the gap.",
+  "Step up, do not run into it.",
+  "Spikes never move. Jump early and high.",
+  "The monster wakes when you come close."
+ ]
+}

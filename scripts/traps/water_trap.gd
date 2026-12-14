@@ -56,4 +56,4 @@ func _draw() -> void:
         var frac := clampf(1.0 - _inside_time / drown, 0.0, 1.0)
         var bar := Rect2(_zone.position.x, _zone.position.y - 22.0, _zone.size.x, 10.0)
         draw_rect(bar, Color(0, 0, 0, 0.5))
-        draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color(0.5, 0.9, 1.0) if frac > 0.3 else COL_DANGER)
+        draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color(0.5, 0.9, 1.0) if frac > 0.3 else GameData.danger_color(COL_DANGER))

@@ -46,7 +46,7 @@ func _draw() -> void:
         var o := origin_local()
         draw_rect(Rect2(o.x, o.y + _h, _to.x + _w, 3.0), Color(1, 1, 1, 0.10))   # track
     draw_block(Rect2(0.0, 0.0, _w, _h), false)
-    draw_rect(Rect2(0.0, 0.0, _w, _h), COL_DANGER if _lethal else theme_top(), false, 3.0)
+    draw_rect(Rect2(0.0, 0.0, _w, _h), GameData.danger_color(COL_DANGER) if _lethal else theme_top(), false, 3.0)
     if _lethal:   # tell: warning stripes
         for i in int(_h / 24.0):
             var y := 6.0 + i * 24.0

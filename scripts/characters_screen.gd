@@ -120,7 +120,7 @@ func _refresh() -> void:
     var character := Characters.get_character(_viewed)
     _name_label.text = str(character.get("name", ""))
     _title_label.text = str(character.get("title", ""))
-    _coins_label.text = "COINS  %d" % GameData.coins
+    _coins_label.text = Loc.t("COINS") + "  %d" % GameData.coins
     _figure.queue_redraw()
 
     for child in _character_grid.get_children():
@@ -129,7 +129,7 @@ func _refresh() -> void:
     for c in Characters.all():
         var id := str(c["id"])
         var open := GameData.is_unlocked(id, c.get("unlock", {}))
-        var text := str(c["name"]) if open else "%s (LOCKED)" % str(c["name"])
+        var text := str(c["name"]) if open else "%s (%s)" % [str(c["name"]), Loc.t("LOCKED")]
         var button := UIKit.button(text, "PrimaryButton" if id == _viewed else "", Vector2(0, 64), 22)
         button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         button.pressed.connect(_on_character.bind(id))
@@ -150,7 +150,7 @@ func _refresh() -> void:
         elif not open:
             text += "   -   " + _requirement(rule)
             if _buy_armed == key:
-                text = "TAP AGAIN TO BUY  %s" % str(s["name"])
+                text = Loc.t("TAP AGAIN TO BUY") + "  %s" % str(s["name"])
         var button := UIKit.button(text, "LevelDoneButton" if open else "", Vector2(0, 58), 22)
         button.pressed.connect(_on_skin.bind(skin_id))
         _skin_box.add_child(button)
@@ -159,13 +159,13 @@ func _refresh() -> void:
 func _requirement(rule: Dictionary) -> String:
     match str(rule.get("type", "free")):
         "level":
-            return "Finish level %d" % int(rule.get("value", 0))
+            return Loc.t("Finish level %d") % int(rule.get("value", 0))
         "boss":
             return "Defeat the World 1 boss"
         "stars":
-            return "Find %d secret stars" % int(rule.get("value", 0))
+            return Loc.t("Find %d secret stars") % int(rule.get("value", 0))
         "coins":
-            return "%d coins" % int(rule.get("value", 0))
+            return Loc.t("%d coins") % int(rule.get("value", 0))
     return "Locked"
 
 

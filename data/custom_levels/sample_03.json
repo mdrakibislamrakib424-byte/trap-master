@@ -1,0 +1,194 @@
+{
+ "name": "Pit Parade",
+ "author": "TRAP MASTER",
+ "world": 4,
+ "bounds": [
+  -448,
+  -896,
+  10998,
+  2048
+ ],
+ "kill_y": 1000,
+ "spawn": [
+  60,
+  600
+ ],
+ "exit": [
+  9950,
+  600
+ ],
+ "max_tier": 1,
+ "blocks": [
+  [
+   -400,
+   600,
+   1460,
+   500
+  ],
+  [
+   1220,
+   600,
+   180,
+   500
+  ],
+  [
+   1560,
+   600,
+   1240,
+   500
+  ],
+  [
+   3520,
+   600,
+   610,
+   500
+  ],
+  [
+   4270,
+   600,
+   1990,
+   500
+  ],
+  [
+   6420,
+   600,
+   180,
+   500
+  ],
+  [
+   6760,
+   600,
+   3540,
+   500
+  ]
+ ],
+ "spikes": [
+  [
+   8720,
+   600,
+   2
+  ],
+  [
+   9060,
+   600,
+   3
+  ]
+ ],
+ "checkpoints": [
+  [
+   2100,
+   600
+  ],
+  [
+   3800,
+   600
+  ],
+  [
+   4800,
+   600
+  ],
+  [
+   6000,
+   600
+  ],
+  [
+   7300,
+   600
+  ],
+  [
+   8400,
+   600
+  ]
+ ],
+ "traps": [
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    2840,
+    600
+   ],
+   "params": {
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    3010,
+    600
+   ],
+   "params": {
+    "phase": 1.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    3180,
+    600
+   ],
+   "params": {
+    "phase": 2.0
+   }
+  },
+  {
+   "type": "disappearing_platform",
+   "pos": [
+    3350,
+    600
+   ],
+   "params": {
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "moving_spikes",
+   "pos": [
+    5140,
+    600
+   ],
+   "params": {
+    "count": 4,
+    "to": [
+     300,
+     0
+    ],
+    "speed": 170
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    7580,
+    574
+   ],
+   "params": {
+    "to": [
+     300,
+     0
+    ],
+    "speed": 220
+   }
+  }
+ ],
+ "enemies": [],
+ "signs": [
+  {
+   "pos": [
+    40,
+    440
+   ],
+   "text": "Pit Parade",
+   "size": 30
+  }
+ ],
+ "hints": [
+  "A short run-up is enough for this jump.",
+  "The platforms blink. Do not stop on them.",
+  "A short run-up is enough for this jump.",
+  "Spikes never move. Jump early and high.",
+  "A short run-up is enough for this jump.",
+  "Watch the saw once, then run through the gap.",
+  "Spikes never move. Jump early and high."
+ ]
+}

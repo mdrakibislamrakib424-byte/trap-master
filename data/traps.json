@@ -37,6 +37,7 @@
       "description": "A saw blade patrolling along a visible track.",
       "tell": "The track is drawn on the floor.",
       "defaults": {
+        "sfx_trigger": "saw",
         "radius": 26,
         "to": [
           260,
@@ -55,6 +56,7 @@
       "description": "A slab drops when you walk underneath. It stays as a block you can jump over.",
       "tell": "Teeth on the underside of the slab.",
       "defaults": {
+        "sfx_trigger": "crumble",
         "w": 200,
         "h": 40,
         "fall": 260,
@@ -99,6 +101,7 @@
       "description": "A portal that sends you back. Jump over it to avoid it.",
       "tell": "A swirling purple gate.",
       "defaults": {
+        "h": 86,
         "target": [
           -420,
           0
@@ -131,6 +134,7 @@
       "description": "A laser that switches on and off. It flickers before it fires.",
       "tell": "A faint guide line and a warning flicker.",
       "defaults": {
+        "sfx_trigger": "laser",
         "length": 250,
         "dir": "down",
         "on_time": 1.2,
@@ -164,6 +168,7 @@
       "description": "A low wall sliding back and forth. Jump over it.",
       "tell": "Warning stripes on the wall.",
       "defaults": {
+        "sfx_trigger": "whoosh",
         "w": 40,
         "h": 96,
         "mode": "patrol",
@@ -197,6 +202,7 @@
       "description": "A platform that blinks, then vanishes for a while.",
       "tell": "It blinks before it disappears.",
       "defaults": {
+        "sfx_trigger": "crumble",
         "w": 128,
         "h": 20,
         "on_time": 1.6,
@@ -213,6 +219,7 @@
       "description": "A rock that falls when you walk underneath.",
       "tell": "Cracks on the rock.",
       "defaults": {
+        "sfx_trigger": "crumble",
         "radius": 30,
         "fall": 420,
         "delay": 0.3,
@@ -298,6 +305,7 @@
       "description": "An electric arc between two posts. Sparks appear before it fires.",
       "tell": "Sparks and a faint guide line.",
       "defaults": {
+        "sfx_trigger": "zap",
         "length": 240,
         "dir": "right",
         "on_time": 0.8,
@@ -315,6 +323,7 @@
       "description": "A press that slams down on a rhythm. A shadow shows where it lands.",
       "tell": "The block shakes and a red shadow shows the landing spot.",
       "defaults": {
+        "sfx_trigger": "whoosh",
         "w": 130,
         "h": 70,
         "drop": 310,
@@ -344,6 +353,7 @@
       "description": "A strip of spikes sliding along the floor. Jump over it.",
       "tell": "The track is drawn on the floor.",
       "defaults": {
+        "sfx_trigger": "spike",
         "count": 4,
         "to": [
           300,
@@ -470,6 +480,7 @@
       "description": "Something heavy drops from above.",
       "tell": "Cracks on the rock.",
       "defaults": {
+        "sfx_trigger": "crumble",
         "radius": 34,
         "fall": 300,
         "delay": 0.15,
@@ -552,7 +563,7 @@
       "name": "Flash Saw",
       "script": "res://scripts/traps/flash_saw.gd",
       "category": "surprise",
-      "description": "A saw that crosses the screen faster than the eye. Jump over the hidden plate.",
+      "description": "A very fast saw that flies in from ahead. Jump it, or jump over the hidden plate.",
       "tell": "A thin reddish slot with scratches in the floor.",
       "defaults": {"w": 72}
     }

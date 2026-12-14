@@ -141,7 +141,7 @@ func draw_block(rect: Rect2, surface: bool = true, alpha: float = 1.0) -> void:
 
 ## Soft light behind this object; null on low graphics.
 func add_glow(color: Color, radius: float, at: Vector2) -> Sprite2D:
-    if not GameData.high_quality or Art.tex("glow") == null:
+    if not GameData.fx_lights() or Art.tex("glow") == null:
         return null
     var light := Art.glow(color, radius)
     light.position = at
@@ -151,7 +151,7 @@ func add_glow(color: Color, radius: float, at: Vector2) -> Sprite2D:
 
 ## Soft shadow on the floor under a creature whose origin is at its feet.
 func draw_ground_shadow(half_width: float) -> void:
-    if not GameData.high_quality:
+    if not GameData.fx_lights():
         return
     draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.22))
     draw_circle(Vector2.ZERO, half_width, Color(0.0, 0.0, 0.0, 0.33))
@@ -162,10 +162,15 @@ func origin_local() -> Vector2:
     return to_local(get_parent().to_global(_origin))
 
 
+## Plays a sound only when the player is close. The farther away, the quieter it gets.
 func play_near(sfx_name: String) -> void:
     var pl := player_node()
-    if pl == null or (pl as Node2D).global_position.distance_to(global_position) < 800.0:
+    if pl == null:
         AudioManager.play_sfx(sfx_name)
+        return
+    var dist := (pl as Node2D).global_position.distance_to(global_position)
+    if dist < 800.0:
+        AudioManager.play_sfx(sfx_name, -9.0 * clampf(dist / 800.0, 0.0, 1.0))
 
 
 func new_tween() -> Tween:
@@ -188,16 +193,21 @@ func after(seconds: float, fn: Callable) -> void:
 func draw_spikes(count: int, height: float = 34.0, color: Color = COL_DANGER, offset: Vector2 = Vector2.ZERO) -> void:
     if height < 1.0:
         return
+    var friendly := GameData.color_friendly      # colour-blind mode: bright orange spikes with a white rim
+    var col := GameData.danger_color(color)
     for i in count:
         var x := i * 32.0
         var mod := Color(1.0, 1.0, 1.0, color.a)
-        if Art.put(self, "spike", Rect2(offset + Vector2(x, -height), Vector2(32.0, height)), mod):
+        if not friendly and Art.put(self, "spike", Rect2(offset + Vector2(x, -height), Vector2(32.0, height)), mod):
             continue
-        draw_colored_polygon(PackedVector2Array([
+        var tip := PackedVector2Array([
             offset + Vector2(x, 0.0),
             offset + Vector2(x + 16.0, -height),
             offset + Vector2(x + 32.0, 0.0),
-        ]), color)
+        ])
+        draw_colored_polygon(tip, col)
+        if friendly:
+            draw_polyline(PackedVector2Array([tip[0], tip[1], tip[2], tip[0]]), Color(1.0, 1.0, 1.0, col.a), 2.0)
 
 
 # ------------------------------------------------------------------ building blocks

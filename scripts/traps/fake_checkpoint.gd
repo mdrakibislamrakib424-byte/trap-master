@@ -53,4 +53,4 @@ func _draw() -> void:
         draw_colored_polygon(PackedVector2Array([Vector2(0.0, -90.0), Vector2(46.0, -74.0), Vector2(0.0, -58.0)]), c)
     draw_circle(Vector2(0.0, -92.0), 3.0, Color(1.0, 0.3, 0.36, 0.55))   # tell: tiny red dot
     if _burst:
-        draw_spikes(5, 34.0, COL_DANGER, Vector2(-80.0, 0.0))
+        draw_spikes(5, 34.0, GameData.danger_color(COL_DANGER), Vector2(-80.0, 0.0))

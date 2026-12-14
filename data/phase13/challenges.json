@@ -1,0 +1,24 @@
+{
+  "daily": {
+    "pool": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    "objectives": [
+      {"id": "finish", "text": "Finish the level", "type": "finish", "coins": 40, "xp": 60, "weight": 3},
+      {"id": "max3", "text": "Finish with 3 deaths or fewer", "type": "max_deaths", "value": 3, "coins": 60, "xp": 90, "weight": 2},
+      {"id": "flawless", "text": "Finish without dying", "type": "max_deaths", "value": 0, "coins": 90, "xp": 130, "weight": 1},
+      {"id": "secret", "text": "Find the secret star, then finish", "type": "find_secret", "needs_secret": true, "coins": 100, "xp": 150, "weight": 2}
+    ],
+    "streak": {"every": 3, "coins": 30, "xp": 40}
+  },
+  "weekly": {
+    "pool": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    "objective": {"id": "weekly_precision", "text": "Finish with 2 deaths or fewer", "type": "max_deaths", "value": 2},
+    "coins": 150,
+    "xp": 220,
+    "skins": ["green:p13_wk_moss", "purple:p13_wk_sunset", "orange:p13_wk_glow", "red:p13_wk_neon", "blue:p13_wk_aqua"]
+  },
+  "events": [
+    {"id": "weekend_blitz", "name": "Weekend Blitz", "text": "Finish 5 levels", "weekdays": [6, 0], "type": "finish_levels", "target": 5, "coins": 120, "xp": 150},
+    {"id": "midweek_precision", "name": "Midweek Precision", "text": "Finish 2 levels without dying", "weekdays": [3], "type": "flawless_levels", "target": 2, "coins": 100, "xp": 140},
+    {"id": "friday_hunt", "name": "Friday Treasure Hunt", "text": "Find a new secret star", "weekdays": [5], "type": "secrets", "target": 1, "coins": 120, "xp": 160}
+  ]
+}

@@ -38,4 +38,4 @@ func _draw() -> void:
         draw_circle(Vector2(_w - 14.0, -_h * 0.45), 4.0, Color(1, 0.85, 0.4, _door_alpha))
         draw_string(ThemeDB.fallback_font, Vector2(0.0, -_h - 8.0), "EXIT", HORIZONTAL_ALIGNMENT_CENTER, _w, 18, Color(0.4, 1, 0.5, _door_alpha))
     if _door_alpha < 1.0:
-        draw_spikes(int(_w / 32.0), 34.0, Color(COL_DANGER, 1.0 - _door_alpha))
+        draw_spikes(int(_w / 32.0), 34.0, Color(GameData.danger_color(COL_DANGER), 1.0 - _door_alpha))

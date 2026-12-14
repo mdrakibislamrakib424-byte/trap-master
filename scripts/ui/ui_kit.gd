@@ -23,6 +23,11 @@ static func get_theme() -> Theme:
     return _theme
 
 
+## The theme is built once; call this after a setting that changes it (colour-friendly mode).
+static func reset_theme() -> void:
+    _theme = null
+
+
 static func box(bg: Color, border: Color = Color(0, 0, 0, 0), border_w: int = 0, radius: int = 16, margin_h: int = 24, margin_v: int = 10) -> StyleBoxFlat:
     var s := StyleBoxFlat.new()
     s.bg_color = bg
@@ -54,6 +59,7 @@ static func _style_button(t: Theme, type_name: String, normal: Color, hover: Col
 static func _build_theme() -> Theme:
     var t := Theme.new()
     t.default_font_size = 28
+    t.default_font = Loc.ui_font()       # normal font + Bangla fallbacks (Phase 12)
 
     t.set_color("font_color", "Label", C_TEXT)
     t.set_font_size("font_size", "Label", 28)
@@ -75,20 +81,47 @@ static func _build_theme() -> Theme:
 
     t.add_type("ToggleButton")
     t.set_type_variation("ToggleButton", "Button")
-    _style_button(t, "ToggleButton", Color(0.2, 0.2, 0.3, 0.95), Color(0.26, 0.26, 0.38, 1.0), C_GREEN, C_BORDER)
+    _style_button(t, "ToggleButton", Color(0.2, 0.2, 0.3, 0.95), Color(0.26, 0.26, 0.38, 1.0), GameData.safe_color(C_GREEN), C_BORDER)
 
     t.add_type("LevelDoneButton")
     t.set_type_variation("LevelDoneButton", "Button")
-    _style_button(t, "LevelDoneButton", C_GREEN_DARK, C_GREEN, C_GREEN, Color(0.6, 1, 0.75, 0.5))
+    _style_button(t, "LevelDoneButton", GameData.safe_color(C_GREEN_DARK), GameData.safe_color(C_GREEN), GameData.safe_color(C_GREEN), Color(0.6, 1, 0.75, 0.5))
 
     t.add_type("LevelSecretButton")
     t.set_type_variation("LevelSecretButton", "Button")
-    _style_button(t, "LevelSecretButton", C_GREEN_DARK, C_GREEN, C_GREEN, C_GOLD)
+    _style_button(t, "LevelSecretButton", GameData.safe_color(C_GREEN_DARK), GameData.safe_color(C_GREEN), GameData.safe_color(C_GREEN), C_GOLD)
 
     t.add_type("LevelSpecialButton")
     t.set_type_variation("LevelSpecialButton", "Button")
     _style_button(t, "LevelSpecialButton", Color(0.3, 0.14, 0.45, 0.95), Color(0.42, 0.2, 0.6, 1.0), Color(0.5, 0.25, 0.7, 1.0), Color("b36bff"))
+    _style_slider(t)
     return t
+
+
+static func _circle_icon(radius: int, fill: Color, ring: Color) -> ImageTexture:
+    var size := radius * 2
+    var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+    var centre := Vector2(radius - 0.5, radius - 0.5)
+    for y in size:
+        for x in size:
+            var d := Vector2(x, y).distance_to(centre)
+            if d <= radius - 5.0:
+                img.set_pixel(x, y, fill)
+            elif d <= radius - 0.5:
+                img.set_pixel(x, y, ring)
+    return ImageTexture.create_from_image(img)
+
+
+## Big, thumb-friendly slider (Phase 11 volume sliders).
+static func _style_slider(t: Theme) -> void:
+    t.set_stylebox("slider", "HSlider", box(Color(0.2, 0.2, 0.3, 0.95), C_BORDER, 1, 8, 0, 6))
+    t.set_stylebox("grabber_area", "HSlider", box(C_GREEN, Color(0, 0, 0, 0), 0, 8, 0, 6))
+    t.set_stylebox("grabber_area_highlight", "HSlider", box(Color("43c97a"), Color(0, 0, 0, 0), 0, 8, 0, 6))
+    var knob := _circle_icon(22, Color("f4f4f8"), C_GREEN_DARK)
+    var knob_hot := _circle_icon(22, Color.WHITE, C_GOLD)
+    t.set_icon("grabber", "HSlider", knob)
+    t.set_icon("grabber_highlight", "HSlider", knob_hot)
+    t.set_icon("grabber_disabled", "HSlider", knob)
 
 
 # ------------------------------------------------------------------ builders
@@ -119,13 +152,48 @@ static func button(text: String, variation: String = "", min_size: Vector2 = Vec
     return b
 
 
+## One settings row: name, volume slider (0.0 - 1.0) and an ON/OFF button.
+## on_volume(value) runs while dragging; on_commit() runs when the finger is lifted
+## (save the settings and play a preview there); on_toggle(is_on) runs for the button.
+static func volume_row(label_text: String, volume: float, enabled: bool, on_volume: Callable, on_commit: Callable, on_toggle: Callable, row_height: float = 60.0, font_size: int = 26) -> HBoxContainer:
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 14)
+
+    var l := label(label_text, font_size)
+    l.custom_minimum_size = Vector2(120, 0)
+    l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    row.add_child(l)
+
+    var slider := HSlider.new()
+    slider.min_value = 0.0
+    slider.max_value = 1.0
+    slider.step = 0.05
+    slider.value = volume
+    slider.custom_minimum_size = Vector2(200, row_height)
+    slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    slider.value_changed.connect(func(v: float) -> void: on_volume.call(v))
+    slider.drag_ended.connect(func(_changed: bool) -> void: on_commit.call())
+    row.add_child(slider)
+
+    var t := button("ON" if enabled else "OFF", "ToggleButton", Vector2(120, row_height), font_size - 2)
+    t.toggle_mode = true
+    t.button_pressed = enabled
+    t.toggled.connect(func(is_on: bool) -> void:
+        t.text = "ON" if is_on else "OFF"
+        on_toggle.call(is_on)
+    )
+    row.add_child(t)
+    return row
+
+
 static func stat_tile(title: String, value: String, value_size: int = 30) -> PanelContainer:
     var tile := PanelContainer.new()
     tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     var v := VBoxContainer.new()
     v.add_theme_constant_override("separation", 0)
     tile.add_child(v)
-    v.add_child(label(title.to_upper(), 17, C_MUTED))
+    v.add_child(label(Loc.t(title).to_upper(), 17, C_MUTED))
     var val := label(value, value_size, C_TEXT)
     val.clip_text = true
     val.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -135,7 +203,8 @@ static func stat_tile(title: String, value: String, value_size: int = 30) -> Pan
 
 ## Builds a dimmed overlay with a centered panel. Returns {"root", "content"}.
 ## Callers add their widgets to "content"; a close button is appended automatically.
-static func make_modal(host: Control, title: String, width: float, close_text: String, on_close: Callable) -> Dictionary:
+## With max_height > 0 the content scrolls inside a box of that height (long screens on a phone).
+static func make_modal(host: Control, title: String, width: float, close_text: String, on_close: Callable, max_height: float = 0.0) -> Dictionary:
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -162,7 +231,15 @@ static func make_modal(host: Control, title: String, width: float, close_text: S
 
     var content := VBoxContainer.new()
     content.add_theme_constant_override("separation", 12)
-    vb.add_child(content)
+    content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    if max_height > 0.0:
+        var scroll := ScrollContainer.new()
+        scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+        scroll.custom_minimum_size = Vector2(0.0, max_height)
+        scroll.add_child(content)
+        vb.add_child(scroll)
+    else:
+        vb.add_child(content)
 
     var close := button(close_text, "", Vector2(0, 68), 26)
     close.pressed.connect(on_close)
