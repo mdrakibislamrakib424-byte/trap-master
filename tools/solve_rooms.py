@@ -202,7 +202,7 @@ def solve(L, limit=1500000, trace=None):
         return cells * C / 340.0 * 60.0
 
     def run(s, dx, jump):
-        x, y, vx, vy, floor, coyote, airj, wallco, lastwall, lock, held, got, t = s
+        x, y, vx, vy, floor, coyote, airj, wallco, lastwall, lock, held, got, t, flt = s
         buf = 0.0
         for i in range(STEP):
             now = t * DT
@@ -214,7 +214,7 @@ def solve(L, limit=1500000, trace=None):
                 if blocked(x + 3, y, False, now): side = 1
                 elif blocked(x - 3, y, False, now): side = -1
             if floor:
-                coyote, airj = 0.1, 1
+                coyote, airj, flt = 0.1, 1, 0.45
             else:
                 coyote = max(coyote - DT, 0.0)
             buf = 0.12 if just_pressed else max(buf - DT, 0.0)
@@ -234,17 +234,19 @@ def solve(L, limit=1500000, trace=None):
             else:
                 g = 2100.0 * (1.3 if vy > 0 else 1.0)
                 vy = min(vy + g * DT, 920.0)
+                if vy > 50.0 and flt > 0.0 and now_held:
+                    vy, flt = 50.0, flt - DT
                 if side and vy > 0 and dx == side:
                     vy = min(vy, 120.0)
             if buf > 0.0:
                 if coyote > 0.0:
-                    vy, coyote, buf = -740.0, 0.0, 0.0
+                    vy, coyote, buf = -790.0, 0.0, 0.0
                 elif wallco > 0.0:
                     vx, vy = -lastwall * 430.0, -720.0
-                    lock, buf, wallco, airj = 0.16, 0.0, 0.0, 1
+                    lock, buf, wallco, airj, flt = 0.16, 0.0, 0.0, 1, 0.45
                 elif airj > 0:
                     airj -= 1
-                    vy, buf = -680.0, 0.0
+                    vy, buf = -720.0, 0.0
             if just_released and vy < 0:
                 vy *= 0.45
             held = now_held
@@ -274,8 +276,8 @@ def solve(L, limit=1500000, trace=None):
             if key and not got and abs(x - key[0]) < 18 + 20 and y - 56 - 20 < key[1] < y + 20:
                 got = True
             if (got or not key) and abs(x - door[0]) < 18 + 26 and y - 56 < door[1] and y > door[1] - 104:
-                return (x, y, vx, vy, floor, coyote, airj, wallco, lastwall, lock, held, got, t), True
-        return (x, y, vx, vy, floor, coyote, airj, wallco, lastwall, lock, held, got, t), False
+                return (x, y, vx, vy, floor, coyote, airj, wallco, lastwall, lock, held, got, t, flt), True
+        return (x, y, vx, vy, floor, coyote, airj, wallco, lastwall, lock, held, got, t, flt), False
 
     def bucket(s):
         if wall:
@@ -284,10 +286,10 @@ def solve(L, limit=1500000, trace=None):
             tb = (s[12] % 432) // 24
         else:
             tb = (s[12] % 144) // 12 if balls else 0
-        return (int(s[0] // 12), int(s[1] // 12), int(s[2] // 150), int(s[3] // 200), s[4], s[6], s[10], s[11], tb)
+        return (int(s[0] // 12), int(s[1] // 12), int(s[2] // 150), int(s[3] // 200), s[4], s[6], s[10], s[11], tb, int(s[13] * 6))
 
     sx, sy = L['spawn']
-    start = (sx, sy, 0.0, 0.0, True, 0.1, 1, 0.0, 0, 0.0, False, False, 0)
+    start = (sx, sy, 0.0, 0.0, True, 0.1, 1, 0.0, 0, 0.0, False, False, 0, 0.45)
     heap = [(0.0, 0, start, ())]
     seen = {bucket(start)}
     n = count = 0

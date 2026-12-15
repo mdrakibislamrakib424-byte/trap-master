@@ -52,9 +52,11 @@ const GRAVITY := 2100.0
 const FALL_GRAVITY_MULT := 1.3
 const MAX_FALL_SPEED := 920.0
 
-const JUMP_VELOCITY := -740.0
+const JUMP_VELOCITY := -790.0
 const JUMP_CUT := 0.45                 # velocity multiplier when jump is released early
-const DOUBLE_JUMP_VELOCITY := -680.0
+const DOUBLE_JUMP_VELOCITY := -720.0
+const FLOAT_TIME := 0.45               # holding jump keeps the player up this much longer per jump
+const FLOAT_FALL_SPEED := 50.0         # how fast he still sinks while floating
 const MAX_AIR_JUMPS := 1
 const COYOTE_TIME := 0.10
 const JUMP_BUFFER_TIME := 0.12
@@ -97,6 +99,7 @@ var _state := State.IDLE
 var _facing := 1
 var _coyote := 0.0
 var _jump_buffer := 0.0
+var _float_left := 0.0
 var _wall_coyote := 0.0
 var _last_wall_side := 0
 var _wall_jump_lock := 0.0
@@ -278,6 +281,7 @@ func _update_timers(delta: float, on_floor: bool, wall_side: int) -> void:
     if on_floor:
         _coyote = COYOTE_TIME
         air_jumps_left = MAX_AIR_JUMPS
+        _float_left = FLOAT_TIME
         _can_dash = true
     else:
         _coyote = maxf(_coyote - delta, 0.0)
@@ -323,6 +327,9 @@ func _apply_gravity(delta: float, on_floor: bool, wall_side: int, input_x: float
     elif rel > 0.0:
         g *= FALL_GRAVITY_MULT
     rel = minf(rel + g * delta, max_fall)
+    if not in_water and rel > FLOAT_FALL_SPEED and _float_left > 0.0 and Input.is_action_pressed("jump"):
+        rel = FLOAT_FALL_SPEED
+        _float_left -= delta
     if wall_side != 0 and rel > 0.0 and _is_pressing_toward(wall_side, input_x):
         rel = minf(rel, WALL_SLIDE_SPEED)
         _wall_sliding = true
@@ -378,6 +385,7 @@ func _start_wall_jump() -> void:
     _jump_buffer = 0.0
     _wall_coyote = 0.0
     air_jumps_left = MAX_AIR_JUMPS
+    _float_left = FLOAT_TIME
     _can_dash = true
     _squash(Vector2(0.8, 1.25), 0.2)
     jumped.emit("wall")

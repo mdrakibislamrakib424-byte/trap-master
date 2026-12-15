@@ -21,7 +21,7 @@ const ReplayStore = preload("res://scripts/replay/replay_store.gd")
 const LEVELS_PER_WORLD := 20
 const TOTAL_LEVELS := 100
 const SECRET_LEVEL := 101              # bonus level outside the 100
-const MAX_LIVES := 5                    # per level; 5 fails in one level send the player back to level 1
+const MAX_LIVES := 100                  # per level; 100 fails in one level send the player back to level 1
 const COINS_PER_NEW_LEVEL := 25
 const SECRET_SOURCES := [13, 19]       # their stars open the secret level
 
@@ -236,7 +236,7 @@ func set_last_level(level: int) -> void:
 
 
 func complete_level(level: int) -> void:
-    level_fails.erase("level_%02d" % level)    # a finished level gives 5 fresh lives next time
+    level_fails.erase("level_%02d" % level)    # a finished level gives fresh lives next time
     if level < 1 or level > TOTAL_LEVELS:
         return
     if level > best_level:      # first time this far: pays for the skins
@@ -912,7 +912,7 @@ func secret_level_open() -> bool:
 
 
 # ---------------------------------------------------------------- lives
-## Every level has its own 5 lives. Failing keeps the count for that level only.
+## Every level has its own MAX_LIVES lives. Failing keeps the count for that level only.
 func lives_left(level: int) -> int:
     return MAX_LIVES - int(level_fails.get("level_%02d" % level, 0))
 

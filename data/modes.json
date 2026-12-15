@@ -6,7 +6,7 @@
       "id": "adventure",
       "name": "ADVENTURE",
       "tagline": "The main story: 100 levels, 5 worlds, 5 bosses",
-      "description": "The classic Trap Master run. Beat every level, unlock new worlds and defeat the guardian at the end of each one. You have 5 lives in every level.",
+      "description": "The classic Trap Master run. Beat every level, unlock new worlds and defeat the guardian at the end of each one. You have 100 lives in every level.",
       "color": "#e63946",
       "available": true,
       "unlock": {"type": "free"}

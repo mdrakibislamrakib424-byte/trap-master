@@ -7,6 +7,8 @@ extends "res://scripts/levels/level_base.gd"
 const ExitDoorScript = preload("res://scripts/levels/exit_door.gd")
 const SecretPickupScript = preload("res://scripts/levels/secret_pickup.gd")
 const RoomArt = preload("res://scripts/levels/room/room_art.gd")
+const MazeTheme = preload("res://scripts/levels/room/maze_theme.gd")
+const MazeBackdrop = preload("res://scripts/levels/room/maze_backdrop.gd")
 const ReplayStore = preload("res://scripts/replay/replay_store.gd")
 const ReplayPlayer = preload("res://scripts/replay/replay_player.gd")
 const SwingBall = preload("res://scripts/levels/room/swing_ball.gd")
@@ -17,6 +19,7 @@ const RoomKey = preload("res://scripts/levels/room/room_key.gd")
 const DoorLock = preload("res://scripts/levels/room/door_lock.gd")
 const CELL := 48.0
 const VIEW_COLS := 32           # maze levels: width of one screen
+const MAP_HEIGHT_SHARE := 0.86   # the rest of the screen height is rock under the thumbs
 const EXIT_DELAY := 1.3           # leaves time for the victory animation
 const SPEED_BOOST := 1.15         # moving traps are faster than their data from level 4 on
 const BOOSTED := ["moving_saw", "moving_wall", "moving_spikes"]
@@ -291,12 +294,19 @@ func _build_room(parent: Node2D) -> void:
     var art := RoomArt.new()
     art.map = map
     art.palette = palette
+    var world_look := int(_data.get("theme", _level))
+    art.theme = world_look
+    art.ornaments = GameData.fx_scenery()
+    for b in _list("balls"):
+        if b is Dictionary:
+            art.balls.append(_v(b.get("cell")).x)
     parent.add_child(art)
+    _build_maze_sky(world_look)
 
     var spikes := Area2D.new()
     spikes.monitorable = false
     var look := {"spike": str(palette.get("spike", "#5c160e")), "fill": str(palette.get("wall", "#8f2a1c")),
-            "top": str(palette.get("edge", "#c4512f"))}
+            "top": str(palette.get("edge", "#c4512f")), "theme": str(world_look)}
     for r in map.size():
         for c in str(map[r]).length():
             var ch := str(map[r])[c]
@@ -314,7 +324,10 @@ func _build_room(parent: Node2D) -> void:
                 "h":
                     _room_object(parent, PopSpike, at, look.duplicate(), "hidden_spike")
                 "f":
-                    _room_object(parent, FakeFloor, at, look.duplicate(), "fake_ground")
+                    var fake := look.duplicate()
+                    fake["open_above"] = "1" if r > 0 and str(map[r - 1])[c] != "#" else "0"
+                    fake["open_below"] = "1" if r + 1 < map.size() and str(map[r + 1])[c] != "#" else "0"
+                    _room_object(parent, FakeFloor, at, fake, "fake_ground")
             if rect.size.x > 0.0:
                 var cs := CollisionShape2D.new()
                 var shape := RectangleShape2D.new()
@@ -340,6 +353,35 @@ func _build_room(parent: Node2D) -> void:
         _room_object(parent, ChasingWall, Vector2.ZERO, {"speed": wall.get("speed", 80.0), "start": wall.get("delay", 3.0)}, "chasing_wall")
 
 
+## Sky, scenery, particles and soft dark corners of the level's own world.
+func _build_maze_sky(world_look: int) -> void:
+    if MazeTheme.tex(world_look, "sky") == null:
+        return
+    var back := CanvasLayer.new()
+    back.layer = -9
+    var scenery := MazeBackdrop.new()
+    scenery.theme = world_look
+    back.add_child(scenery)
+    add_child(back)
+    if GameData.fx_scenery():
+        var front := CanvasLayer.new()
+        front.layer = -5
+        front.add_child(MazeTheme.air(world_look, get_viewport().get_visible_rect().size))
+        add_child(front)
+        if GameData.fx_lights():
+            _build_vignette()
+
+
+## Signs need a dark outline to stay readable on the bright skies.
+func add_sign(parent: Node, pos: Vector2, text: String, size: int = 22) -> void:
+    if not _room:
+        super.add_sign(parent, pos, text, size)
+        return
+    var l := UIKit.outlined(UIKit.label(text, size, Color(1, 1, 1, 0.9)), 6)
+    l.position = pos
+    parent.add_child(l)
+
+
 func _add_key(parent: Node2D) -> void:
     var map := _list("map")
     for r in map.size():
@@ -361,12 +403,12 @@ func _on_key(taken: bool) -> void:
         _show_banner("GOT THE KEY!", "The door is open.")
 
 
-## A maze level shows 32 columns at a time, with free space below for the touch buttons.
+## A maze level shows at least 32 columns at a time, with free rock below for the touch buttons.
 ## Levels wider than that scroll sideways with the player.
 func _fit_camera() -> void:
     var view := get_viewport().get_visible_rect().size
     var size := _world_rect().size
-    var zoom := minf(view.x / minf(size.x, VIEW_COLS * CELL), view.y / size.y)
+    var zoom := minf(view.x / minf(size.x, VIEW_COLS * CELL), view.y / size.y * MAP_HEIGHT_SHARE)
     player.lock_camera(Vector2(_camera_x(view.x / zoom), view.y / zoom / 2.0), zoom)
     _cam_zoom = zoom
 

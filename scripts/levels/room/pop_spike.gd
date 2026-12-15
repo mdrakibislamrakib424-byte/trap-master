@@ -31,5 +31,5 @@ func _on_reset() -> void:
 
 
 func _draw() -> void:
-    draw_rect(Rect2(4.0, 46.0, 40.0, 2.0), Color(0.0, 0.0, 0.0, 0.35))   # tell: a thin seam
-    RoomArt.draw_spike_cell(self, Vector2.ZERO, "^", Color.html(p_str("spike", "#5c160e")), _rise)
+    texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+    RoomArt.draw_spike_cell(self, Vector2.ZERO, "^", Color.html(p_str("spike", "#5c160e")), _rise, int(p_str("theme", "0")))

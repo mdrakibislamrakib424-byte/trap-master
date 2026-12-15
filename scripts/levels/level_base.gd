@@ -4,7 +4,7 @@ extends Node2D
 ## Builds the world, the player, the HUD and the touch controls, and provides everything a
 ## real level needs:
 ##   - test rooms: checkpoints and unlimited lives
-##   - real levels: 5 lives, every death restarts the level, no checkpoints
+##   - real levels: 100 lives, every death restarts the level, no checkpoints
 ##   - pause menu: resume, retry from checkpoint, restart level, controls, music/sound, quit
 ##   - optional hints (button appears after several deaths in the same section)
 ##   - funny death message, death counter and rage meter
