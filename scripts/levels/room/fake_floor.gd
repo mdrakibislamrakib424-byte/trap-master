@@ -2,7 +2,6 @@ extends "res://scripts/traps/trap_base.gd"
 ## One cell of floor that drops away just after it is stepped on. Origin: top-left of the cell.
 
 const RoomArt = preload("res://scripts/levels/room/room_art.gd")
-const MazeTheme = preload("res://scripts/levels/room/maze_theme.gd")
 
 var _solid: PhysicsBody2D = null
 var _gone := false
