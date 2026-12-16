@@ -1,181 +1,221 @@
 {
  "id": 15,
- "name": "Upside Down",
+ "name": "Midnight Fair",
  "world": 1,
- "bounds": [
-  -448,
-  -896,
-  7040,
-  2048
- ],
- "kill_y": 1000,
- "spawn": [
-  60,
-  600
- ],
- "exit": [
-  6000,
-  600
- ],
+ "theme": 35,
  "max_tier": 2,
- "requires": "double_jump",
- "blocks": [
-  [
-   -400,
-   600,
-   2500,
-   500
-  ],
-  [
-   2380,
-   600,
-   3920,
-   500
-  ],
-  [
-   900,
-   300,
-   720,
-   60
-  ],
-  [
-   3000,
-   300,
-   800,
-   60
-  ]
+ "requires": "",
+ "map": [
+  "##########################################################################",
+  "#######..................................................................#",
+  "#######..................................................................#",
+  "#........................................................................#",
+  "#........................................................................#",
+  "#...............................................................^^.....D.#",
+  "#.......##################################^^^#############################",
+  "#.........................................###............................#",
+  "#..###...................................................................#",
+  "#........................................................................#",
+  "#.....#####..............................................................#",
+  "#.....#####.....................................................^.....P..#",
+  "##########################################################################",
+  "##########################################################################",
+  "##########################################################################"
  ],
- "spikes": [
-  [
-   1000,
-   600,
-   16
-  ]
- ],
- "checkpoints": [
-  [
-   1750,
-   600
-  ],
-  [
-   2560,
-   600
-  ],
-  [
-   2850,
-   600
-  ],
-  [
-   4400,
-   600
-  ]
- ],
+ "palette": {
+  "wall": "#d8303c",
+  "edge": "#ffd0c8",
+  "back": "#2a1450",
+  "spike": "#ff4a8a"
+ },
  "traps": [
   {
-   "type": "reverse_gravity",
+   "type": "flash_saw",
    "pos": [
-    940,
-    360
+    2784,
+    576
    ],
    "params": {
-    "zone": [
-     0,
-     0,
-     640,
-     240
-    ]
+    "w": 72
    }
   },
   {
-   "type": "wind_trap",
+   "type": "electric_trap",
    "pos": [
-    2040,
-    320
+    2448,
+    554
    ],
    "params": {
-    "zone": [
-     0,
-     0,
-     440,
-     280
-    ],
-    "force": -900
+    "dir": "right",
+    "length": 144,
+    "on_time": 0.8,
+    "off_time": 1.8
    }
   },
   {
-   "type": "reverse_gravity",
+   "type": "crushing_trap",
    "pos": [
-    3040,
-    360
+    2112,
+    336
    ],
    "params": {
-    "zone": [
-     0,
-     0,
-     720,
-     240
-    ]
+    "w": 96,
+    "h": 70,
+    "drop": 170,
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    1800,
+    336
+   ],
+   "params": {
+    "dir": "down",
+    "length": 240,
+    "phase": 0.0,
+    "on_time": 0.9,
+    "off_time": 1.7
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    1440,
+    576
+   ],
+   "params": {
+    "w": 72
+   }
+  },
+  {
+   "type": "electric_trap",
+   "pos": [
+    1056,
+    554
+   ],
+   "params": {
+    "dir": "right",
+    "length": 144,
+    "on_time": 0.8,
+    "off_time": 1.8
+   }
+  },
+  {
+   "type": "flash_saw",
+   "pos": [
+    960,
+    288
+   ],
+   "params": {
+    "w": 72
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    1368,
+    48
+   ],
+   "params": {
+    "dir": "down",
+    "length": 240,
+    "phase": 0.0,
+    "on_time": 0.9,
+    "off_time": 1.7
+   }
+  },
+  {
+   "type": "electric_trap",
+   "pos": [
+    1728,
+    266
+   ],
+   "params": {
+    "dir": "right",
+    "length": 144,
+    "on_time": 0.8,
+    "off_time": 1.8
+   }
+  },
+  {
+   "type": "crushing_trap",
+   "pos": [
+    2400,
+    48
+   ],
+   "params": {
+    "w": 96,
+    "h": 70,
+    "drop": 170,
+    "phase": 0.0
    }
   },
   {
    "type": "moving_saw",
    "pos": [
-    3300,
-    386
-   ],
-   "params": {
-    "to": [
-     300,
-     0
-    ],
-    "speed": 220
-   }
-  },
-  {
-   "type": "moving_saw",
-   "pos": [
-    4750,
-    574
+    2760,
+    264
    ],
    "params": {
     "to": [
      160,
      0
     ],
-    "speed": 200
+    "speed": 140,
+    "radius": 24
    }
-  },
-  {
-   "type": "flash_saw",
-   "pos": [
-    5330,
-    600
-   ]
-  },
-  {
-   "type": "sudden_spike",
-   "pos": [
-    5750,
-    600
-   ]
   }
+ ],
+ "checkpoints": [
+  [
+   768,
+   600
+  ],
+  [
+   1152,
+   600
+  ],
+  [
+   1536,
+   600
+  ],
+  [
+   1824,
+   600
+  ],
+  [
+   2208,
+   600
+  ],
+  [
+   2544,
+   600
+  ],
+  [
+   2880,
+   600
+  ]
+ ],
+ "hints": [
+  "Run to the door. Jump over the dangers.",
+  "A saw shoots out of the floor slot. Jump over it.",
+  "A laser blinks. Run through when it is off.",
+  "Lightning blinks. Cross when it is off.",
+  "A gap. Jump from the very edge.",
+  "A press slams down. Watch its shadow.",
+  "A saw rolls here. Wait, then jump over it.",
+  "Spikes ahead. Jump early."
  ],
  "signs": [
   {
    "pos": [
-    40,
-    440
+    70,
+    64
    ],
-   "text": "SPECIAL LEVEL: gravity and wind",
-   "size": 26
+   "text": "Run left, climb, run right",
+   "size": 22
   }
- ],
- "hints": [
-  "Step into the purple zone. Gravity flips, so walk on the ceiling.",
-  "The wind blows in gusts. Cross the gap when it is calm. You need a double jump.",
-  "Another gravity zone with a saw on the ceiling. Jump over it.",
-  "The door is ahead.",
-  "Look at the floor. A scratched slot means: jump over it."
- ],
- "special": true
+ ]
 }

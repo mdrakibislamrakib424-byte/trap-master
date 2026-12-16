@@ -34,7 +34,7 @@ func _activate() -> void:
     var pp: Variant = vd.get("params", {})
     if pp is Dictionary:
         params = (pp as Dictionary).duplicate()
-    for key in ["fill", "top", "world"]:
+    for key in ["fill", "top", "world", "theme"]:
         if data.has(key) and not params.has(key):
             params[key] = data[key]
     after(0.02, _spawn.bind(vid, pos, params))

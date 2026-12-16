@@ -1,174 +1,187 @@
 {
  "id": 16,
- "name": "Monster Den",
+ "name": "Lantern Street",
  "world": 1,
- "bounds": [
-  -448,
-  -896,
-  7936,
-  2048
- ],
- "kill_y": 1000,
- "spawn": [
-  60,
-  600
- ],
- "exit": [
-  6900,
-  600
- ],
- "max_tier": 1,
+ "theme": 36,
+ "max_tier": 2,
  "requires": "",
- "blocks": [
-  [
-   -400,
-   600,
-   3600,
-   500
-  ],
-  [
-   3380,
-   600,
-   3820,
-   500
-  ],
-  [
-   2000,
-   40,
-   200,
-   80
-  ]
+ "map": [
+  "############################################################################",
+  "#######....................................................................#",
+  "#######....................................................................#",
+  "#..........................................................................#",
+  "#..........................................................................#",
+  "#...................................................^hh.................P..#",
+  "##############################.....######^^^################################",
+  "#..................................##....###...............................#",
+  "#................................####......................................#",
+  "#................................####......................................#",
+  "#..............................######......................................#",
+  "#...D........^hh...............######......................................#",
+  "############################################################################",
+  "############################################################################",
+  "############################################################################"
  ],
- "spikes": [
-  [
-   3000,
-   600,
-   2
-  ],
-  [
-   5650,
-   600,
-   3
-  ]
+ "palette": {
+  "wall": "#3a4a5a",
+  "edge": "#c84030",
+  "back": "#2a1c54",
+  "spike": "#c84030"
+ },
+ "traps": [
+  {
+   "type": "crushing_trap",
+   "pos": [
+    3072,
+    48
+   ],
+   "params": {
+    "w": 96,
+    "h": 70,
+    "drop": 170,
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "moving_wall",
+   "pos": [
+    2784,
+    228
+   ],
+   "params": {
+    "w": 40,
+    "h": 60,
+    "to": [
+     200,
+     0
+    ],
+    "speed": 120
+   }
+  },
+  {
+   "type": "laser_trap",
+   "pos": [
+    2232,
+    48
+   ],
+   "params": {
+    "dir": "down",
+    "length": 240,
+    "phase": 0.0,
+    "on_time": 0.9,
+    "off_time": 1.7
+   }
+  },
+  {
+   "type": "moving_saw",
+   "pos": [
+    1752,
+    264
+   ],
+   "params": {
+    "to": [
+     160,
+     0
+    ],
+    "speed": 140,
+    "radius": 24
+   }
+  },
+  {
+   "type": "crushing_trap",
+   "pos": [
+    1152,
+    336
+   ],
+   "params": {
+    "w": 96,
+    "h": 70,
+    "drop": 170,
+    "phase": 0.0
+   }
+  },
+  {
+   "type": "moving_wall",
+   "pos": [
+    432,
+    516
+   ],
+   "params": {
+    "w": 40,
+    "h": 60,
+    "to": [
+     200,
+     0
+    ],
+    "speed": 120
+   }
+  }
  ],
  "checkpoints": [
   [
-   1220,
+   240,
    600
   ],
   [
-   1850,
+   672,
    600
   ],
   [
-   2450,
+   960,
    600
   ],
   [
-   3460,
+   1536,
    600
   ],
   [
-   4400,
+   2016,
    600
   ],
   [
-   5300,
+   2304,
+   600
+  ],
+  [
+   2592,
+   600
+  ],
+  [
+   2880,
    600
   ]
  ],
- "traps": [
-  {
-   "type": "surprise_monster",
-   "pos": [
-    900,
-    600
-   ]
-  },
-  {
-   "type": "monster_trap",
-   "pos": [
-    1500,
-    600
-   ],
-   "params": {
-    "walk": [
-     -240,
-     0
-    ]
-   }
-  },
-  {
-   "type": "falling_rock",
-   "pos": [
-    2100,
-    150
-   ]
-  },
-  {
-   "type": "clone_trap",
-   "pos": [
-    2700,
-    600
-   ]
-  },
-  {
-   "type": "monster_trap",
-   "pos": [
-    3800,
-    600
-   ],
-   "params": {
-    "walk": [
-     -240,
-     0
-    ]
-   }
-  },
-  {
-   "type": "flash_saw",
-   "pos": [
-    6040,
-    600
-   ]
-  },
-  {
-   "type": "hidden_spike",
-   "pos": [
-    6460,
-    600
-   ],
-   "params": {
-    "count": 2
-   }
-  }
+ "hints": [
+  "Run to the door. Jump over the dangers.",
+  "A wall slides back and forth. Time it.",
+  "A pendulum swings here. Run when it swings away.",
+  "A press slams down. Watch its shadow.",
+  "A saw rolls here. Wait, then jump over it.",
+  "A laser blinks. Run through when it is off.",
+  "Some spikes are hidden here.",
+  "A wall slides back and forth. Time it.",
+  "A press slams down. Watch its shadow."
  ],
  "signs": [
   {
    "pos": [
-    40,
-    440
+    70,
+    64
    ],
-   "text": "Monster Den",
-   "size": 28
+   "text": "Come down the steps",
+   "size": 22
   }
  ],
- "hints": [
-  "Monsters burst out of the floor. Jump over them.",
-  "A second monster, slower to appear. Jump over it.",
-  "A rock hangs above. Run through quickly.",
-  "Your shadow chases you. Keep moving and do not stop.",
-  "The last monster waits near the door.",
-  "Not every tree stump is a stump. Watch for an open eye.",
-  "Look at the floor. A scratched slot means: jump over it."
- ],
- "enemies": [
+ "balls": [
   {
-   "type": "mimic_stump",
-   "pos": [
-    4900,
-    600
-   ]
+   "cell": [
+    18,
+    9
+   ],
+   "length": 96,
+   "amp": 55,
+   "period": 2.4,
+   "phase": 0.0
   }
  ]
 }

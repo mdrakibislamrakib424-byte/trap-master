@@ -167,6 +167,13 @@ func _populate(parent: Node2D) -> void:
             var pp: Variant = t.get("params", {})
             if pp is Dictionary:
                 params = (pp as Dictionary).duplicate()
+            if _room:     # maze levels: traps are drawn with the art of the level's own world
+                var colors: Dictionary = _data.get("palette", {})
+                params["theme"] = int(_data.get("theme", _level))
+                if not params.has("fill"):
+                    params["fill"] = str(colors.get("wall", "#1b1d3a"))
+                if not params.has("top"):
+                    params["top"] = str(colors.get("edge", "#4a4f9c"))
             # traps that draw blocks use the colours of the world
             if not params.has("fill"):
                 params["fill"] = str(_theme.get("block_fill", "#1b1d3a"))

@@ -128,12 +128,12 @@ class Room:
 
 
 def save(num, name, room, palette, hint, sign, wall=None, sign_size=22, requires='', sign_x=70):
-    data = {'id': num, 'name': name, 'world': 1, 'max_tier': 2, 'requires': requires,
+    data = {'id': num + 20, 'theme': num, 'name': name, 'world': 1, 'max_tier': 2, 'requires': requires,
             'map': room.rows(), 'palette': palette, 'balls': room.balls, 'traps': room.traps,
             'hints': [hint], 'signs': [{'pos': [sign_x, 60 if sign_size > 22 else 64], 'text': sign, 'size': sign_size}]}
     if wall:
         data['wall'] = wall
-    with open(os.path.join(OUT, 'level_%02d.json' % num), 'w') as f:
+    with open(os.path.join(OUT, 'level_%02d.json' % (num + 20)), 'w') as f:
         json.dump(data, f, indent=1)
 
 

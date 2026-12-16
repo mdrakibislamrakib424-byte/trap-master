@@ -11,6 +11,7 @@ extends Node2D
 ## Data comes from data/traps.json (defaults) merged with the overrides of each placement.
 
 const Art = preload("res://scripts/art/art.gd")
+const MazeTheme = preload("res://scripts/levels/room/maze_theme.gd")
 
 signal activated
 
@@ -132,6 +133,8 @@ func theme_world() -> int:
 
 ## Solid piece drawn with the tiles of the world, or flat colours if the art is missing.
 func draw_block(rect: Rect2, surface: bool = true, alpha: float = 1.0) -> void:
+    if MazeTheme.draw_block(self, p_int("theme", 0), rect, position + rect.position, surface, alpha):
+        return
     if Art.block(self, theme_world(), rect, surface, alpha):
         return
     draw_rect(rect, Color(theme_fill(), alpha))
@@ -195,6 +198,15 @@ func draw_spikes(count: int, height: float = 34.0, color: Color = COL_DANGER, of
         return
     var friendly := GameData.color_friendly      # colour-blind mode: bright orange spikes with a white rim
     var col := GameData.danger_color(color)
+    var world_art := MazeTheme.tex(p_int("theme", 0), "spike_u")   # maze levels: the spikes of that world
+    if world_art != null and not friendly:
+        texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+        var wide := count * 32.0
+        var teeth := maxi(1, roundi(wide / 48.0))
+        for i in teeth:
+            draw_texture_rect(world_art, Rect2(offset + Vector2(i * wide / teeth, -height * 1.45), Vector2(wide / teeth, height * 1.45)),
+                    false, Color(1.0, 1.0, 1.0, color.a))
+        return
     for i in count:
         var x := i * 32.0
         var mod := Color(1.0, 1.0, 1.0, color.a)

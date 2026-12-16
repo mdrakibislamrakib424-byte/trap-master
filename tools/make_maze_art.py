@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Art of the maze levels: ten separate worlds, one per level (1-10).
+"""Art of the maze levels: twenty separate worlds, one per level (1-20).
 
 Writes assets/art/maze/<level>_<part>.png:
   wall      384x384  4x4 cells of rock, repeats in both directions
@@ -393,6 +393,498 @@ def wall_temple(rng):
     return c.done()
 
 
+
+# ================================================================= worlds 11-20
+def wall_autumn(rng):
+    c = Canvas(384, 384, True, True)
+    c.rect(-10, -10, 394, 394, col("#3a2415"))
+    for i in range(4):          # upright roots and earth
+        x = i * 96 + 48
+        for k, shade in enumerate(("#6b4526", "#7a522d", "#5e3b20")):
+            pts = [(x + (k - 1) * 26 + math.sin(y / 384.0 * 6.283 * 2 + i + k) * 9, y) for y in range(-24, 432, 24)]
+            c.line(pts, col(shade), 22)
+            c.line([(p[0] - 6, p[1]) for p in pts], col(mix(shade, "#ffffff", 0.18), 180), 4)
+    for _ in range(70):
+        x, y = rng.uniform(0, 384), rng.uniform(0, 384)
+        c.ell(x, y, rng.uniform(4, 8), rng.uniform(2.5, 4.5), col(rng.choice(("#e8761c", "#f2a62a", "#c4451c")), 200))
+    return c.done()
+
+
+def wall_timber(rng):
+    c = Canvas(384, 384, True, True)
+    c.rect(-10, -10, 394, 394, col("#2a190c"))
+    for j in range(8):
+        y = j * 48
+        offset = (j % 3) * 70
+        for i in range(2):
+            x = offset + i * 192
+            base = rng.choice(("#8a5a30", "#7c4f29", "#966436"))
+            c.rect(x + 3, y + 3, x + 189, y + 45, col(base), r=6)
+            c.rect(x + 3, y + 3, x + 189, y + 11, col(mix(base, "#ffffff", 0.2)), r=4)
+            for _ in range(3):
+                gy = y + rng.uniform(16, 40)
+                c.line([(x + 10, gy), (x + 70, gy + rng.uniform(-4, 4)), (x + 180, gy)], col(mix(base, "#000000", 0.3), 190), 2)
+            for px in (x + 16, x + 176):
+                c.ell(px, y + 24, 5, 5, col("#3a3a40"))
+                c.ell(px - 1.5, y + 22, 2, 2, col("#c8c8d0"))
+    return c.done()
+
+
+def wall_mushroom(rng):
+    im, _ = stones(rng, ["#14333a", "#17404a", "#112b33", "#1b3b40"], "#06151a", n=5, gap=8, bevel=34, jitter=0.45)
+    c = Canvas(384, 384, True, True)
+    c.paste(im.resize((768, 768), Image.BICUBIC))
+    for _ in range(12):
+        x, y = rng.uniform(0, 384), rng.uniform(0, 384)
+        color = rng.choice(("#35ffc0", "#5ad8ff", "#c8ff6a"))
+        c.glow(x, y, 16, color, 110)
+        for _ in range(4):
+            c.ell(x + rng.uniform(-9, 9), y + rng.uniform(-9, 9), 2.2, 2.2, col(color, 210))
+    return c.done()
+
+
+def wall_steel(rng):
+    c = bricks(rng, ["#4a5466", "#525d70", "#434c5d"], "#1c212b", 128, 96, gap=4, radius=3)
+    for j in range(4):
+        for i in range(3):
+            x0, y0 = i * 128 + (j % 2) * 64, j * 96
+            for px, py in ((10, 10), (116, 10), (10, 84), (116, 84)):
+                c.ell(x0 + px, y0 + py, 4, 4, col("#9aa6bc"))
+                c.ell(x0 + px + 1, y0 + py + 1, 2, 2, col("#2a3040"))
+            if (i + j) % 3 == 0:
+                c.rect(x0 + 20, y0 + 38, x0 + 108, y0 + 58, col("#22262e"), r=2)
+                for k in range(5):
+                    c.poly([(x0 + 22 + k * 18, y0 + 56), (x0 + 30 + k * 18, y0 + 40), (x0 + 39 + k * 18, y0 + 40),
+                            (x0 + 31 + k * 18, y0 + 56)], col("#f2c230"))
+            elif (i + j) % 3 == 1:
+                for k in range(3):
+                    c.rect(x0 + 30, y0 + 30 + k * 16, x0 + 98, y0 + 37 + k * 16, col("#252a35"), r=3)
+    return c.done()
+
+
+def wall_moon(rng):
+    im, _ = stones(rng, ["#4a4a5e", "#54546a", "#414154", "#5c5a70"], "#24242f", n=4, gap=4, bevel=40, jitter=0.4)
+    c = Canvas(384, 384, True, True)
+    c.paste(im.resize((768, 768), Image.BICUBIC))
+    for _ in range(26):
+        x, y, r = rng.uniform(0, 384), rng.uniform(0, 384), rng.uniform(5, 17)
+        c.ell(x, y, r, r * 0.85, col("#262634", 210))
+        c.ell(x + 1.5, y + 2, r * 0.75, r * 0.6, col("#4c4c60", 230))
+        c.line([(x - r, y + r * 0.4), (x, y + r), (x + r, y + r * 0.4)], col("#9a9ab8", 150), 1.5)
+    return c.done()
+
+
+def wall_slime(rng):
+    im, edge = stones(rng, ["#31461f", "#3a5226", "#283a1a", "#46603a"], "#101a0a", n=5, gap=9, bevel=38, jitter=0.45)
+    c = Canvas(384, 384, True, True)
+    c.paste(im.resize((768, 768), Image.BICUBIC))
+    for _ in range(30):
+        x, y, r = rng.uniform(0, 384), rng.uniform(0, 384), rng.uniform(4, 11)
+        c.ell(x, y, r, r, col("#6fae2c", 190))
+        c.ell(x - r * 0.3, y - r * 0.3, r * 0.35, r * 0.35, col("#e0ff9a", 230))
+        if rng.random() < 0.4:
+            c.line([(x, y), (x, y + rng.uniform(16, 34))], col("#6fae2c", 170), r * 0.7)
+    for _ in range(5):
+        x, y = rng.uniform(0, 384), rng.uniform(0, 384)
+        c.ell(x, y, 8, 6, col("#f0e2a0", 230))
+        c.ell(x, y, 2, 5, col("#2a1a08"))
+    return c.done()
+
+
+def wall_sandbag(rng):
+    c = Canvas(384, 384, True, True)
+    c.rect(-10, -10, 394, 394, col("#2e3020"))
+    for j in range(8):
+        for i in range(4):
+            x, y = i * 96 + (j % 2) * 48, j * 48
+            base = rng.choice(("#77774c", "#6b6c44", "#837f55", "#62643e"))
+            c.rect(x + 2, y + 3, x + 94, y + 46, col(mix(base, "#000000", 0.25)), r=20)
+            c.rect(x + 4, y + 4, x + 91, y + 38, col(base), r=17)
+            c.rect(x + 14, y + 8, x + 74, y + 14, col(mix(base, "#ffffff", 0.18), 200), r=3)
+            for k in range(10):
+                c.line([(x + 12 + k * 8, y + 26), (x + 16 + k * 8, y + 28)], col("#3e402a", 200), 2)
+    return c.done()
+
+
+def wall_blossom(rng):
+    c = Canvas(384, 384, True, True)
+    c.rect(-10, -10, 394, 394, col("#3c2220"))
+    for i in range(6):              # bark
+        x = i * 64 + 32
+        base = rng.choice(("#7a4a3a", "#6e4033", "#85523f"))
+        c.rect(x - 29, -10, x + 29, 394, col(base))
+        c.rect(x - 29, -10, x - 20, 394, col(mix(base, "#ffffff", 0.16)))
+        for _ in range(9):
+            y = rng.uniform(0, 384)
+            c.line([(x - 10, y), (x - 4 + rng.uniform(-4, 4), y + 24), (x - 8, y + 48)], col("#3c2220", 200), 3.5)
+    for _ in range(46):
+        x, y = rng.uniform(0, 384), rng.uniform(0, 384)
+        c.ell(x, y, rng.uniform(3, 6), rng.uniform(2.5, 4.5), col(rng.choice(("#ffb0cc", "#ff8ab4", "#ffd8e8")), 225))
+    return c.done()
+
+
+def wall_candy(rng):
+    c = Canvas(384, 384, True, True)
+    c.rect(-10, -10, 394, 394, col("#c4487a"))
+    for k in range(-8, 16):         # candy stripes
+        x = k * 64
+        c.poly([(x, -10), (x + 30, -10), (x + 30 + 404, 394), (x + 404, 394)], col("#e8709c"))
+    for j in range(4):
+        for i in range(4):
+            x, y = i * 96 + (j % 2) * 48 + 48, j * 96 + 48
+            color = ("#ffe066", "#8ae8ff", "#b8ff8a", "#ffffff")[(i + j * 2) % 4]
+            c.ell(x, y, 22, 22, col("#7a1850", 220))
+            c.ell(x, y, 18, 18, col(color))
+            c.line([(x + math.cos(t / 3.0) * t * 0.9, y + math.sin(t / 3.0) * t * 0.9) for t in range(0, 19)], col("#c4487a"), 3.5)
+            c.ell(x - 6, y - 8, 5, 3.5, col("#ffffff", 200))
+    return c.done()
+
+
+def wall_ruins(rng):
+    c = bricks(rng, ["#27524a", "#2d5c52", "#214840", "#326155"], "#0c201d", 128, 64, gap=5, radius=6)
+    for j in range(6):
+        for i in range(3):
+            if (i + j) % 2:
+                continue
+            x, y = i * 128 + (j % 2) * 64 + 64, j * 64 + 32
+            ink = col("#6affc0", 150)
+            c.glow(x, y, 20, "#3affa8", 70)
+            kind = rng.randrange(3)     # old marks, deliberately not like letters
+            if kind == 0:
+                c.line([(x, y - 11), (x + 11, y), (x, y + 11), (x - 11, y), (x, y - 11)], ink, 3)
+                c.ell(x, y, 3, 3, ink)
+            elif kind == 1:
+                c.ell(x, y, 10, 10, ink)
+                c.ell(x, y, 6, 6, col("#24483f"))
+                c.ell(x, y, 2, 2, ink)
+            else:
+                for dx in (-10, 0, 10):
+                    c.ell(x + dx, y, 3, 3, ink)
+                c.line([(x - 12, y + 10), (x + 12, y + 10)], ink, 3)
+    for _ in range(12):
+        x, y = rng.uniform(0, 384), rng.uniform(0, 384)
+        for _ in range(8):
+            c.ell(x + rng.uniform(-14, 14), y + rng.uniform(-5, 6), rng.uniform(3, 7), rng.uniform(2, 5), col("#4f8f3a", 200))
+    return c.done()
+
+
+def scene_autumn(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#7ab8e8"), (0.45, "#ffe4ac"), (1, "#f6b45a")]))
+    sky.glow(760, 130, 220, "#fff0b0", 220)
+    for x, y, s in ((200, 90, 40), (520, 150, 30), (1080, 80, 48)):
+        cloud(sky, rng, x, y, s, "#fff6e0", 200)
+    far = Canvas(W, H, wrap_x=True)
+    far.poly(ridge(rng, 470, 150, 2), col("#d8904a"))
+    for _ in range(90):
+        x, y = rng.uniform(0, W), rng.uniform(360, 500)
+        far.ell(x, y, rng.uniform(22, 40), rng.uniform(30, 52), col(rng.choice(("#e8a03a", "#d0702c", "#c05a2a", "#eab84a"))))
+    near = Canvas(W, H, wrap_x=True)
+    for i in range(13):             # birches
+        x = i * W / 13 + rng.uniform(-26, 26)
+        w = rng.uniform(8, 14)
+        near.rect(x - w, 40, x + w, H, col("#f4ead8", 235))
+        for _ in range(12):
+            y = rng.uniform(60, 500)
+            near.rect(x - w, y, x - w + rng.uniform(8, 20), y + 5, col("#5a4638", 230))
+    for _ in range(150):
+        near.ell(rng.uniform(0, W), rng.uniform(20, 170), rng.uniform(16, 36), rng.uniform(12, 26),
+                 col(rng.choice(("#f0a02a", "#e2701f", "#f4c23c", "#c8481c")), 225))
+    near.poly(ridge(rng, 560, 70, 5), col("#a8601f"))
+    return sky, far, near
+
+
+def scene_timber(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#1c1008"), (0.5, "#4a2c14"), (1, "#7a4c20")]))
+    sky.glow(640, 420, 520, "#ffb040", 110)
+    far = Canvas(W, H, wrap_x=True)
+    far.poly(ridge(rng, 540, 110, 4, 22), col("#3c2410"))
+    for x in range(0, W, 256):      # mine timbers
+        far.rect(x + 40, 60, x + 68, H, col("#5a381c"))
+        far.rect(x + 200, 60, x + 228, H, col("#5a381c"))
+        far.rect(x + 20, 60, x + 250, 92, col("#6a4422"))
+        far.line([(x + 68, 150), (x + 130, 92)], col("#5a381c"), 14)
+        far.line([(x + 200, 150), (x + 140, 92)], col("#5a381c"), 14)
+    near = Canvas(W, H, wrap_x=True)
+    near.rect(-8, 486, W + 8, 494, col("#8a8a94"))
+    for x in range(0, W, 40):
+        near.rect(x, 494, x + 18, 506, col("#4a2e16"))
+    near.rect(-8, 506, W + 8, H, col("#1a0f07"))
+    for x in (210, 690, 1100):      # ore carts
+        near.poly([(x - 56, 420), (x + 56, 420), (x + 42, 474), (x - 42, 474)], col("#4a4a55"))
+        near.rect(x - 60, 414, x + 60, 426, col("#6a6a78"), r=3)
+        for _ in range(12):
+            near.ell(x + rng.uniform(-44, 44), 412 - rng.uniform(0, 14), 9, 8, col(rng.choice(("#d8a030", "#8a6a3a", "#f4c850"))))
+        for dx in (-28, 28):
+            near.ell(x + dx, 478, 12, 12, col("#22222a"))
+    for x in (90, 470, 900):
+        near.line([(x, 0), (x, 150)], col("#2a1a0c"), 3)
+        near.glow(x, 166, 80, "#ffc04a", 190)
+        near.rect(x - 11, 150, x + 11, 180, col("#ffd870"), r=6)
+    return sky, far, near
+
+
+def mushroom(c, rng, x, base, h, color, alpha=255, light=True):
+    c.poly([(x - h * 0.07, base), (x - h * 0.045, base - h), (x + h * 0.045, base - h), (x + h * 0.09, base)],
+           col(mix(color, "#0a1c22", 0.55), alpha))
+    if light:
+        c.glow(x, base - h, h * 0.75, color, 150)
+    c.ell(x, base - h, h * 0.42, h * 0.2, col(color, alpha))
+    c.rect(x - h * 0.42, base - h, x + h * 0.42, base - h + h * 0.07, col(mix(color, "#000000", 0.25), alpha), r=4)
+    for _ in range(6):
+        c.ell(x + rng.uniform(-0.3, 0.3) * h, base - h - rng.uniform(0.02, 0.14) * h, h * 0.03, h * 0.022, col("#ffffff", 170))
+
+
+def scene_mushroom(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#05161e"), (0.5, "#0c3440"), (1, "#155a58")]))
+    for x, y, r in ((300, 420, 330), (980, 300, 300)):
+        sky.glow(x, y, r, "#22c8a0", 120)
+    stars(sky, rng, 120, "#a8ffe0", 600)
+    far = Canvas(W, H, wrap_x=True)
+    far.poly(ridge(rng, 560, 100, 3, 20), col("#0e2e36"))
+    for i in range(11):
+        mushroom(far, rng, i * W / 11 + rng.uniform(-30, 30), 520, rng.uniform(90, 330),
+                 rng.choice(("#1d8a86", "#2a6a9a", "#4a5aa0")), 235, False)
+    near = Canvas(W, H, wrap_x=True)
+    near.poly(ridge(rng, 570, 60, 6, 10), col("#071a20"))
+    for i in range(8):
+        mushroom(near, rng, i * W / 8 + rng.uniform(-50, 50), 520, rng.uniform(50, 140),
+                 rng.choice(("#35e0b0", "#c46ae0", "#5ab8ff")))
+    return sky, far, near
+
+
+def scene_steel(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#070b14"), (0.6, "#1c2a44"), (1, "#3c5070")]))
+    stars(sky, rng, 100)
+    sky.glow(200, 110, 110, "#dfe8ff", 210)
+    sky.ell(200, 110, 34, 34, col("#eef3ff"))
+    beams = Canvas(W, H)
+    for x, to in ((420, 260), (900, 1140), (700, 640)):
+        beams.poly([(x - 9, 520), (x + 9, 520), (to + 90, -10), (to - 90, -10)], col("#cfe0ff", 46))
+    sky.paste(beams.im.filter(ImageFilter.GaussianBlur(5)))
+    far = Canvas(W, H, wrap_x=True)
+    for x, w, h in ((60, 150, 170), (260, 90, 250), (420, 200, 130), (700, 120, 210), (900, 220, 150), (1160, 100, 240)):
+        far.rect(x, 500 - h, x + w, H, col("#2a3850"))
+        for wy in range(int(500 - h) + 16, 490, 34):
+            for wx in range(int(x) + 12, int(x + w) - 20, 30):
+                if rng.random() < 0.28:
+                    far.rect(wx, wy, wx + 14, wy + 10, col("#ffd860", 220))
+    for x in (180, 620, 1060):      # chimneys and smoke
+        far.rect(x, 190, x + 34, 500, col("#344460"))
+        for k in range(3):
+            far.rect(x, 210 + k * 40, x + 34, 222 + k * 40, col("#8a3a42"))
+        for k in range(5):
+            far.ell(x + 30 + k * 24, 170 - k * 20, 22 + k * 7, 16 + k * 4, col("#7a88a8", 90 - k * 12))
+    near = Canvas(W, H, wrap_x=True)
+    ink = col("#0d121e")
+    near.rect(-8, 500, W + 8, H, ink)
+    for x in range(0, W, 64):       # fence and razor wire
+        near.rect(x, 380, x + 6, 500, ink)
+        near.line([(x, 390), (x + 64, 470)], col("#1a2234"), 2)
+        near.line([(x + 64, 390), (x, 470)], col("#1a2234"), 2)
+    near.line([(t, 376 + 9 * math.sin(t / 9.0)) for t in range(-8, W + 12, 6)], col("#56648a"), 2)
+    for x in (300, 960):            # watch towers
+        near.line([(x - 40, 500), (x - 22, 250)], ink, 10)
+        near.line([(x + 40, 500), (x + 22, 250)], ink, 10)
+        near.rect(x - 46, 196, x + 46, 256, ink)
+        near.poly([(x - 60, 198), (x, 158), (x + 60, 198)], ink)
+        near.rect(x - 30, 212, x + 30, 236, col("#ffe27a"))
+    return sky, far, near
+
+
+def scene_space(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#02020c"), (0.55, "#10103a"), (1, "#2a1a50")]))
+    neb = Canvas(W, H)
+    for _ in range(60):
+        neb.ell(rng.uniform(150, 1100), rng.gauss(300, 80), rng.uniform(30, 90), rng.uniform(20, 55),
+                col(rng.choice(("#6a2ac0", "#2a6ac8", "#c03a8a")), 38))
+    sky.paste(neb.im.filter(ImageFilter.GaussianBlur(30)))
+    stars(sky, rng, 420, "#ffffff", 720)
+    sky.glow(960, 160, 170, "#8ab8ff", 140)
+    sky.ell(960, 160, 74, 74, col("#3a70c8"))
+    for dx, dy, rx, ry in ((-20, -18, 30, 20), (26, 20, 22, 30), (-34, 30, 16, 10)):
+        sky.ell(960 + dx, 160 + dy, rx, ry, col("#4fae72"))
+    sky.ell(975, 148, 60, 60, col("#0a0a30", 70))
+    sky.ell(300, 130, 34, 34, col("#e8a860"))
+    sky.line([(236 + t * 4.3, 152 - t * 1.5) for t in range(31)], col("#f6dca8", 220), 5)
+    far = Canvas(W, H, wrap_x=True)
+    far.poly(ridge(rng, 540, 120, 3, 14), col("#2c2c48"))
+    for x, y in ((150, 330), (620, 250), (1040, 360)):
+        r = rng.uniform(30, 52)
+        far.poly([(x - r, y), (x - r * 0.4, y - r * 0.7), (x + r * 0.7, y - r * 0.5), (x + r, y + r * 0.2),
+                  (x + r * 0.2, y + r * 0.8), (x - r * 0.6, y + r * 0.6)], col("#48486a"))
+        far.ell(x - r * 0.2, y - r * 0.1, r * 0.22, r * 0.18, col("#34344e"))
+    near = Canvas(W, H, wrap_x=True)
+    near.poly(ridge(rng, 560, 55, 5, 8), col("#1a1a2e"))
+    for x in (380, 900):            # moon base
+        near.ell(x, 500, 78, 66, col("#56608a"))
+        near.ell(x - 18, 478, 30, 24, col("#8ae8ff", 160))
+        near.rect(x - 90, 496, x + 90, 560, col("#3a4264"))
+        near.line([(x + 40, 440), (x + 40, 388)], col("#8a92b8"), 4)
+        near.ell(x + 40, 386, 6, 6, col("#ff5a6a"))
+    return sky, far, near
+
+
+def scene_slime(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#0a140c"), (0.5, "#24401c"), (1, "#5a7a20")]))
+    sky.glow(640, 440, 460, "#a8e030", 130)
+    far = Canvas(W, H, wrap_x=True)
+    far.poly(ridge(rng, 560, 120, 4, 24), col("#1c3018"))
+    for i in range(9):
+        x = i * W / 9 + rng.uniform(-40, 40)
+        h = rng.uniform(70, 260)
+        far.poly([(x - 56, -5), (x - 18, h * 0.55), (x - 9, h), (x + 9, h), (x + 20, h * 0.5), (x + 60, -5)], col("#203a1a"))
+        far.ell(x, h + 12, 12, 16, col("#4a6a20"))
+    for _ in range(16):             # eyes in the dark
+        x, y = rng.uniform(0, W), rng.uniform(200, 440)
+        far.glow(x, y, 20, "#e8ff4a", 100)
+        for dx in (-8, 8):
+            far.ell(x + dx, y, 4.5, 3, col("#f4ff8a"))
+    near = Canvas(W, H, wrap_x=True)
+    near.poly(ridge(rng, 570, 70, 6, 8), col("#0c180a"))
+    for i in range(11):
+        x, b = i * W / 11 + rng.uniform(-30, 30), 505
+        pts = [(x + math.sin(t * 0.7 + i) * (6 + t * 2), b - t * 18) for t in range(int(rng.uniform(5, 12)))]
+        near.line(pts, col("#16280f"), 16)
+        near.ell(pts[-1][0], pts[-1][1], 14, 17, col("#8ab830", 220))
+    for x in (250, 720, 1120):      # bubbling pools
+        near.ell(x, 500, 90, 14, col("#9ad42c", 230))
+        for _ in range(7):
+            near.ell(x + rng.uniform(-70, 70), 496 - rng.uniform(0, 30), rng.uniform(4, 10), rng.uniform(4, 10), col("#c8f060", 170))
+    return sky, far, near
+
+
+def scene_rain(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#39424a"), (0.55, "#6e7a7a"), (1, "#b0a888")]))
+    for _ in range(34):
+        cloud(sky, rng, rng.uniform(0, W), rng.uniform(20, 190), rng.uniform(34, 72), "#2e363c", 150)
+    sky.line([(850, 0), (820, 90), (858, 96), (806, 220)], col("#f4f8ff", 210), 4)
+    sky.glow(830, 110, 160, "#dfe8ff", 90)
+    far = Canvas(W, H, wrap_x=True)
+    far.poly(ridge(rng, 500, 130, 3), col("#5e675e"))
+    for x, h in ((200, 150), (560, 110), (980, 170)):   # broken houses
+        far.poly([(x - 60, 500), (x - 60, 500 - h), (x - 34, 500 - h - 24), (x - 10, 500 - h + 30), (x + 26, 500 - h + 6),
+                  (x + 60, 500 - h + 46), (x + 60, 500)], col("#474f4c"))
+        for wx in (-40, 8):
+            far.rect(x + wx, 500 - h + 56, x + wx + 24, 500 - h + 90, col("#232927"))
+    near = Canvas(W, H, wrap_x=True)
+    near.poly(ridge(rng, 560, 75, 4, 6), col("#3a3c2a"))
+    ink = col("#22241a")
+    for i in range(14):             # posts and barbed wire
+        x = i * W / 14 + rng.uniform(-20, 20)
+        near.line([(x - 8, 440), (x + 8, 520)], ink, 8)
+        near.line([(x + 8, 440), (x - 8, 520)], ink, 8)
+    for y in (452, 478):
+        near.line([(t, y + 8 * math.sin(t / 37.0 + y)) for t in range(-8, W + 12, 8)], ink, 2.5)
+        for t in range(10, W, 34):
+            near.line([(t - 4, y - 5), (t + 4, y + 5)], ink, 2)
+    for x in (320, 880):            # a tent and a flag
+        near.poly([(x - 90, 500), (x, 420), (x + 90, 500)], col("#55593a"))
+        near.poly([(x - 18, 500), (x, 450), (x + 18, 500)], col("#1e2014"))
+        near.line([(x + 80, 500), (x + 80, 360)], ink, 5)
+        near.poly([(x + 82, 362), (x + 138, 376), (x + 82, 394)], col("#8a3a2c"))
+    return sky, far, near
+
+
+def scene_blossom(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#8ac4f4"), (0.45, "#ffd0e4"), (1, "#ffb8c8")]))
+    sky.glow(300, 120, 200, "#ffffff", 210)
+    sky.ell(300, 120, 46, 46, col("#fffaf0"))
+    for x, y, s in ((600, 80, 38), (1000, 150, 44), (120, 220, 28)):
+        cloud(sky, rng, x, y, s, "#ffffff", 210)
+    far = Canvas(W, H, wrap_x=True)
+    for poly, (x, top, half, h) in peaks(rng, 520, 240, 330, 2):   # a snow capped mountain
+        far.poly(poly, col("#a89ac8"))
+        far.poly([(x, top), (x - half * 0.3, top + h * 0.34), (x - half * 0.1, top + h * 0.27), (x + half * 0.05, top + h * 0.36),
+                  (x + half * 0.25, top + h * 0.32)], col("#fff4fa"))
+    far.poly(ridge(rng, 530, 90, 4), col("#d894b4"))
+    x = 760                          # pagoda
+    for k, (w, y) in enumerate(((96, 470), (78, 408), (60, 350), (44, 298))):
+        far.rect(x - w * 0.55, y - 44, x + w * 0.55, y + 12, col("#8a3a4a"))
+        far.poly([(x - w, y - 40), (x - w * 0.6, y - 56), (x + w * 0.6, y - 56), (x + w, y - 40)], col("#5a2438"))
+    far.line([(x, 242), (x, 206)], col("#5a2438"), 5)
+    near = Canvas(W, H, wrap_x=True)
+    for tx in (90, 520, 1010):
+        dead_tree(near, rng, tx, 560, -1.57 + rng.uniform(-0.2, 0.2), 130, 26, col("#5a2c34"))
+        for _ in range(130):
+            near.ell(tx + rng.gauss(0, 85), rng.gauss(250, 52), rng.uniform(8, 17), rng.uniform(6, 13),
+                     col(rng.choice(("#ff9ac4", "#ffb8d4", "#ff7aac", "#ffe0ec")), 225))
+    near.poly(ridge(rng, 570, 60, 5), col("#b05a78"))
+    return sky, far, near
+
+
+def scene_candy(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#6ad8e0"), (0.5, "#b8f4e4"), (1, "#ffe0f0")]))
+    for x, y, s, color in ((180, 90, 46, "#ffffff"), (620, 140, 34, "#ffd8ee"), (1040, 70, 52, "#ffffff")):
+        cloud(sky, rng, x, y, s, color, 235)
+    far = Canvas(W, H, wrap_x=True)
+    for x, r, color in ((140, 150, "#ff9ac8"), (420, 110, "#b89af4"), (700, 170, "#8ad8a8"), (1020, 130, "#ffc46a")):
+        far.ell(x, 500, r, r, col(color))
+        far.ell(x, 500 - r * 0.78, r * 0.52, r * 0.2, col("#fff4fa"))
+        for _ in range(14):
+            far.ell(x + rng.uniform(-r, r) * 0.6, 500 - rng.uniform(0.15, 0.75) * r, 6, 6, col("#ffffff", 200))
+    far.rect(-8, 500, W + 8, H, col("#f8a8d0"))
+    near = Canvas(W, H, wrap_x=True)
+    for i in range(8):               # lollipops
+        x = i * W / 8 + rng.uniform(-40, 40)
+        top, r = rng.uniform(250, 420), rng.uniform(30, 48)
+        near.rect(x - 5, top, x + 5, 540, col("#fff8f0"), r=4)
+        a, b = rng.choice((("#ff5a96", "#ffe0ee"), ("#4ac8e0", "#e0fbff"), ("#ffb03a", "#fff0cc")))
+        near.ell(x, top, r, r, col(a))
+        near.line([(x + math.cos(t / 3.0) * r * t / 40.0, top + math.sin(t / 3.0) * r * t / 40.0) for t in range(41)], col(b), 6)
+    near.poly(ridge(rng, 560, 45, 9), col("#f27ab4"))
+    for x in (260, 780):             # candy canes
+        ink, stripe = col("#ffffff"), col("#e8305a")
+        pts = [(x, 540), (x, 350)] + [(x + 26 - math.cos(t / 8.0 * 3.1416) * 26, 350 - math.sin(t / 8.0 * 3.1416) * 26) for t in range(9)]
+        near.line(pts, ink, 16)
+        for k in range(8):
+            near.line([(x - 8, 520 - k * 24), (x + 8, 508 - k * 24)], stripe, 7)
+    return sky, far, near
+
+
+def scene_ruins(rng):
+    sky = Canvas(W, H)
+    sky.paste(gradient(W * SS, H * SS, [(0, "#0b1a2c"), (0.45, "#1c5050"), (0.8, "#5aa878"), (1, "#c8d884")]))
+    stars(sky, rng, 110, "#d8fff0", 230)
+    sky.glow(640, 170, 330, "#9affc8", 150)
+    sky.ell(640, 170, 56, 56, col("#e8ffee"))
+    far = Canvas(W, H, wrap_x=True)
+    far.poly(ridge(rng, 500, 120, 3), col("#2c6458"))
+    tx = 380                          # the world tree
+    far.poly([(tx - 80, 520), (tx - 36, 400), (tx - 30, 230), (tx + 30, 230), (tx + 40, 400), (tx + 90, 520)], col("#1e4a40"))
+    for side in (-1, 1):
+        dead_tree(far, rng, tx, 260, -1.57 + side * 0.7, 80, 30, col("#1e4a40"))
+    for _ in range(90):
+        far.ell(tx + rng.gauss(0, 100), rng.gauss(150, 40), rng.uniform(20, 42), rng.uniform(14, 28),
+                col(rng.choice(("#2c7a54", "#3a9060", "#22664a")), 235))
+    for x, h in ((760, 210), (850, 150), (1100, 250), (90, 130)):
+        far.rect(x - 22, 500 - h, x + 22, 520, col("#24584c"))
+        far.rect(x - 32, 488 - h, x + 32, 506 - h, col("#2e6a5a"))
+    near = Canvas(W, H, wrap_x=True)
+    near.poly(ridge(rng, 565, 70, 5, 8), col("#123028"))
+    for x in (170, 640, 1090):        # stone heads with glowing eyes
+        near.rect(x - 56, 380, x + 56, 540, col("#173a32"), r=26)
+        near.rect(x - 62, 424, x + 62, 440, col("#204a3e"), r=4)
+        for dx in (-22, 22):
+            near.glow(x + dx, 456, 26, "#6affc0", 200)
+            near.ell(x + dx, 456, 10, 6, col("#c8ffe4"))
+        near.rect(x - 24, 484, x + 24, 494, col("#0c201c"), r=3)
+    for i in range(12):
+        x = i * W / 12 + rng.uniform(-30, 30)
+        pts = [(x + math.sin(t / 2.0) * 7, t * 20) for t in range(int(rng.uniform(3, 10)))]
+        near.line(pts, col("#1a4432", 230), 4)
+        for p in pts[1::2]:
+            near.ell(p[0] + 7, p[1], 9, 5, col("#2a6a44", 230))
+    return sky, far, near
+
 # ================================================================= floor surfaces and ceiling trims
 def wavy(rng, y, amp, k):
     ph = rng.random() * 6.28
@@ -484,23 +976,92 @@ def cap(rng, level):
             c.line([(x, y - h * 0.4), (x + rng.choice((-6, 6)), y - h * 0.8)], color, 2.5)
         for _ in range(14):
             c.ell(rng.uniform(0, 384), y + rng.uniform(4, 9), 3, 2, col("#fff1d6"))
-    else:  # gold trim
+    elif level == 10:  # gold trim
         c.rect(-8, y, 392, y + 15, col("#8a6418"))
         c.rect(-8, y, 392, y + 11, col("#e8b934"))
         c.rect(-8, y, 392, y + 3, col("#fff0a8"))
         for i in range(0, 384, 32):
             c.poly([(i + 16, y + 4), (i + 22, y + 8), (i + 16, y + 12), (i + 10, y + 8)], col("#a97c1c"))
             c.ell(i + 32, y + 8, 2.5, 2.5, col("#fff3bd"))
+    else:
+        cap_more(c, rng, level, y)
     return c.done()
+
+
+def cap_more(c, rng, level, y):
+    dots = lambda colors, n, a, b, r: [c.ell(rng.uniform(0, 384), rng.uniform(y + a, y + b), r, r * 0.7,
+                                             col(rng.choice(colors))) for _ in range(n)]
+    if level == 11:   # fallen leaves
+        c.rect(-8, y, 392, y + 11, col("#8a4a18"))
+        dots(("#f2a62a", "#e2641c", "#ffcf4a", "#c4381c"), 130, -3, 9, 5.5)
+    elif level == 12:  # plank walk
+        c.rect(-8, y, 392, y + 13, col("#3a2210"))
+        for i in range(8):
+            c.rect(i * 48 + 1, y - 1, i * 48 + 46, y + 9, col("#c08a4a"), r=3)
+            c.rect(i * 48 + 1, y - 1, i * 48 + 46, y + 2, col("#e8b874"), r=1)
+            c.ell(i * 48 + 8, y + 5, 2, 2, col("#3a3a40"))
+            c.ell(i * 48 + 39, y + 5, 2, 2, col("#3a3a40"))
+    elif level == 13:  # glowing moss
+        c.rect(-8, y, 392, y + 10, col("#0e5a48"))
+        band(c, wavy(rng, y + 1, 2.5, 8), y + 5, col("#35e0b0"))
+        dots(("#c8ffee", "#8affd8"), 30, -4, 6, 2.2)
+    elif level == 14:  # hazard plate
+        c.rect(-8, y, 392, y + 13, col("#22262e"))
+        for i in range(0, 408, 24):
+            c.poly([(i - 12, y + 12), (i, y + 2), (i + 10, y + 2), (i - 2, y + 12)], col("#f2c230"))
+        c.rect(-8, y - 1, 392, y + 3, col("#aab6cc"))
+    elif level == 15:  # moon dust
+        c.rect(-8, y, 392, y + 8, col("#7a7a96"))
+        band(c, wavy(rng, y, 1.8, 9), y + 4, col("#c8c8e0"))
+        dots(("#5a5a74", "#9a9ab8"), 60, 2, 11, 3)
+    elif level == 16:  # slime
+        c.rect(-8, y, 392, y + 7, col("#5a8a1c"))
+        band(c, wavy(rng, y - 1, 2.5, 6), y + 4, col("#a8e03a"))
+        for _ in range(17):
+            x, d = rng.uniform(0, 384), rng.uniform(8, 22)
+            c.line([(x, y + 4), (x, y + d)], col("#8acc2a"), 5)
+            c.ell(x, y + d, 3.6, 4.2, col("#8acc2a"))
+        dots(("#eaffa0",), 20, -2, 3, 2)
+    elif level == 17:  # wet mud
+        c.rect(-8, y, 392, y + 12, col("#3a3220"))
+        band(c, wavy(rng, y + 1, 2, 5), y + 6, col("#7a6a44"))
+        for _ in range(10):
+            x = rng.uniform(0, 384)
+            c.ell(x, y + 4, rng.uniform(12, 24), 2.2, col("#aab8b8", 190))
+        dots(("#55603a",), 40, 4, 11, 3)
+    elif level == 18:  # petals on grass
+        c.rect(-8, y, 392, y + 11, col("#4a7a34"))
+        c.rect(-8, y, 392, y + 4, col("#8ac456"))
+        dots(("#ff9ac4", "#ffd0e2", "#ff7aac"), 110, -3, 6, 4.5)
+    elif level == 19:  # icing
+        c.rect(-8, y, 392, y + 8, col("#fff4fa"))
+        for i in range(16):
+            x = i * 24 + rng.uniform(-3, 3)
+            d = rng.uniform(8, 18)
+            c.line([(x, y + 4), (x, y + d)], col("#fff4fa"), 11)
+            c.ell(x, y + d, 5.5, 5.5, col("#fff4fa"))
+        for _ in range(40):
+            x, sy = rng.uniform(0, 384), rng.uniform(y, y + 6)
+            c.line([(x, sy), (x + rng.uniform(-5, 5), sy + rng.uniform(-2, 2))],
+                   col(rng.choice(("#ff5a96", "#4ac8e0", "#ffb03a", "#8ad84a"))), 2.2)
+    else:              # ancient stone with a glowing line
+        c.rect(-8, y, 392, y + 13, col("#10302a"))
+        c.rect(-8, y - 1, 392, y + 8, col("#4a8a74"))
+        c.rect(-8, y + 3, 392, y + 5, col("#8affd0"))
+        for i in range(0, 384, 64):
+            c.rect(i, y - 1, i + 3, y + 8, col("#10302a"))
+        dots(("#6fae3a",), 26, -3, 2, 4)
 
 
 def under(rng, level):
     """Short round trim below a ceiling. Never pointed, so it cannot be taken for a spike."""
     c = Canvas(384, 32, wrap_x=True)
     dark = {1: "#24521c", 2: "#8a4e22", 3: "#bfe0ff", 4: "#9c2a0c", 5: "#0f0c1d",
-            6: "#2c3320", 7: "#c94bff", 8: "#1d0f33", 9: "#1c7a5c", 10: "#a97c1c"}[level]
+            6: "#2c3320", 7: "#c94bff", 8: "#1d0f33", 9: "#1c7a5c", 10: "#a97c1c", 11: "#8a4a18", 12: "#2a190c",
+            13: "#0e5a48", 14: "#1c212b", 15: "#24242f", 16: "#5a8a1c", 17: "#2e3020", 18: "#8a4a5a", 19: "#fff4fa",
+            20: "#2c5a44"}[level]
     c.rect(-8, -8, 392, 6, col(dark))
-    if level in (5, 7, 10):
+    if level in (5, 7, 10, 12, 14):
         c.rect(-8, 6, 392, 9, col(mix(dark, "#ffffff", 0.3), 220))
         if level == 10:
             for i in range(0, 384, 24):
@@ -526,6 +1087,16 @@ def spike(level):
         8: ("#06435a", "#2fd6ef", "#eaffff"),   # crystal
         9: ("#4c0b16", "#e2413c", "#ffd9a0"),   # urchin
         10: ("#4a3205", "#d99a12", "#fff6c4"),  # gold
+        11: ("#3a1206", "#b8361a", "#ffd870"),  # autumn thorns
+        12: ("#22140a", "#8a8f9c", "#f4f6ff"),  # iron stakes
+        13: ("#3a0a4a", "#b84ae0", "#ffd8ff"),  # poison caps
+        14: ("#10131a", "#d8dde8", "#ff5a4a"),  # blades
+        15: ("#08304a", "#4ac8ff", "#ffffff"),  # star metal
+        16: ("#24300c", "#d8d090", "#fffbe0"),  # fangs
+        17: ("#14140e", "#7a7a62", "#f0d860"),  # rusty stakes
+        18: ("#3a0c1c", "#c8305a", "#ffe0ea"),  # rose thorns
+        19: ("#6a1040", "#ffffff", "#ff3a7a"),  # sharp candy
+        20: ("#06201a", "#3ad898", "#eafff6"),  # jade
     }
     line, body, tip = looks[level]
     c = Canvas(96, 96)
@@ -897,6 +1468,82 @@ def scene_temple(rng):
 
 
 # ================================================================= ornaments
+def decor_more(c, rng, level, f, x, b):
+    if level == 11:
+        for _ in range(26):
+            dx = rng.gauss(0, 12)
+            c.ell(x + dx, b - max(2, rng.uniform(2, 22) - abs(dx) * 0.5), 7, 4.5,
+                  col(rng.choice(("#f2a62a", "#e2641c", "#ffcf4a", "#c4381c"))))
+    elif level == 12:
+        if f < 2:
+            c.rect(x - 20, b - 40, x + 20, b, col("#7c4f29"), r=9)
+            for yy in (b - 33, b - 11):
+                c.rect(x - 21, yy, x + 21, yy + 5, col("#50505c"))
+        else:
+            for dx, dy in ((-13, 11), (13, 11), (0, 31)):
+                c.ell(x + dx, b - dy, 13, 12, col("#96642c"))
+                c.ell(x + dx, b - dy, 8, 7.5, col("#d8ac68"))
+                c.ell(x + dx, b - dy, 3, 3, col("#96642c"))
+    elif level in (13, 16):
+        colors = ("#35e0b0", "#c46ae0", "#5ab8ff", "#c8ff6a") if level == 13 else ("#a8e03a", "#d8c840", "#8ad860", "#e0a03a")
+        for dx, h in ((-13, 24), (6, 40), (19, 18)):
+            mushroom(c, rng, x + dx, b, h, colors[f])
+    elif level == 14:
+        if f < 2:
+            c.rect(x - 19, b - 44, x + 19, b, col("#c8a030" if f else "#a83a36"), r=5)
+            for yy in (b - 34, b - 12):
+                c.rect(x - 20, yy, x + 20, yy + 4, col("#2a2e38"))
+        else:
+            c.rect(x - 24, b - 30, x + 24, b, col("#6a7488"), r=3)
+            c.line([(x - 22, b - 28), (x + 22, b - 2)], col("#3a4250"), 4)
+            c.line([(x + 22, b - 28), (x - 22, b - 2)], col("#3a4250"), 4)
+    elif level == 15:
+        if f < 2:
+            c.glow(x, b - 44, 18, "#ff5a6a" if f else "#5affc0", 190)
+            c.line([(x, b), (x, b - 44)], col("#9aa0c0"), 4)
+            c.ell(x, b - 44, 5, 5, col("#ffffff"))
+            c.ell(x, b - 8, 15, 8, col("#6a7094"))
+        else:
+            for _ in range(5):
+                crystal_shard(c, x + rng.uniform(-18, 18), b, rng.uniform(14, 34), 12, rng.uniform(-0.4, 0.4), "#7ab8e0", 220)
+    elif level == 17:
+        if f < 2:
+            c.rect(x - 24, b - 26, x + 24, b, col("#5a6038"), r=3)
+            c.rect(x - 24, b - 20, x + 24, b - 16, col("#2e3020"))
+        else:
+            c.ell(x, b - 8, 19, 11, col("#55603a"))
+            c.rect(x - 22, b - 10, x + 22, b - 5, col("#3c4428"), r=2)
+    elif level == 18:
+        if f < 2:
+            c.rect(x - 4, b - 34, x + 4, b, col("#5a3a34"))
+            for _ in range(22):
+                c.ell(x + rng.gauss(0, 10), b - 40 + rng.gauss(0, 7), 6, 5, col(rng.choice(("#ff9ac4", "#ffd0e2", "#ff7aac"))))
+        else:
+            c.rect(x - 15, b - 8, x + 15, b, col("#8a8294"), r=2)
+            c.rect(x - 4, b - 30, x + 4, b - 6, col("#a8a0b0"))
+            c.glow(x, b - 40, 22, "#ffd870", 180)
+            c.rect(x - 11, b - 48, x + 11, b - 30, col("#ffe08a"), r=3)
+            c.poly([(x - 19, b - 47), (x, b - 62), (x + 19, b - 47)], col("#8a8294"))
+    elif level == 19:
+        color = ("#ff5a96", "#4ac8e0", "#ffb03a", "#9a6ae0")[f]
+        if f % 2 == 0:
+            c.ell(x, b - 16, 18, 17, col(color))
+            c.ell(x - 6, b - 23, 5, 4, col("#ffffff", 210))
+        else:
+            c.rect(x - 3, b - 30, x + 3, b, col("#fff8f0"))
+            c.ell(x, b - 40, 16, 16, col(color))
+            c.line([(x + math.cos(t / 3.0) * t * 0.7, b - 40 + math.sin(t / 3.0) * t * 0.7) for t in range(20)], col("#ffffff"), 3.5)
+    else:
+        if f < 2:
+            c.rect(x - 16, b - (50 if f else 34), x + 16, b, col("#35685a"), r=5)
+            c.glow(x, b - 22, 18, "#6affc0", 170)
+            c.line([(x - 6, b - 14), (x, b - 30), (x + 6, b - 14)], col("#c8ffe4"), 3)
+        else:
+            for _ in range(10):
+                px = x + rng.uniform(-20, 20)
+                c.line([(x + (px - x) * 0.4, b), (px, b - rng.uniform(12, 34))], col(rng.choice(("#4f9f4a", "#3a8a50"))), 4)
+
+
 def decor(rng, level):
     """Four soft ornaments standing on the floor (bottom of each 96x96 frame)."""
     c = Canvas(384, 96)
@@ -990,6 +1637,8 @@ def decor(rng, level):
             c.glow(x, b - 18, 38, color, 130)
             for k, h in ((-1, 30), (0, 52), (1, 36)):
                 crystal_shard(c, x + k * 11, b, h + rng.uniform(-6, 6), 15, k * 0.42, color, 215)
+        elif level > 10:
+            decor_more(c, rng, level, f, x, b)
         elif level == 9:
             if f < 2:
                 color = col("#ff7b8a" if f == 0 else "#ffab5a")
@@ -1024,8 +1673,10 @@ def hang(rng, level):
     """Ornament hanging from the top middle of a 96x192 picture (48x96 in the game)."""
     c = Canvas(96, 192)
     x = 48
-    if level in (1, 6, 9):
-        color = {1: "#3f8f3a", 6: "#7a6a2c", 9: "#2f9c78"}[level]
+    plants = {1: "#3f8f3a", 6: "#7a6a2c", 9: "#2f9c78", 11: "#c8761c", 13: "#1d9a7a", 16: "#6a9a24", 18: "#d8648c",
+              20: "#3a8a5a"}
+    if level in plants:
+        color = plants[level]
         for dx, h in ((-18, 90), (0, 140), (17, 70)):
             pts = [(x + dx + math.sin(t * 0.8 + dx) * 6, t * h / 10.0) for t in range(11)]
             c.line(pts, col(color), 4)
@@ -1033,12 +1684,14 @@ def hang(rng, level):
                 c.ell(p[0] + rng.choice((-7, 7)), p[1], 9, 5, col(mix(color, "#ffffff", 0.18)))
             c.ell(pts[-1][0], pts[-1][1], 6, 8, col(mix(color, "#ffffff", 0.3)))
         return c.done()
-    chain = {2: "#7a4a28", 3: "#8fb8d8", 4: "#2a181a", 5: "#6a6488", 7: "#3a4680", 8: "#6a4a98", 10: "#c79a2e"}[level]
-    light = {2: "#ffc23a", 3: "#a8e8ff", 4: "#ff7a18", 5: "#ffb23a", 7: "#19d9ff", 8: "#d85cf0", 10: "#fff0a0"}[level]
+    chain = {2: "#7a4a28", 3: "#8fb8d8", 4: "#2a181a", 5: "#6a6488", 7: "#3a4680", 8: "#6a4a98", 10: "#c79a2e",
+             12: "#3a3a40", 14: "#22262e", 15: "#6a7094", 17: "#3a3c2a", 19: "#fff4fa"}[level]
+    light = {2: "#ffc23a", 3: "#a8e8ff", 4: "#ff7a18", 5: "#ffb23a", 7: "#19d9ff", 8: "#d85cf0", 10: "#fff0a0",
+             12: "#ffc04a", 14: "#ff6a4a", 15: "#5ad8ff", 17: "#e8d860", 19: "#ff7ab0"}[level]
     for k in range(7):
         c.ell(x, 6 + k * 13, 4, 8, col(chain))
     c.glow(x, 116, 48, light, 190)
-    if level == 8:
+    if level in (8, 15, 19):
         c.ell(x, 116, 20, 20, col(light, 235))
         c.ell(x - 5, 110, 7, 7, col("#ffffff", 200))
         c.rect(x - 9, 92, x + 9, 100, col(chain), r=3)
@@ -1057,15 +1710,23 @@ def hang(rng, level):
     return c.done()
 
 
+WALLS_MORE = [wall_autumn, wall_timber, wall_mushroom, wall_steel, wall_moon, wall_slime, wall_sandbag, wall_blossom,
+              wall_candy, wall_ruins]
+SCENES_MORE = [scene_autumn, scene_timber, scene_mushroom, scene_steel, scene_space, scene_slime, scene_rain,
+               scene_blossom, scene_candy, scene_ruins]
 WALLS = [wall_jungle, wall_desert, wall_snow, wall_lava, wall_castle, wall_grave, wall_neon, wall_crystal,
          wall_ocean, wall_temple]
 SCENES = [scene_jungle, scene_desert, scene_snow, scene_lava, scene_castle, scene_grave, scene_neon,
           scene_crystal, scene_ocean, scene_temple]
+WALLS += WALLS_MORE
+SCENES += SCENES_MORE
 
 
 # how much of the sky shows through the far and near scenery of each level
 FADE = [(0.0, 0.10), (0.0, 0.18), (0.18, 0.20), (0.0, 0.0), (0.0, 0.0), (0.10, 0.34), (0.0, 0.08), (0.28, 0.55),
-        (0.08, 0.22), (0.05, 0.10)]
+        (0.08, 0.22), (0.05, 0.10),
+        (0.12, 0.30), (0.20, 0.48), (0.10, 0.20), (0.05, 0.12), (0.0, 0.18), (0.10, 0.25), (0.10, 0.20), (0.08, 0.30),
+        (0.10, 0.28), (0.08, 0.28)]
 
 
 def fade(layer, sky, amount):
@@ -1105,6 +1766,6 @@ def make(level):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for n in [int(a) for a in sys.argv[1:]] or range(1, 11):
+    for n in [int(a) for a in sys.argv[1:]] or range(1, 21):
         make(n)
         print("level", n, "done")

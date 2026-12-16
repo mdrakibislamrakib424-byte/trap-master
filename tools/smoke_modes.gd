@@ -301,7 +301,7 @@ func _check_screen() -> void:
 
 func _check_speedrun() -> void:
     var done: Array = []
-    for n in range(1, 21):
+    for n in range(1, 41):
         done.append(n)
     GameData.completed_levels = done
     var keep_last := GameData.last_level

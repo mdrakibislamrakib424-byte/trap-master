@@ -32,10 +32,10 @@ func _char(c: int, r: int) -> String:
     return str(map[r])[c]
 
 
-## A fake floor must look exactly like rock, so it counts as solid here.
+## Fake floors and secret rooms must look exactly like rock, so they count as solid here.
 func _solid(c: int, r: int) -> bool:
     var ch := _char(c, r)
-    return ch == "#" or ch == "f"
+    return ch == "#" or ch == "f" or ch == "s"
 
 
 func _ready() -> void:

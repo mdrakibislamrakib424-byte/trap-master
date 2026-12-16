@@ -75,8 +75,8 @@ class Level:
         else: raise ValueError(kind)
 
     def save(self):
-        if self.num <= 10:
-            return                    # levels 1-10 are mazes now: tools/make_rooms.py
+        if self.num <= 20:
+            return                    # levels 1-20 are mazes now: tools/make_rooms.py and make_rooms2.py
         assert len(self.hints) == len(self.cps) + 1, (self.num, 'need one hint per checkpoint + 1')
         max_x = max([b[0] + b[2] for b in self.blocks] + [self.exit_pos[0]]) 
         width = int(math.ceil((max_x + 448 + 256) / 64.0)) * 64

@@ -2,9 +2,12 @@ extends RefCounted
 ## The ten worlds of the maze levels (art made by tools/make_maze_art.py).
 
 const DIR := "res://assets/art/maze/"
-const COUNT := 10
+const COUNT := 40
 ## colour of the light rim on the sides of walls, one per world
-const EDGES := ["#8fd64b", "#ffd98a", "#e8f6ff", "#ff8a2a", "#9c92d8", "#b9a04a", "#35e0ff", "#c9a6ff", "#7fe0c4", "#ffe27a"]
+const EDGES := ["#8fd64b", "#ffd98a", "#e8f6ff", "#ff8a2a", "#9c92d8", "#b9a04a", "#35e0ff", "#c9a6ff", "#7fe0c4", "#ffe27a",
+    "#f2a62a", "#e8b874", "#35e0b0", "#f2c230", "#c8c8e0", "#a8e03a", "#b8b070", "#ff9ac4", "#ffffff", "#8affd0",
+    "#9be04a", "#5cc080", "#b898f0", "#9adc6a", "#f0fcff", "#f4a868", "#f0c060", "#e8b830", "#b07a44", "#e8b830",
+    "#d8a838", "#4aa850", "#f2c230", "#6a8a34", "#ffd0c8", "#c84030", "#d8f0f0", "#a8f070", "#ffe070", "#e8c040"]
 ## particles in the air: [colour, fall speed (negative rises), drift, amount, size]
 const AIR := [
     ["#c8e86a", 38.0, 26.0, 26, 0.075],    # leaves
@@ -17,6 +20,36 @@ const AIR := [
     ["#bff4ff", -10.0, 8.0, 40, 0.050],    # crystal dust
     ["#d8fbff", -44.0, 8.0, 34, 0.070],    # bubbles
     ["#fff2a8", -16.0, 12.0, 34, 0.055],   # golden motes
+    ["#ffb02a", 40.0, 34.0, 36, 0.080],    # falling leaves
+    ["#d8a860", 12.0, 8.0, 26, 0.045],     # sawdust
+    ["#6affc0", -14.0, 6.0, 40, 0.055],    # spores
+    ["#aab8d8", -6.0, 30.0, 22, 0.050],    # smoke flecks
+    ["#ffffff", 2.0, 14.0, 60, 0.030],     # drifting stars
+    ["#c8f060", -24.0, 6.0, 30, 0.065],    # swamp bubbles
+    ["#d8ecff", 520.0, -90.0, 90, 0.022],  # rain
+    ["#ffb8d4", 34.0, 40.0, 50, 0.070],    # petals
+    ["#ff8ac0", 26.0, 10.0, 40, 0.050],    # sprinkles
+    ["#8affd0", -20.0, 10.0, 36, 0.055],   # fireflies
+    ["#fff6a0", -10.0, 14.0, 30, 0.050],   # dandelion seeds
+    ["#ffffff", 8.0, 40.0, 24, 0.050],     # sea spray
+    ["#e8c8ff", -12.0, 10.0, 40, 0.050],   # lavender petals
+    ["#b8f080", 28.0, 22.0, 30, 0.070],    # bamboo leaves
+    ["#ffffff", 40.0, 10.0, 80, 0.045],    # snow
+    ["#f0b070", 4.0, 110.0, 50, 0.040],    # canyon dust
+    ["#e8d8c0", -30.0, 10.0, 30, 0.080],   # steam
+    ["#ffffff", -6.0, 20.0, 26, 0.060],    # cloud wisps
+    ["#c8fff0", -18.0, 14.0, 34, 0.040],   # sea mist
+    ["#ffe0a0", -10.0, 8.0, 40, 0.040],    # golden dust
+    ["#ffe8b8", -4.0, 6.0, 46, 0.030],     # dust motes
+    ["#fffbc0", -12.0, 10.0, 34, 0.050],   # pollen
+    ["#ff8ac0", 14.0, 20.0, 40, 0.060],    # confetti
+    ["#ffb060", -30.0, 14.0, 30, 0.050],   # ash
+    ["#ffe05a", -14.0, 24.0, 50, 0.050],   # sparks
+    ["#ffb060", -22.0, 12.0, 30, 0.060],   # lantern embers
+    ["#ffffff", 30.0, 40.0, 60, 0.050],    # flurry
+    ["#ffe85a", -20.0, 6.0, 24, 0.090],    # pixels
+    ["#fff0a0", -10.0, 12.0, 34, 0.050],   # pollen
+    ["#ffd84a", -12.0, 8.0, 50, 0.040],    # gold sparkle
 ]
 
 
@@ -32,6 +65,42 @@ static func tex(theme: int, part: String) -> Texture2D:
 
 static func edge(theme: int) -> Color:
     return Color.html(str(EDGES[clampi(theme - 1, 0, COUNT - 1)]))
+
+
+## A solid piece of a trap (platform, sliding wall, press) in the rock of the world.
+## `world_at` is where the piece sits in the level, so that it lines up with the walls around it.
+static func draw_block(canvas: CanvasItem, theme: int, rect: Rect2, world_at: Vector2, surface: bool, alpha: float) -> bool:
+    var wall := tex(theme, "wall")
+    if wall == null:
+        return false
+    canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+    var k := wall.get_width() / 192.0            # texture pixels per pixel of the level
+    var start := Vector2(fposmod(world_at.x, 192.0), fposmod(world_at.y, 192.0))
+    var y := 0.0
+    while y < rect.size.y:
+        var ty := fposmod(start.y + y, 192.0)
+        var h := minf(192.0 - ty, rect.size.y - y)
+        var x := 0.0
+        while x < rect.size.x:
+            var tx := fposmod(start.x + x, 192.0)
+            var w := minf(192.0 - tx, rect.size.x - x)
+            canvas.draw_texture_rect_region(wall, Rect2(rect.position + Vector2(x, y), Vector2(w, h)),
+                    Rect2(Vector2(tx, ty) * k, Vector2(w, h) * k), Color(1.0, 1.0, 1.0, alpha))
+            x += w
+        y += h
+    var rim := edge(theme)
+    rim.a = 0.85 * alpha
+    canvas.draw_rect(rect, rim, false, 2.0)
+    var cap := tex(theme, "cap")
+    if surface and cap != null:
+        var cw := cap.get_width() / 4.0
+        var x := 0.0
+        while x < rect.size.x:
+            var w := minf(48.0, rect.size.x - x)
+            canvas.draw_texture_rect_region(cap, Rect2(rect.position + Vector2(x, -8.0), Vector2(w, 32.0)),
+                    Rect2(0.0, 0.0, cw * w / 48.0, cap.get_height()), Color(1.0, 1.0, 1.0, alpha))
+            x += w
+    return true
 
 
 ## Slow particles across the screen. `view` is the visible screen size.

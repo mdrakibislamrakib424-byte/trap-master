@@ -31,6 +31,7 @@ func _on_reset() -> void:
 
 func _draw() -> void:
     var w := _count * 32.0
-    draw_rect(Rect2(0.0, -2.0, w, 2.0), Color(0, 0, 0, 0.45))   # tell: thin seam in the floor
+    if p_int("theme", 0) == 0:    # maze levels hide them completely
+        draw_rect(Rect2(0.0, -2.0, w, 2.0), Color(0, 0, 0, 0.45))   # tell: thin seam in the floor
     if _rise > 0.0:
         draw_spikes(_count, 34.0 * _rise)

@@ -68,7 +68,7 @@ def trap_shapes(L):
             haz.append((x, y - 30, x + p.get('w', 200), y))
         elif k == 'teleport_trap':
             haz.append((x - 30, y - p.get('h', 86), x + 30, y))
-        elif k == 'monster_trap':
+        elif k in ('monster_trap', 'surprise_monster'):
             wx = p.get('walk', [-240, 0])[0]
             haz.append((x + min(0, wx), y - 34, x + p.get('w', 44) + max(0, wx), y))
         elif k == 'sudden_wall':
@@ -107,8 +107,36 @@ def trap_shapes(L):
             def plat(t, x=x, y=y, w=w, h=h, on=on, off=off, ph=ph):
                 return (x, y, x + w, y + h) if (t + ph) % (on + off) < on else None
             tsolid.append(plat)
+        elif k == 'moving_spikes':
+            tx = p.get('to', [300, 0])[0]; sp = p.get('speed', 150) * boost; n = p.get('count', 4)
+            def strip(t, x=x, y=y, tx=tx, sp=sp, n=n):
+                q = sine(t, abs(tx), sp)
+                return (x + tx * q + 6, y - 26, x + tx * q + n * 32 - 6, y)
+            timed.append(strip)
+        elif k == 'surprise_saw':       # flies at you once: something to jump
+            haz.append((x - 210 - 22, y - 22, x - 210 + 22, y + 22))
+        elif k == 'falling_ceiling':    # once fallen it lies on the floor and must be climbed over
+            w, h, fall = p.get('w', 200), p.get('h', 40), p.get('fall', 260)
+            solid.append((x, y + fall, x + w, y + fall + h))
+        elif k in ('fake_ground', 'secret_wall', 'clone_trap', 'visit_trap', 'reverse_gravity', 'wind_trap'):
+            pass                        # crumbling ground counts as gone; zones are handled by solve()
         elif k not in ('falling_rock', 'falling_trap', 'time_bomb'):
             raise SystemExit('solver does not know the trap %s' % k)
+    for e in L.get('enemies', []):      # an enemy blocks everything it can ever reach
+        k, (x, y), p = e['type'], e['pos'], e.get('params', {})
+        if k == 'patroller':
+            half = p.get('range', 160) / 2.0
+            haz.append((x - half - 22, y - 40, x + half + 22, y))
+        elif k == 'hopper':
+            half = p.get('range', 220) / 2.0
+            haz.append((x - half - 22, y - 44 - p.get('hop_height', 110), x + half + 22, y))
+        elif k == 'flyer':
+            half = p.get('range', 300) / 2.0; alt = p.get('altitude', 150); amp = p.get('amplitude', 80)
+            haz.append((x - half - 24, y - alt - amp - 40, x + half + 24, y - alt + amp))
+        elif k == 'mimic_stump':        # lunges toward the side the player comes from
+            haz.append((x - p.get('lunge', 200) - 22, y - 40, x + 22, y))
+        else:
+            raise SystemExit('solver does not know the enemy %s' % k)
     return haz, timed, solid, tsolid
 
 
@@ -141,6 +169,20 @@ def solve(L, limit=1500000, trace=None):
         for i in tnear:
             if x0 < i * 96 + 136 and x1 > i * 96 - 40:
                 tnear[i].append(f)
+
+    def zones(kind):
+        out = []
+        for tr in L.get('traps', []):
+            if tr['type'] == kind:
+                p = tr.get('params', {})
+                zx, zy, zw, zh = p['zone']
+                out.append((tr['pos'][0] + zx, tr['pos'][1] + zy, tr['pos'][0] + zx + zw, tr['pos'][1] + zy + zh, p))
+        return out
+
+    flips, winds = zones('reverse_gravity'), zones('wind_trap')
+
+    def inside(q, x, y):
+        return x - 18 < q[2] and x + 18 > q[0] and y - 56 < q[3] and y > q[1]
 
     def blocked(x, y, up=False, t=0.0):
         x0, x1 = int((x - 18 + 0.01) // C), int((x + 18 - 0.01) // C)
@@ -213,6 +255,7 @@ def solve(L, limit=1500000, trace=None):
             if not floor:
                 if blocked(x + 3, y, False, now): side = 1
                 elif blocked(x - 3, y, False, now): side = -1
+            sg = -1.0 if any(inside(q, x, y) for q in flips) else 1.0
             if floor:
                 coyote, airj, flt = 0.1, 1, 0.45
             else:
@@ -229,25 +272,30 @@ def solve(L, limit=1500000, trace=None):
                 else:
                     f = (3400 if floor else 900) * DT
                     vx = max(0.0, vx - f) if vx > 0 else min(0.0, vx + f)
+            for q in winds:
+                if inside(q, x, y) and now % (q[4].get('on_time', 2.0) + q[4].get('off_time', 0.0)) < q[4].get('on_time', 2.0):
+                    vx += q[4].get('force', -1000) * DT
+            rel = vy * sg
             if floor:
-                vy = 0.0
+                rel = 0.0
             else:
-                g = 2100.0 * (1.3 if vy > 0 else 1.0)
-                vy = min(vy + g * DT, 920.0)
-                if vy > 50.0 and flt > 0.0 and now_held:
-                    vy, flt = 50.0, flt - DT
-                if side and vy > 0 and dx == side:
-                    vy = min(vy, 120.0)
+                g = 2100.0 * (1.3 if rel > 0 else 1.0)
+                rel = min(rel + g * DT, 920.0)
+                if rel > 50.0 and flt > 0.0 and now_held:
+                    rel, flt = 50.0, flt - DT
+                if side and rel > 0 and dx == side:
+                    rel = min(rel, 120.0)
+            vy = rel * sg
             if buf > 0.0:
                 if coyote > 0.0:
-                    vy, coyote, buf = -790.0, 0.0, 0.0
+                    vy, coyote, buf = -790.0 * sg, 0.0, 0.0
                 elif wallco > 0.0:
-                    vx, vy = -lastwall * 430.0, -720.0
+                    vx, vy = -lastwall * 430.0, -720.0 * sg
                     lock, buf, wallco, airj, flt = 0.16, 0.0, 0.0, 1, 0.45
                 elif airj > 0:
                     airj -= 1
-                    vy, buf = -720.0, 0.0
-            if just_released and vy < 0:
+                    vy, buf = -720.0 * sg, 0.0
+            if just_released and vy * sg < 0:
                 vy *= 0.45
             held = now_held
             # move, one axis at a time
@@ -266,7 +314,7 @@ def solve(L, limit=1500000, trace=None):
                     ny = (math.floor((ny - 56) / C) + 1) * C + 56
                 vy = 0.0
             y = ny
-            floor = vy >= 0 and blocked(x, y + 1.0, False, now)
+            floor = vy * sg >= 0 and blocked(x, y + sg, False, now)
             t += 1
             sec = t * DT
             if dead(x, y, sec):
@@ -282,6 +330,8 @@ def solve(L, limit=1500000, trace=None):
     def bucket(s):
         if wall:
             tb = s[12] // 24
+        elif winds:
+            tb = (s[12] % 216) // 18
         elif timed or trects:
             tb = (s[12] % 432) // 24
         else:
@@ -323,6 +373,7 @@ def solve(L, limit=1500000, trace=None):
 
 if __name__ == '__main__':
     root = os.path.join(os.path.dirname(__file__), '..', 'data', 'levels')
+    sys.argv = [a for a in sys.argv if a != '--new']
     paths = [os.path.join(root, 'level_%02d.json' % int(a)) for a in sys.argv[1:]] or sorted(glob.glob(os.path.join(root, 'level_*.json')))
     bad = 0
     for p in paths:
@@ -330,6 +381,11 @@ if __name__ == '__main__':
         if L is None:
             continue
         secs, n = solve(L)
+        for star in L.get('secrets', []):   # fetch the star, then the door
+            found, _ = solve(dict(L, key=(star[0], star[1] - 24)))
+            if found is None:
+                bad += 1
+                print('FAIL %s: the secret at %s cannot be reached' % (os.path.basename(p), star))
         if secs is None:
             bad += 1
             print('FAIL %s (%s): no way through (%d states)' % (os.path.basename(p), L['name'], n))

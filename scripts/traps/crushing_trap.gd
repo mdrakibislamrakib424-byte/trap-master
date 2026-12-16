@@ -53,7 +53,7 @@ func _on_reset() -> void:
 func _draw() -> void:
     var drop := p_float("drop", 310.0)
     var off := position.y - _origin.y
-    draw_line(Vector2(_w / 2.0, -600.0), Vector2(_w / 2.0, 0.0), Color(1, 1, 1, 0.15), 4.0)   # chain
+    draw_line(Vector2(_w / 2.0, -600.0 if p_int("theme", 0) == 0 else -off), Vector2(_w / 2.0, 0.0), Color(1, 1, 1, 0.15), 4.0)   # chain
     draw_rect(Rect2(0.0, drop + _h - off - 5.0, _w, 5.0), Color(1.0, 0.3, 0.36, 0.45))   # tell: landing shadow
     draw_block(Rect2(0.0, 0.0, _w, _h), false)
     draw_rect(Rect2(0.0, 0.0, _w, _h), COL_METAL, false, 3.0)

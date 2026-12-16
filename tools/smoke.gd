@@ -30,7 +30,7 @@ func _run() -> void:
         await _exercise(screen)
         await _close(screen)
 
-    GameData.secrets_found = {"13": true, "19": true}
+    GameData.secrets_found = {"33": true, "39": true}
     var looks := []
     for c in load("res://scripts/characters/characters.gd").all():
         for s in c.get("skins", []):

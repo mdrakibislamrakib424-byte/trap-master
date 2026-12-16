@@ -23,7 +23,7 @@ const TOTAL_LEVELS := 100
 const SECRET_LEVEL := 101              # bonus level outside the 100
 const MAX_LIVES := 100                  # per level; 100 fails in one level send the player back to level 1
 const COINS_PER_NEW_LEVEL := 25
-const SECRET_SOURCES := [13, 19]       # their stars open the secret level
+const SECRET_SOURCES := [33, 39]       # their stars open the secret level (the old levels 13 and 19, now numbers 33 and 39)
 
 # On-screen controls (Phase 3). x = distance from the anchor edge to the button centre,
 # y = distance from the bottom edge to the button centre (viewport units).
@@ -675,7 +675,10 @@ func _apply_save(d: Dictionary) -> void:
         var sfd: Dictionary = sf
         for key in sfd:
             if bool(sfd[key]):
-                secrets_found[str(key)] = true
+                var found_key := str(key)
+                if found_key == "13" or found_key == "19":      # saved before the levels moved up by 20
+                    found_key = str(int(found_key) + 20)
+                secrets_found[found_key] = true
 
     best_times.clear()
     var bt: Variant = d.get("best_times", {})
