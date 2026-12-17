@@ -1,0 +1,12 @@
+PHASE 16 (Level Editor) - only the files of Phase 16, not the whole project.
+
+How to add it to your project (v0.14 / Phase 15):
+1. Unzip this over your project folder "trap-master" and answer YES to "replace files".
+   New files:    scripts/editor/* (10 scripts), scenes/level_editor.tscn, scenes/editor_home.tscn,
+                 tools/validate_editor.py, tools/smoke_editor.gd, tools/smoke_editor.tscn, PHASE16.md
+   Changed files (replace): scripts/modes/mode_manager.gd, custom_level.gd, custom_levels.gd,
+                 modes_screen.gd, data/lang/bn.json, .github/workflows/build.yml,
+                 export_presets.cfg (version 0.15), README.md
+2. Push to GitHub. The build runs validate_editor.py and the editor smoke test before the APK.
+3. If the build is red, send me the screenshot of the red step.
+Read PHASE16.md for what to test on the phone.

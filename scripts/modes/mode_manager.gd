@@ -345,3 +345,35 @@ static func start_custom(key: String) -> void:
     if prepare_custom(key):
         _last_mode = CUSTOM
         SceneManager.change_scene(SCENE_CUSTOM)
+
+
+## Phase 16.4: sets up a test run of the Level Editor (the level as it is now, not saved as a custom level).
+## Returns false when the level has problems.
+static func prepare_editor_test(data: Dictionary, stem: String, partial: bool = false) -> bool:
+    if not CustomLevels.problems(data).is_empty():
+        return false
+    _run.clear()
+    _run["mode"] = CUSTOM
+    _run["key"] = "editor:" + stem
+    _run["editor_test"] = true
+    _run["partial"] = partial
+    _run["stem"] = stem
+    _run["data"] = data.duplicate(true)
+    return true
+
+
+## Starts the test run. The editor gets its level back when the test is left.
+static func start_editor_test(data: Dictionary, stem: String, partial: bool = false) -> bool:
+    if not prepare_editor_test(data, stem, partial):
+        return false
+    SceneManager.change_scene(SCENE_CUSTOM)
+    return true
+
+
+## A test run that started at a flag: it does not count as "finished the level".
+static func is_editor_partial() -> bool:
+    return is_editor_test() and bool(_run.get("partial", false))
+
+
+static func is_editor_test() -> bool:
+    return has_run(CUSTOM) and bool(_run.get("editor_test", false))

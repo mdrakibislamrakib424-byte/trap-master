@@ -136,3 +136,21 @@ jobs:
             grep -A3 -E "SCRIPT ERROR|Parse Error" smoke_modes.log | head -40
             exit 1
           fi
+
+      - name: Check Level Editor data (Phase 16)
+        run: |
+          if command -v python3 >/dev/null 2>&1; then python3 tools/validate_editor.py; else echo "python3 not available, skipped"; fi
+
+      - name: Smoke test - Level Editor (Phase 16)
+        shell: bash
+        run: |
+          set +e
+          timeout 900 godot --headless --fixed-fps 60 res://tools/smoke_editor.tscn > smoke_editor.log 2>&1
+          STATUS=$?
+          cat smoke_editor.log
+          if [ "$STATUS" -ne 0 ] || ! grep -q "SMOKE EDITOR DONE" smoke_editor.log || grep -q -E "SCRIPT ERROR|Parse Error" smoke_editor.log; then
+            echo ""
+            echo "######## EDITOR SMOKE TEST FAILED (screenshot eta pathao) ########"
+            grep -A3 -E "SCRIPT ERROR|Parse Error" smoke_editor.log | head -40
+            exit 1
+          fi

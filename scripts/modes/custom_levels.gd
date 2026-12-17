@@ -17,6 +17,7 @@ extends RefCounted
 
 const TrapFactory = preload("res://scripts/traps/trap_factory.gd")
 const EnemyFactory = preload("res://scripts/enemies/enemy_factory.gd")
+const EditorReports = preload("res://scripts/editor/editor_reports.gd")
 
 const SAMPLE_INDEX := "res://data/custom_levels/index.json"
 const SAMPLE_DIR := "res://data/custom_levels"
@@ -113,6 +114,15 @@ static func list_levels() -> Array:
     return out
 
 
+## list_levels() without the levels that the player reported and hid (Phase 16.8).
+static func visible_levels() -> Array:
+    var out: Array = []
+    for e in list_levels():
+        if not EditorReports.is_hidden(str((e as Dictionary).get("key", ""))):
+            out.append(e)
+    return out
+
+
 static func find(key: String) -> Dictionary:
     for e in list_levels():
         if str((e as Dictionary).get("key", "")) == key:
@@ -123,7 +133,7 @@ static func find(key: String) -> Dictionary:
 ## The key of the next playable level after `key`, "" when there is none.
 static func next_key(key: String) -> String:
     var found := false
-    for e in list_levels():
+    for e in visible_levels():
         var d: Dictionary = e
         if found and bool(d.get("ok", false)):
             return str(d.get("key", ""))

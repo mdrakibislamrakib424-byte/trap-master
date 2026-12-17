@@ -87,3 +87,10 @@ screen compares with your best run. Merged with Phase 12, 13 and 14:
 * "Reset progress" deletes all replay files; the replay files are not part of the backup code
 * all new texts have Bangla (`python3 tools/check_lang.py`)
 * Phase 13 got 9 new achievements for Phase 14 (Endless distance, Boss Rush, Speedrun, custom levels)
+
+## v0.15 - Phase 16 (custom level editor)
+See PHASE16.md. Build, test, publish and share your own levels (Game Modes > Custom Levels > LEVEL EDITOR).
+* all 33 traps and 10 enemies, settings from the data files, undo/redo, autosave, playability check
+* a level can only be published after the author finished it once
+* share codes (`TMLVL1:`), level library with report / hide (online part comes with Phase 17)
+* the GitHub build runs `tools/validate_editor.py` and `tools/smoke_editor.tscn`

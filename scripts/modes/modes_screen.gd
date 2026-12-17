@@ -10,6 +10,7 @@ const ModeManager = preload("res://scripts/modes/mode_manager.gd")
 const ModeRecords = preload("res://scripts/modes/mode_records.gd")
 const ModeUI = preload("res://scripts/modes/mode_ui.gd")
 const CustomLevels = preload("res://scripts/modes/custom_levels.gd")
+const EditorSession = preload("res://scripts/editor/editor_session.gd")
 
 const CARD_HEIGHT := 92.0
 
@@ -137,7 +138,7 @@ func _card_status(id: String) -> String:
 
 func _playable_custom_count() -> int:
     var count := 0
-    for e in CustomLevels.list_levels():
+    for e in CustomLevels.visible_levels():
         if bool((e as Dictionary).get("ok", false)):
             count += 1
     return count
@@ -269,7 +270,7 @@ func _fill_boss_rush() -> void:
 
 
 func _fill_custom() -> void:
-    var levels := CustomLevels.list_levels()
+    var levels := CustomLevels.visible_levels()
     var playable := 0
     var mine := 0
     for e in levels:
@@ -287,6 +288,9 @@ func _fill_custom() -> void:
     info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
     _detail.add_child(info)
     _add_filler()
+    var editor := UIKit.button("LEVEL EDITOR", "", Vector2(0, 68), 26)
+    editor.pressed.connect(_open_level_editor)
+    _detail.add_child(editor)
     var play := UIKit.button("PLAY CUSTOM LEVELS", "PrimaryButton", Vector2(0, 76), 28)
     play.pressed.connect(_open_custom_picker)
     play.disabled = playable == 0
@@ -367,7 +371,7 @@ func _open_custom_picker() -> void:
     list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     list.add_theme_constant_override("separation", 8)
     scroll.add_child(list)
-    for e in CustomLevels.list_levels():
+    for e in CustomLevels.visible_levels():
         var d: Dictionary = e
         var key := str(d.get("key", ""))
         var source := Loc.t("SAMPLE") if str(d.get("source", "")) == "sample" else Loc.t("YOURS")
@@ -389,6 +393,10 @@ func _open_custom_picker() -> void:
 
 
 # ------------------------------------------------------------------ actions
+func _open_level_editor() -> void:
+    SceneManager.change_scene(EditorSession.SCENE_HOME)
+
+
 func _on_pick_custom(key: String) -> void:
     _close_modal()
     ModeManager.start_custom(key)
