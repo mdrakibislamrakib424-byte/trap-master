@@ -291,10 +291,17 @@ func _fill_custom() -> void:
     var editor := UIKit.button("LEVEL EDITOR", "", Vector2(0, 68), 26)
     editor.pressed.connect(_open_level_editor)
     _detail.add_child(editor)
+    var online_levels := UIKit.button("ONLINE LEVELS", "", Vector2(0, 68), 26)
+    online_levels.pressed.connect(_open_online_levels)
+    _detail.add_child(online_levels)
     var play := UIKit.button("PLAY CUSTOM LEVELS", "PrimaryButton", Vector2(0, 76), 28)
     play.pressed.connect(_open_custom_picker)
     play.disabled = playable == 0
     _detail.add_child(play)
+
+
+func _open_online_levels() -> void:
+    SceneManager.change_scene(Online.SCENE_LEVELS)
 
 
 # ------------------------------------------------------------------ pickers (speedrun, custom)

@@ -214,10 +214,6 @@ static func number_spec(key: String, default_value: float) -> Array:
 
 static func clamp_number(key: String, default_value: float, value: float) -> float:
     var spec: Array = number_spec(key, default_value)
-    # The default of a setting is always a valid value, even when it does not sit on the step grid
-    # (for example w = 64 with step 10). Without this the default would be moved to the grid.
-    if is_equal_approx(value, default_value) and default_value >= float(spec[0]) and default_value <= float(spec[1]):
-        return default_value
     var v := clampf(value, float(spec[0]), float(spec[1]))
     var step := float(spec[2])
     v = snappedf(v, step)

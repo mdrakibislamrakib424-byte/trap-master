@@ -154,3 +154,21 @@ jobs:
             grep -A3 -E "SCRIPT ERROR|Parse Error" smoke_editor.log | head -40
             exit 1
           fi
+
+      - name: Check online data (Phase 17)
+        run: |
+          if command -v python3 >/dev/null 2>&1; then python3 tools/validate_online.py; else echo "python3 not available, skipped"; fi
+
+      - name: Smoke test - online (Phase 17)
+        shell: bash
+        run: |
+          set +e
+          timeout 300 godot --headless --fixed-fps 60 res://tools/smoke_online.tscn > smoke_online.log 2>&1
+          STATUS=$?
+          cat smoke_online.log
+          if [ "$STATUS" -ne 0 ] || ! grep -q "SMOKE ONLINE DONE" smoke_online.log || grep -q -E "SCRIPT ERROR|Parse Error" smoke_online.log; then
+            echo ""
+            echo "######## ONLINE SMOKE TEST FAILED (screenshot eta pathao) ########"
+            grep -A3 -E "SCRIPT ERROR|Parse Error" smoke_online.log | head -40
+            exit 1
+          fi

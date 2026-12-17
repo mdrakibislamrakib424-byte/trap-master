@@ -1,0 +1,5 @@
+{
+  "_help": "Fill in url and anon_key after you made the Supabase project (see supabase/SETUP_bn.md). Leave both empty and the game works offline only. Use ONLY the public anon key here, never the service_role key.",
+  "url": "",
+  "anon_key": ""
+}

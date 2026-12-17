@@ -16,6 +16,7 @@ Loc="*res://scripts/autoload/loc.gd"
 SceneManager="*res://scripts/autoload/scene_manager.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 Phase13="*res://scripts/phase13/p13_core.gd"
+Online="*res://scripts/online/online_core.gd"
 
 [display]
 

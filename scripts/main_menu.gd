@@ -5,7 +5,7 @@ const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 const MenuPanels = preload("res://scripts/ui/menu_panels.gd")
 
-const VERSION_TEXT := "v0.16  -  level editor, 40 levels"
+const VERSION_TEXT := "v0.17  -  online: account, cloud save, rankings"
 
 var _modal: Control = null
 var _logo_trap: Label = null
@@ -249,7 +249,8 @@ func _on_achievements() -> void:
 
 
 func _on_leaderboard() -> void:
-    _coming_soon("LEADERBOARD", "Phase 17", "Global and friends rankings. This needs an online backend, so it comes after the offline game is complete.")
+    Online.return_scene = SceneManager.MAIN_MENU
+    SceneManager.change_scene(Online.SCENE_LEADERBOARD)
 
 
 func _on_statistics() -> void:

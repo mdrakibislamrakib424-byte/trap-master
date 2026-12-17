@@ -13,6 +13,7 @@ const Store = preload("res://scripts/editor/editor_store.gd")
 const Share = preload("res://scripts/editor/editor_share.gd")
 const Reports = preload("res://scripts/editor/editor_reports.gd")
 const Thumb = preload("res://scripts/editor/editor_thumb.gd")
+const OnlineLevels = preload("res://scripts/online/online_levels_screen.gd")
 
 const STATUS_TEXT := {"draft": "DRAFT", "verified": "FINISHED", "published": "PUBLISHED", "changed": "CHANGED", "broken": "DAMAGED"}
 const STATUS_COLORS := {
@@ -71,6 +72,10 @@ func _build_ui() -> void:
     library.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     library.pressed.connect(_open_library)
     actions.add_child(library)
+    var online_button := UIKit.button("ONLINE LEVELS", "", Vector2(0, 64), 24)
+    online_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    online_button.pressed.connect(_open_online)
+    actions.add_child(online_button)
     var scroll := ScrollContainer.new()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -145,6 +150,10 @@ func _make_card(d: Dictionary) -> Control:
         var copy := UIKit.button("COPY", "", Vector2(110, 60), 20)
         copy.pressed.connect(_on_copy.bind(stem))
         row.add_child(copy)
+        if status == "published":
+            var share_online := UIKit.button("SHARE ONLINE", "", Vector2(150, 60), 17)
+            share_online.pressed.connect(_on_share_online.bind(stem))
+            row.add_child(share_online)
         var rename := UIKit.button("RENAME", "", Vector2(140, 60), 18)
         rename.pressed.connect(_open_rename.bind(stem, str(d["name"])))
         row.add_child(rename)
@@ -160,6 +169,21 @@ func _on_edit(stem: String) -> void:
         _flash(err)
         return
     SceneManager.change_scene(Session.SCENE_EDITOR)
+
+
+## Phase 17: opens the list of levels made by other players.
+func _open_online() -> void:
+    OnlineLevels.return_scene = Session.SCENE_HOME
+    SceneManager.change_scene(Online.SCENE_LEVELS)
+
+
+## Phase 17: puts a published level on the server so that other players can find it.
+func _on_share_online(stem: String) -> void:
+    var loaded: Dictionary = CustomLevels.load_file(Store.published_path(stem))
+    if str(loaded["error"]) != "":
+        _flash(str(loaded["error"]))
+        return
+    OnlineLevels.share_level(self, loaded["data"] as Dictionary)
 
 
 func _on_copy(stem: String) -> void:

@@ -94,3 +94,13 @@ See PHASE16.md. Build, test, publish and share your own levels (Game Modes > Cus
 * a level can only be published after the author finished it once
 * share codes (`TMLVL1:`), level library with report / hide (online part comes with Phase 17)
 * the GitHub build runs `tools/validate_editor.py` and `tools/smoke_editor.tscn`
+
+## v0.17 - Phase 17 (online)
+See PHASE17.md and supabase/SETUP_bn.md. Optional: without a server the game works offline as before.
+* account (e-mail), profile with friend code, delete account
+* cloud save with automatic upload / download and a choice window when both sides changed
+* rankings: overall, fastest / fewest deaths per level, daily challenge, weekly, everyone or friends
+* the server checks every score (time limit per level, record of the run) and hides strange ones
+* online levels from the level editor: share, browse, like, report (3 reports hide a level)
+* new: `supabase/schema.sql`, `supabase/level_limits.sql`, `tools/make_online_limits.py`, `tools/validate_online.py`, `tools/smoke_online.tscn`
+* the build also needs `permissions/internet=true` (now set in export_presets.cfg)
