@@ -105,6 +105,12 @@ See PHASE17.md and supabase/SETUP_bn.md. Optional: without a server the game wor
 * new: `supabase/schema.sql`, `supabase/level_limits.sql`, `tools/make_online_limits.py`, `tools/validate_online.py`, `tools/smoke_online.tscn`
 * the build also needs `permissions/internet=true` (now set in export_presets.cfg)
 
+## v0.17.2 - finger scrolling
+
+- **Finger scroll everywhere:** new autoload `scripts/autoload/touch_scroll.gd`. Every scroll box of the game (level cards, replays, settings, shop, achievements, lists of the editor ...) now scrolls when a finger is dragged on it, also when the finger starts on a button or a card. A tap still presses the button; scrolling never presses it. The list keeps coasting a little after the finger is lifted.
+- Windows that had no scroll (modals) now scroll when their content is taller than the screen.
+- Own pictures: put a 16:9 picture (1280x720 or 1920x1080, .jpg) as `assets/backgrounds/bg_<name>.jpg` (names: forest, desert, snow, lava, castle, meadow, cliff, cherry, lavender, aurora, peaks) - it replaces that background by itself.
+
 ## v0.17.1 - new look
 
 - **Level select:** every level is a card with a picture of the real level (made from the game art and the map),

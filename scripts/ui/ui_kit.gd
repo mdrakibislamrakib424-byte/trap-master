@@ -16,6 +16,9 @@ const C_BORDER := Color(1, 1, 1, 0.16)
 
 static var _theme: Theme = null
 
+## Height kept free around the content of a modal (title, close button, margins).
+const MODAL_RESERVE := 270.0
+
 
 static func get_theme() -> Theme:
     if _theme == null:
@@ -255,7 +258,19 @@ static func make_modal(host: Control, title: String, width: float, close_text: S
         scroll.add_child(content)
         vb.add_child(scroll)
     else:
-        vb.add_child(content)
+        # no fixed height: the box is as tall as the content, but never taller than the screen,
+        # so a long list can always be scrolled with a finger
+        var fit := ScrollContainer.new()
+        fit.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+        fit.add_child(content)
+        vb.add_child(fit)
+        var refit := func() -> void:
+            if not is_instance_valid(fit) or not fit.is_inside_tree():
+                return
+            var room := fit.get_viewport_rect().size.y - MODAL_RESERVE
+            fit.custom_minimum_size = Vector2(0.0, clampf(content.get_combined_minimum_size().y, 0.0, maxf(room, 160.0)))
+        content.minimum_size_changed.connect(refit)
+        refit.call_deferred()
 
     var close := button(close_text, "", Vector2(0, 68), 26)
     close.pressed.connect(on_close)

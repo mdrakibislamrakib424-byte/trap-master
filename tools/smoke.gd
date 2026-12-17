@@ -19,6 +19,7 @@ func _run() -> void:
     _check_audio()
     await _check_phase12()
     await _check_phase15()
+    await _check_touch_scroll()
     for screen_name in SCREENS:
         print("SMOKE screen ", screen_name)
         var screen = await _open("res://scenes/%s.tscn" % screen_name)
@@ -59,6 +60,71 @@ func _run() -> void:
     GameData.color_friendly = false
     print("SMOKE DONE, problems: ", _failed)
     get_tree().quit(1 if _failed > 0 else 0)
+
+
+## v0.17.1: a finger that drags inside a scroll box scrolls it (also over buttons); a tap does not.
+func _check_touch_scroll() -> void:
+    print("SMOKE touch scroll")
+    var host := Control.new()
+    host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(host)
+    var box := ScrollContainer.new()
+    box.position = Vector2(100.0, 100.0)
+    box.size = Vector2(300.0, 200.0)
+    box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    host.add_child(box)
+    var list := VBoxContainer.new()
+    list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    box.add_child(list)
+    for i in 20:
+        var b := Button.new()
+        b.text = "row %d" % i
+        b.custom_minimum_size = Vector2(0.0, 50.0)
+        list.add_child(b)
+    await _frames(4)
+    _expect(TouchScroll.can_scroll(box, TouchScroll.AXIS_VERTICAL), "the test box can scroll up and down")
+    _expect(not TouchScroll.can_scroll(box, TouchScroll.AXIS_HORIZONTAL), "the test box does not scroll sideways")
+
+    # a tap does not scroll
+    var down := InputEventScreenTouch.new()
+    down.index = 0
+    down.pressed = true
+    down.position = Vector2(200.0, 250.0)
+    TouchScroll._input(down)
+    var up := InputEventScreenTouch.new()
+    up.index = 0
+    up.pressed = false
+    up.position = Vector2(200.0, 250.0)
+    TouchScroll._input(up)
+    _expect(box.scroll_vertical == 0, "a tap does not scroll")
+
+    # a drag upwards by 120 pixels scrolls by about 120
+    TouchScroll._input(down)
+    for step in range(1, 7):
+        var drag := InputEventScreenDrag.new()
+        drag.index = 0
+        drag.position = Vector2(200.0, 250.0 - 20.0 * step)
+        drag.relative = Vector2(0.0, -20.0)
+        drag.velocity = Vector2(0.0, -80.0)
+        TouchScroll._input(drag)
+    up.position = Vector2(200.0, 130.0)
+    TouchScroll._input(up)
+    _expect(absi(box.scroll_vertical - 120) <= 3, "a drag scrolls the box (scrolled %d of 120)" % box.scroll_vertical)
+
+    # a drag outside of the box does nothing
+    var before := box.scroll_vertical
+    down.position = Vector2(800.0, 250.0)
+    TouchScroll._input(down)
+    var far := InputEventScreenDrag.new()
+    far.index = 0
+    far.position = Vector2(800.0, 100.0)
+    far.velocity = Vector2(0.0, -80.0)
+    TouchScroll._input(far)
+    up.position = Vector2(800.0, 100.0)
+    TouchScroll._input(up)
+    _expect(box.scroll_vertical == before, "a drag outside of the box does not scroll it")
+    await _frames(2)
+    host.queue_free()
 
 
 func _expect(ok: bool, what: String) -> void:
