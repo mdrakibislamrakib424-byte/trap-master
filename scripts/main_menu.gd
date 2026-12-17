@@ -5,7 +5,7 @@ const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 const MenuPanels = preload("res://scripts/ui/menu_panels.gd")
 
-const VERSION_TEXT := "v0.17  -  online: account, cloud save, rankings"
+const VERSION_TEXT := "v0.17.1  -  online, level cards, new look"
 
 var _modal: Control = null
 var _logo_trap: Label = null
@@ -71,7 +71,7 @@ func _build_left_column() -> Control:
     logo_row.add_child(titles)
     col.add_child(logo_row)
 
-    col.add_child(UIKit.label("Hard to Beat. Impossible to Forget.", 22, UIKit.C_MUTED))
+    col.add_child(UIKit.outlined(UIKit.label("Hard to Beat. Impossible to Forget.", 22, Color("dfe3f2")), 5))
 
     var gap := Control.new()
     gap.custom_minimum_size = Vector2(0, 8)
@@ -92,7 +92,7 @@ func _build_left_column() -> Control:
     var exit_btn := UIKit.button("EXIT", "", Vector2(140, 52), 20)
     exit_btn.pressed.connect(_on_exit)
     bottom.add_child(exit_btn)
-    var version := UIKit.label(VERSION_TEXT, 18, UIKit.C_MUTED)
+    var version := UIKit.outlined(UIKit.label(VERSION_TEXT, 18, Color("c9cee2")), 4)
     version.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     bottom.add_child(version)
     col.add_child(bottom)

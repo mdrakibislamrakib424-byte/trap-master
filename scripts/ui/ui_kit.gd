@@ -41,12 +41,24 @@ static func box(bg: Color, border: Color = Color(0, 0, 0, 0), border_w: int = 0,
     return s
 
 
+## A raised button: rounded, a soft shadow and a thicker lower edge. Same size and margins as before.
+static func _raised(bg: Color, border: Color, shadow: bool, pressed: bool = false) -> StyleBoxFlat:
+    var s := box(bg, border, 2, 18)
+    s.border_width_bottom = 2 if pressed else 5
+    s.border_color = border
+    if shadow:
+        s.shadow_color = Color(0, 0, 0, 0.35)
+        s.shadow_size = 5
+        s.shadow_offset = Vector2(0, 3)
+    return s
+
+
 static func _style_button(t: Theme, type_name: String, normal: Color, hover: Color, pressed: Color, border: Color) -> void:
-    t.set_stylebox("normal", type_name, box(normal, border, 2))
-    t.set_stylebox("hover", type_name, box(hover, border, 2))
-    t.set_stylebox("pressed", type_name, box(pressed, border, 2))
-    t.set_stylebox("hover_pressed", type_name, box(pressed, border, 2))
-    t.set_stylebox("disabled", type_name, box(Color(normal, 0.45), Color(border, 0.35), 2))
+    t.set_stylebox("normal", type_name, _raised(normal, border, true))
+    t.set_stylebox("hover", type_name, _raised(hover, border, true))
+    t.set_stylebox("pressed", type_name, _raised(pressed, border, false, true))
+    t.set_stylebox("hover_pressed", type_name, _raised(pressed, border, false, true))
+    t.set_stylebox("disabled", type_name, _raised(Color(normal, 0.45), Color(border, 0.35), false))
     t.set_stylebox("focus", type_name, StyleBoxEmpty.new())
     t.set_color("font_color", type_name, C_TEXT)
     t.set_color("font_hover_color", type_name, Color.WHITE)
@@ -63,6 +75,10 @@ static func _build_theme() -> Theme:
 
     t.set_color("font_color", "Label", C_TEXT)
     t.set_font_size("font_size", "Label", 28)
+    # a soft shadow under every text, so it stays easy to read on the pictures
+    t.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0.5))
+    t.set_constant("shadow_offset_x", "Label", 0)
+    t.set_constant("shadow_offset_y", "Label", 2)
 
     t.set_stylebox("panel", "PanelContainer", box(C_CARD, C_BORDER, 2, 18, 20, 12))
     t.add_type("ModalPanel")

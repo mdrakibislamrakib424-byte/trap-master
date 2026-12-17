@@ -104,3 +104,15 @@ See PHASE17.md and supabase/SETUP_bn.md. Optional: without a server the game wor
 * online levels from the level editor: share, browse, like, report (3 reports hide a level)
 * new: `supabase/schema.sql`, `supabase/level_limits.sql`, `tools/make_online_limits.py`, `tools/validate_online.py`, `tools/smoke_online.tscn`
 * the build also needs `permissions/internet=true` (now set in export_presets.cfg)
+
+## v0.17.1 - new look
+
+- **Level select:** every level is a card with a picture of the real level (made from the game art and the map),
+  its number, name and state. Done = green edge + DONE, secret found = gold edge, special = purple,
+  locked = a little greyed out with a padlock and LOCKED. The screen scrolls and jumps to the level you play next.
+  Pictures: `assets/thumbs/level_NN.jpg`, made by `python3 tools/make_level_thumbs.py` (run it again when a level changes or a new level is built).
+- **Backgrounds:** every menu and screen has a nature picture (forest, desert, snow, lava, castle, meadow, cliff, cherry, lavender,
+  aurora, peaks) in `assets/backgrounds`, made by `python3 tools/make_page_backgrounds.py`. The level select changes the picture with the world.
+- **Style:** raised buttons with a soft shadow, a shadow under every text.
+- Fix: the level editor settings now keep their defaults (the step of a setting fits the default value).
+- New check: `tools/validate_look.py` (run by the build).
