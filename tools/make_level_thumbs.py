@@ -28,7 +28,9 @@ THUMB = (512, 288)
 EDGES = ["#8fd64b", "#ffd98a", "#e8f6ff", "#ff8a2a", "#9c92d8", "#b9a04a", "#35e0ff", "#c9a6ff", "#7fe0c4", "#ffe27a",
          "#f2a62a", "#e8b874", "#35e0b0", "#f2c230", "#c8c8e0", "#a8e03a", "#b8b070", "#ff9ac4", "#ffffff", "#8affd0",
          "#9be04a", "#5cc080", "#b898f0", "#9adc6a", "#f0fcff", "#f4a868", "#f0c060", "#e8b830", "#b07a44", "#e8b830",
-         "#d8a838", "#4aa850", "#f2c230", "#6a8a34", "#ffd0c8", "#c84030", "#d8f0f0", "#a8f070", "#ffe070", "#e8c040"]
+         "#d8a838", "#4aa850", "#f2c230", "#6a8a34", "#ffd0c8", "#c84030", "#d8f0f0", "#a8f070", "#ffe070", "#e8c040",
+         "#ff7a2a", "#b070ff", "#ff9a3a", "#f4f070", "#ff8a2a", "#ff5a4a", "#c8bcb8", "#ff8a4a", "#8a90b0", "#ffe070",
+         "#e8dcb0", "#f2a040", "#e8783a", "#ff6a8a", "#c8a060", "#d8a030", "#4ad8b0", "#e8a070", "#ffc888", "#ff3a4a"]
 
 _cache = {}
 
@@ -186,7 +188,7 @@ def render(level, cam_x):
             src = (dark if buried else cells)[r % 4][c % 4]
             x, y = at(c, r)
             world.paste(src, (int(x), int(y)))
-    rim = hex_rgb(EDGES[min(max(t - 1, 0), 39)])
+    rim = hex_rgb(EDGES[min(max(t - 1, 0), 59)])
     rim_a = (rim[0], rim[1], rim[2], int(0.6 * 255))
     for r in range(level.rows):
         for c in cols:
@@ -286,9 +288,19 @@ def main():
         if only and n not in only:
             continue
         data = json.load(open(f))
+        global VIEW_W, VIEW_H
+        VIEW_W, VIEW_H = 1280, 720
         if "map" in data and data.get("theme"):
             lv = Level(data)
-            img = render(lv, 0)
+            VIEW_H = lv.rows * C                       # taller maps (4 floors) show the whole height
+            VIEW_W = round(VIEW_H * 16 / 9)
+            cam = 0
+            if lv.rows > 15:                           # tall maps: show the stretch with the most open space
+                wcols = VIEW_W // C
+                openc = [sum(1 for r in range(lv.rows) if not lv.solid(c, r)) for c in range(lv.cols)]
+                best = max(range(0, max(1, lv.cols - wcols + 1)), key=lambda a: sum(openc[a:a + wcols]))
+                cam = best * C
+            img = render(lv, cam)
         else:
             img = render_plain(data)
         img.resize(THUMB, Image.LANCZOS).save(os.path.join(OUT, "level_%02d.jpg" % n), quality=88, optimize=True)

@@ -2,12 +2,14 @@ extends RefCounted
 ## The ten worlds of the maze levels (art made by tools/make_maze_art.py).
 
 const DIR := "res://assets/art/maze/"
-const COUNT := 40
+const COUNT := 60
 ## colour of the light rim on the sides of walls, one per world
 const EDGES := ["#8fd64b", "#ffd98a", "#e8f6ff", "#ff8a2a", "#9c92d8", "#b9a04a", "#35e0ff", "#c9a6ff", "#7fe0c4", "#ffe27a",
     "#f2a62a", "#e8b874", "#35e0b0", "#f2c230", "#c8c8e0", "#a8e03a", "#b8b070", "#ff9ac4", "#ffffff", "#8affd0",
     "#9be04a", "#5cc080", "#b898f0", "#9adc6a", "#f0fcff", "#f4a868", "#f0c060", "#e8b830", "#b07a44", "#e8b830",
-    "#d8a838", "#4aa850", "#f2c230", "#6a8a34", "#ffd0c8", "#c84030", "#d8f0f0", "#a8f070", "#ffe070", "#e8c040"]
+    "#d8a838", "#4aa850", "#f2c230", "#6a8a34", "#ffd0c8", "#c84030", "#d8f0f0", "#a8f070", "#ffe070", "#e8c040",
+    "#ff7a2a", "#b070ff", "#ff9a3a", "#f4f070", "#ff8a2a", "#ff5a4a", "#c8bcb8", "#ff8a4a", "#8a90b0", "#ffe070",
+    "#e8dcb0", "#f2a040", "#e8783a", "#ff6a8a", "#c8a060", "#d8a030", "#4ad8b0", "#e8a070", "#ffc888", "#ff3a4a"]
 ## particles in the air: [colour, fall speed (negative rises), drift, amount, size]
 const AIR := [
     ["#c8e86a", 38.0, 26.0, 26, 0.075],    # leaves
@@ -50,6 +52,26 @@ const AIR := [
     ["#ffe85a", -20.0, 6.0, 24, 0.090],    # pixels
     ["#fff0a0", -10.0, 12.0, 34, 0.050],   # pollen
     ["#ffd84a", -12.0, 8.0, 50, 0.040],    # gold sparkle
+    ["#ff8a2a", -52.0, 14.0, 50, 0.060],   # 41 embers
+    ["#c890ff", -18.0, 10.0, 40, 0.050],   # 42 violet sparks
+    ["#ffb040", -34.0, 16.0, 60, 0.050],   # 43 embers and ash
+    ["#f4f070", -12.0, 10.0, 34, 0.060],   # 44 sulfur fumes
+    ["#ffb030", -40.0, 30.0, 50, 0.040],   # 45 forge sparks
+    ["#ff7a4a", -20.0, 8.0, 40, 0.045],    # 46 candle sparks
+    ["#e0d8d4", 30.0, 36.0, 80, 0.040],    # 47 falling ash
+    ["#ffa040", -44.0, 20.0, 56, 0.050],   # 48 burning flecks
+    ["#9a9ab0", 6.0, 20.0, 40, 0.035],     # 49 coal dust
+    ["#ffe880", -26.0, 12.0, 50, 0.050],   # 50 golden sparks
+    ["#e8c898", 10.0, 40.0, 40, 0.040],    # 51 dust
+    ["#ff9a3a", -46.0, 10.0, 46, 0.055],   # 52 temple embers
+    ["#ff8a40", -30.0, 60.0, 44, 0.045],   # 53 canyon embers
+    ["#ff9ab0", -8.0, 6.0, 40, 0.040],     # 54 crystal glints
+    ["#b8a8a0", -14.0, 20.0, 34, 0.070],   # 55 battle smoke
+    ["#ffb050", -28.0, 14.0, 46, 0.060],   # 56 burning paper
+    ["#d8fff4", -22.0, 8.0, 36, 0.080],    # 57 steam
+    ["#f0e8e0", -34.0, 10.0, 34, 0.085],   # 58 steam
+    ["#fff0b0", -10.0, 14.0, 50, 0.040],   # 59 cloud sparks
+    ["#ff4a3a", -46.0, 12.0, 70, 0.055],   # 60 hell sparks
 ]
 
 

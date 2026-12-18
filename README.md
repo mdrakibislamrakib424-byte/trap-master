@@ -109,7 +109,7 @@ See PHASE17.md and supabase/SETUP_bn.md. Optional: without a server the game wor
 
 - **Finger scroll everywhere:** new autoload `scripts/autoload/touch_scroll.gd`. Every scroll box of the game (level cards, replays, settings, shop, achievements, lists of the editor ...) now scrolls when a finger is dragged on it, also when the finger starts on a button or a card. A tap still presses the button; scrolling never presses it. The list keeps coasting a little after the finger is lifted.
 - Windows that had no scroll (modals) now scroll when their content is taller than the screen.
-- Own pictures: put a 16:9 picture (1280x720 or 1920x1080, .jpg) as `assets/backgrounds/bg_<name>.jpg` (names: forest, desert, snow, lava, castle, meadow, cliff, cherry, lavender, aurora, peaks) - it replaces that background by itself.
+- Own pictures: put a 16:9 picture (1280x720 or 1920x1080, .jpg) as `assets/backgrounds/bg_<name>.jpg` (the home page has its own picture, `bg_home.jpg`: replace only that one to change the home page; other names: forest, desert, snow, lava, castle, meadow, cliff, cherry, lavender, aurora, peaks) - it replaces that background by itself.
 
 ## v0.17.1 - new look
 
@@ -122,3 +122,15 @@ See PHASE17.md and supabase/SETUP_bn.md. Optional: without a server the game wor
 - **Style:** raised buttons with a soft shadow, a shadow under every text.
 - Fix: the level editor settings now keep their defaults (the step of a setting fits the default value).
 - New check: `tools/validate_look.py` (run by the build).
+
+## v0.18.0 - levels 41-60 (World 3, Lava Hell)
+
+- **Four floors:** levels 41-60 are 19 rows high. Four roads lie above each other (corridors three rows high) and you move
+  between them by stairs (ramp), U-turn climbs and drops. Every level has its own route (up, down, up-then-down) and its own mix of dangers.
+  Levels 1-40 are unchanged.
+- **Dangers:** 15-25 per level, about half of them hidden (hidden spikes, floor spikes that pop up), spread out with empty stretches in between.
+  Level 60 ends in the boss hall with the Magma Titan; the door opens when he is beaten.
+- **Secrets:** a hidden room with a star in levels 44, 52 and 58 (next to the start).
+- **Art:** twenty new hell worlds (art 41-60): `tools/make_maze_art4.py`. Level cards: `tools/make_level_thumbs.py`.
+- Builder: `python3 tools/make_new3.py` writes the levels; `python3 tools/solve_rooms.py 41 ... 60` proves each one can be beaten
+  (secrets too). Online limits for 41-60: `python3 tools/make_online_limits.py`.

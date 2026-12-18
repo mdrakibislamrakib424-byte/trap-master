@@ -13,6 +13,7 @@ W, H = 1280, 720
 # name -> maze world whose sky + far + near scenery is used
 PICTURES = {
     "forest": 1,      # jungle, morning
+    "home": 1,        # the home page (only the main menu uses it; replace it with your own picture)
     "desert": 2,      # dunes and pyramids at sunset
     "snow": 3,        # snow mountains with northern lights
     "lava": 4,        # volcanoes

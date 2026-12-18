@@ -214,7 +214,7 @@ def solve(L, limit=1500000, trace=None):
                 return True
         if wall and x - 18 < C + max(0.0, t - wall['delay']) * wall['speed'] + PAD:
             return True
-        return y > 15 * C
+        return y > rows * C
 
     # walking distance in cells, to guide the search
     sidespikes = {(c, r) for r, row in enumerate(L['map']) for c, ch in enumerate(row) if ch in '<>'}

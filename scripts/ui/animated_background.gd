@@ -14,7 +14,7 @@ const PICTURE_DIR := "res://assets/backgrounds/bg_%s.jpg"
 const DEFAULT_PICTURE := "forest"
 ## picture of a screen, by the name of its script file
 const PAGE_PICTURES := {
-    "main_menu": "forest",
+    "main_menu": "home",    # only the home page: replace assets/backgrounds/bg_home.jpg with your own picture
     "level_select": "forest",
     "modes_screen": "meadow",
     "characters_screen": "cherry",

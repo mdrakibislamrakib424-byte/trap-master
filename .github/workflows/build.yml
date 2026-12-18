@@ -155,7 +155,7 @@ jobs:
             exit 1
           fi
 
-      - name: Check look - level cards and backgrounds (v0.17.2)
+      - name: Check look - level cards and backgrounds
         run: |
           if command -v python3 >/dev/null 2>&1; then python3 tools/validate_look.py; else echo "python3 not available, skipped"; fi
 
