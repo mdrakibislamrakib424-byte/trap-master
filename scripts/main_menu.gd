@@ -5,7 +5,7 @@ const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 const MenuPanels = preload("res://scripts/ui/menu_panels.gd")
 
-const VERSION_TEXT := "v0.18.0  -  levels 41-60, four floors"
+const VERSION_TEXT := "v0.19.0  -  levels 61-100, the end of the road"
 
 var _modal: Control = null
 var _logo_trap: Label = null

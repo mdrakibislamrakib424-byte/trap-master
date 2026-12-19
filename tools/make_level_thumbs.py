@@ -25,12 +25,14 @@ VIEW_W, VIEW_H = 1280, 720
 PAD_SIDE, PAD_TOP, PAD_BOTTOM = 3, 3, 11
 THUMB = (512, 288)
 
-EDGES = ["#8fd64b", "#ffd98a", "#e8f6ff", "#ff8a2a", "#9c92d8", "#b9a04a", "#35e0ff", "#c9a6ff", "#7fe0c4", "#ffe27a",
-         "#f2a62a", "#e8b874", "#35e0b0", "#f2c230", "#c8c8e0", "#a8e03a", "#b8b070", "#ff9ac4", "#ffffff", "#8affd0",
-         "#9be04a", "#5cc080", "#b898f0", "#9adc6a", "#f0fcff", "#f4a868", "#f0c060", "#e8b830", "#b07a44", "#e8b830",
-         "#d8a838", "#4aa850", "#f2c230", "#6a8a34", "#ffd0c8", "#c84030", "#d8f0f0", "#a8f070", "#ffe070", "#e8c040",
-         "#ff7a2a", "#b070ff", "#ff9a3a", "#f4f070", "#ff8a2a", "#ff5a4a", "#c8bcb8", "#ff8a4a", "#8a90b0", "#ffe070",
-         "#e8dcb0", "#f2a040", "#e8783a", "#ff6a8a", "#c8a060", "#d8a030", "#4ad8b0", "#e8a070", "#ffc888", "#ff3a4a"]
+def _edges():
+    import os, re
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts", "levels", "room", "maze_theme.gd")).read()
+    body = t[t.index("const EDGES"):t.index("]", t.index("const EDGES"))]
+    return re.findall(r'"(#[0-9a-fA-F]{6})"', body)
+
+
+EDGES = _edges()
 
 _cache = {}
 
@@ -188,7 +190,7 @@ def render(level, cam_x):
             src = (dark if buried else cells)[r % 4][c % 4]
             x, y = at(c, r)
             world.paste(src, (int(x), int(y)))
-    rim = hex_rgb(EDGES[min(max(t - 1, 0), 59)])
+    rim = hex_rgb(EDGES[min(max(t - 1, 0), len(EDGES) - 1)])
     rim_a = (rim[0], rim[1], rim[2], int(0.6 * 255))
     for r in range(level.rows):
         for c in cols:

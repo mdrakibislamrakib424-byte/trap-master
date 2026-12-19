@@ -134,3 +134,16 @@ See PHASE17.md and supabase/SETUP_bn.md. Optional: without a server the game wor
 - **Art:** twenty new hell worlds (art 41-60): `tools/make_maze_art4.py`. Level cards: `tools/make_level_thumbs.py`.
 - Builder: `python3 tools/make_new3.py` writes the levels; `python3 tools/solve_rooms.py 41 ... 60` proves each one can be beaten
   (secrets too). Online limits for 41-60: `python3 tools/make_online_limits.py`.
+
+## v0.19.0 - levels 61-100 (World 4 Frozen, World 5 Devil Castle)
+
+- **Levels 61-100:** four floors, 19 rows, every level with its own route (5-7 stretches), its own art (forty new worlds, art 61-100:
+  `tools/make_maze_art5.py`) and its own dangers. Built by `python3 tools/make_new4.py`; seeds that the solver accepted are in `tools/level_seeds4.json`
+  (`python3 tools/fix_levels4.py N` looks for another seed when a level cannot be beaten).
+- **Harder step by step:** the dangers get more (about 16 in level 61, about 50 in level 100), closer together, saws and lasers faster.
+  New kinds come in one after the other: crumbling floors (the floor looks solid and falls when you step on it), sliding spikes, fake doors (61-80),
+  hidden spikes. Levels 92-97 are very hard, 98-100 are almost impossible - but the solver has proven that each one can be beaten.
+- **Before the door:** every level has a hidden spike right before the door.
+- **Bosses:** level 80 Frost Queen, level 100 Devil King (the door opens when they are beaten).
+- **Test switch:** `TEST_UNLOCK_ALL` in `scripts/autoload/game_data.gd` (true = every level is open; set it to false for the real game).
+- The art of levels 61-100 is big, so it comes as a second zip (`art-61-100`): unpack it into the project folder (same folders) before you build.
