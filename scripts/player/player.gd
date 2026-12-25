@@ -364,6 +364,9 @@ func _handle_jump() -> void:
         elif air_jumps_left > 0:
             air_jumps_left -= 1
             _start_jump(DOUBLE_JUMP_VELOCITY, "double")
+        else:
+            # both jumps are used: extra presses in the air do nothing (no buffering to landing)
+            _jump_buffer = 0.0
     if Input.is_action_just_released("jump") and velocity.y * gravity_scale < 0.0:
         velocity.y *= JUMP_CUT
 

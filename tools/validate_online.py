@@ -123,7 +123,7 @@ for path in ("scenes/online/leaderboard.tscn", "scenes/online/account.tscn", "sc
 limits = {int(m.group(1)): int(m.group(2)) for m in re.finditer(r"^\s+\((\d+), (\d+),", read("supabase/level_limits.sql"), re.M)}
 for path in sorted(glob.glob(os.path.join(ROOT, "data/levels/level_*.json"))):
     n = int(re.search(r"level_(\d+)", path).group(1))
-    if n <= 100 and n not in limits:
+    if n <= 110 and n not in limits:
         p("supabase/level_limits.sql has no limit for level %d (run tools/make_online_limits.py)" % n)
 for n, ms in limits.items():
     if ms < 1000 or ms > 600000:

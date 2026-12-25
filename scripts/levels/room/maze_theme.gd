@@ -2,14 +2,14 @@ extends RefCounted
 ## The ten worlds of the maze levels (art made by tools/make_maze_art.py).
 
 const DIR := "res://assets/art/maze/"
-const COUNT := 100
+const COUNT := 110
 ## colour of the light rim on the sides of walls, one per world
 const EDGES := ["#8fd64b", "#ffd98a", "#e8f6ff", "#ff8a2a", "#9c92d8", "#b9a04a", "#35e0ff", "#c9a6ff", "#7fe0c4", "#ffe27a",
     "#f2a62a", "#e8b874", "#35e0b0", "#f2c230", "#c8c8e0", "#a8e03a", "#b8b070", "#ff9ac4", "#ffffff", "#8affd0",
     "#9be04a", "#5cc080", "#b898f0", "#9adc6a", "#f0fcff", "#f4a868", "#f0c060", "#e8b830", "#b07a44", "#e8b830",
     "#d8a838", "#4aa850", "#f2c230", "#6a8a34", "#ffd0c8", "#c84030", "#d8f0f0", "#a8f070", "#ffe070", "#e8c040",
     "#ff7a2a", "#b070ff", "#ff9a3a", "#f4f070", "#ff8a2a", "#ff5a4a", "#c8bcb8", "#ff8a4a", "#8a90b0", "#ffe070",
-    "#e8dcb0", "#f2a040", "#e8783a", "#ff6a8a", "#c8a060", "#d8a030", "#4ad8b0", "#e8a070", "#ffc888", "#ff3a4a", "#e8f6ff", "#9ae0ff", "#ffe0b0", "#8affd8", "#d0c0ff", "#e8fbff", "#ffffff", "#c8f8ff", "#ffffff", "#e8f6ff", "#f0f4f8", "#d8f8ff", "#f0f4ff", "#9ad0ff", "#ffe8c0", "#e8f0ff", "#e8f4ff", "#9ad0ff", "#e8eeff", "#cfe8ff", "#c8a0ff", "#d8d0c0", "#ff9a50", "#8affb0", "#ffb050", "#ffd870", "#b8a0ff", "#ff6a5a", "#f0d070", "#ff8a3a", "#c070ff", "#ff7a2a", "#c8d8ff", "#9a70ff", "#ff3a4a", "#ff8a3a", "#ffd070", "#a0c0ff", "#ff5a2a", "#ff2a5a"]
+    "#e8dcb0", "#f2a040", "#e8783a", "#ff6a8a", "#c8a060", "#d8a030", "#4ad8b0", "#e8a070", "#ffc888", "#ff3a4a", "#e8f6ff", "#9ae0ff", "#ffe0b0", "#8affd8", "#d0c0ff", "#e8fbff", "#ffffff", "#c8f8ff", "#ffffff", "#e8f6ff", "#f0f4f8", "#d8f8ff", "#f0f4ff", "#9ad0ff", "#ffe8c0", "#e8f0ff", "#e8f4ff", "#9ad0ff", "#e8eeff", "#cfe8ff", "#c8a0ff", "#d8d0c0", "#ff9a50", "#8affb0", "#ffb050", "#ffd870", "#b8a0ff", "#ff6a5a", "#f0d070", "#ff8a3a", "#c070ff", "#ff7a2a", "#c8d8ff", "#9a70ff", "#ff3a4a", "#ff8a3a", "#ffd070", "#a0c0ff", "#ff5a2a", "#ff2a5a", "#2affe4", "#f3ffc8", "#70ffe2", "#ff3acd", "#3aff69", "#c3ff70", "#ffe7a0", "#482aff", "#ff3ae0", "#ff2aa1"]
 ## particles in the air: [colour, fall speed (negative rises), drift, amount, size]
 const AIR := [
     ["#c8e86a", 38.0, 26.0, 26, 0.075],    # leaves
@@ -111,7 +111,17 @@ const AIR := [
     ["#ffd070", -24.0, 8.0, 36, 0.05],
     ["#a0c0ff", 50.0, 40.0, 90, 0.045],
     ["#ff5a2a", -66.0, 12.0, 72, 0.06],
-    ["#ff2a5a", -58.0, 12.0, 70, 0.06]
+    ["#ff2a5a", -58.0, 12.0, 70, 0.06],
+    ["#2affe4", -60.0, 12.0, 60, 0.06],    # 101
+    ["#f3ffc8", -8.0, 8.0, 30, 0.045],    # 102
+    ["#70ffe2", -20.0, 10.0, 40, 0.05],    # 103
+    ["#ff3acd", -46.0, 12.0, 46, 0.055],    # 104
+    ["#3aff69", -62.0, 12.0, 64, 0.06],    # 105
+    ["#c3ff70", -24.0, 8.0, 36, 0.05],    # 106
+    ["#ffe7a0", 50.0, 40.0, 90, 0.045],    # 107
+    ["#482aff", -66.0, 12.0, 72, 0.06],    # 108
+    ["#ff3ae0", -56.0, 12.0, 56, 0.06],    # 109
+    ["#ff2aa1", -58.0, 12.0, 70, 0.06],    # 110
 ]
 
 

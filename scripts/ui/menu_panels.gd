@@ -286,7 +286,7 @@ static func statistics(menu) -> void:
     row.add_theme_constant_override("separation", 8)
     for w in GameData.worlds:
         var id := int((w as Dictionary)["id"])
-        row.add_child(UIKit.stat_tile(Loc.t("World %d") % id, "%d / %d" % [GameData.completed_in_world(id), GameData.LEVELS_PER_WORLD], 26))
+        row.add_child(UIKit.stat_tile(Loc.t("World %d") % id, "%d / %d" % [GameData.completed_in_world(id), GameData.world_size(id)], 26))
     c.add_child(row)
 
     c.add_child(_heading("BEST TIMES"))

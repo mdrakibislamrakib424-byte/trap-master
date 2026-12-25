@@ -337,7 +337,7 @@ begin
     select * into prof from public.profiles where user_id = uid;
     if not found then raise exception 'no_profile'; end if;
     if prof.banned then raise exception 'banned'; end if;
-    if p_level is null or p_level < 1 or p_level > 101 then raise exception 'bad_level'; end if;
+    if p_level is null or p_level < 1 or p_level > 111 then raise exception 'bad_level'; end if;
     if p_time_ms is null or p_time_ms < 500 or p_time_ms > 7200000 then raise exception 'bad_time'; end if;
     if p_deaths is null or p_deaths < 0 or p_deaths > 100000 then raise exception 'bad_deaths'; end if;
 

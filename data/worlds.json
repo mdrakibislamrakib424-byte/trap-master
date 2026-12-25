@@ -89,6 +89,24 @@
         "ambient_color": "#c9b8d9",
         "music": "res://assets/audio/music/world5.wav"
       }
+    },
+    {
+      "id": 6,
+      "name": "Impossible",
+      "short": "IMPOSSIBLE",
+      "subtitle": "Made so that nobody can finish them",
+      "first_level": 101,
+      "last_level": 110,
+      "color": "#ff3a5e",
+      "theme": {
+        "bg_top": "#14060c",
+        "bg_bottom": "#3a0a1c",
+        "block_fill": "#2a0e18",
+        "block_top": "#ff3a5e",
+        "ambient": "embers",
+        "ambient_color": "#ff6a86",
+        "music": "res://assets/audio/music/world5.wav"
+      }
     }
   ],
   "difficulty": [
@@ -126,6 +144,11 @@
       "from": 91,
       "to": 100,
       "name": "Devil Master"
+    },
+    {
+      "from": 101,
+      "to": 110,
+      "name": "Impossible"
     }
   ]
 }

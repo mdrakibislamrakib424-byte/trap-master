@@ -28,7 +28,7 @@ const PAGE_PICTURES := {
     "game_placeholder": "castle",
 }
 ## picture of a world (level select)
-const WORLD_PICTURES := {1: "forest", 2: "desert", 3: "lava", 4: "snow", 5: "castle"}
+const WORLD_PICTURES := {1: "forest", 2: "desert", 3: "lava", 4: "snow", 5: "castle", 6: "void"}
 const SPECKS := 34
 
 var _parts: Array = []

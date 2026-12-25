@@ -19,8 +19,8 @@ const WORLDS_PATH := "res://data/worlds.json"
 const SAVE_VERSION := 2
 const ReplayStore = preload("res://scripts/replay/replay_store.gd")
 const LEVELS_PER_WORLD := 20
-const TOTAL_LEVELS := 100
-const SECRET_LEVEL := 101              # bonus level outside the 100
+const TOTAL_LEVELS := 110
+const SECRET_LEVEL := 111              # bonus level outside the 110 (101-110 are the "impossible" world 6)
 const MAX_LIVES := 100                  # per level; 100 fails in one level send the player back to level 1
 const COINS_PER_NEW_LEVEL := 25
 const SECRET_SOURCES := [33, 39]       # their stars open the secret level (the old levels 13 and 19, now numbers 33 and 39)
@@ -172,17 +172,25 @@ func _load_worlds() -> void:
 
 func _fallback_worlds() -> Array:
     var out: Array = []
-    for i in range(1, 6):
+    for i in range(1, 7):
         out.append({
             "id": i,
             "name": "World %d" % i,
             "short": "W%d" % i,
             "subtitle": "",
             "first_level": (i - 1) * LEVELS_PER_WORLD + 1,
-            "last_level": i * LEVELS_PER_WORLD,
+            "last_level": mini(i * LEVELS_PER_WORLD, TOTAL_LEVELS),
             "color": "#ffffff",
         })
     return out
+
+
+## How many levels a world has (world 6 has ten, the others twenty).
+func world_size(id: int) -> int:
+    var w := get_world(id)
+    if w.is_empty():
+        return LEVELS_PER_WORLD
+    return int(w["last_level"]) - int(w["first_level"]) + 1
 
 
 func get_world(id: int) -> Dictionary:

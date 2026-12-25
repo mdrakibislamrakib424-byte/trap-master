@@ -620,7 +620,7 @@ func _show_complete(old_best: float, record: bool) -> void:
     host.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _complete_layer.add_child(host)
 
-    var world_done := _level % GameData.LEVELS_PER_WORLD == 0
+    var world_done := _level <= GameData.TOTAL_LEVELS and _level == int(GameData.get_world(GameData.get_world_of_level(_level)).get("last_level", -1))
     var world_id := GameData.get_world_of_level(_level)
     var title := Loc.t("LEVEL %d COMPLETE!") % _level
     if world_done:
@@ -663,12 +663,12 @@ func _show_complete(old_best: float, record: bool) -> void:
     replay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     replay.pressed.connect(_replay)
     buttons.add_child(replay)
-    if SceneManager.level_exists(_level + 1):
+    if _level < GameData.TOTAL_LEVELS and SceneManager.level_exists(_level + 1):
         var next := UIKit.button("NEXT LEVEL", "PrimaryButton", Vector2(0, 64), 22)
         next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         next.pressed.connect(_next_level)
         buttons.add_child(next)
-    elif _level != GameData.SECRET_LEVEL:
+    elif _level < GameData.TOTAL_LEVELS:
         c.add_child(UIKit.label("More levels are coming soon.", 20, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 
     if _director != null:           # Phase 15.3: watch the run that was just finished, or the best run

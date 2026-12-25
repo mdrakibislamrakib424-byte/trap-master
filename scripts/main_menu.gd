@@ -5,7 +5,7 @@ const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 const MenuPanels = preload("res://scripts/ui/menu_panels.gd")
 
-const VERSION_TEXT := "v0.19.0  -  levels 61-100, the end of the road"
+const VERSION_TEXT := "v0.20.0  -  taller halls and the impossible world"
 
 var _modal: Control = null
 var _logo_trap: Label = null
@@ -218,7 +218,7 @@ func _on_worlds() -> void:
         var unlocked := GameData.is_world_unlocked(id)
         var text := "WORLD %d  -  LOCKED" % id
         if unlocked:
-            text = "WORLD %d  -  %s    (%d / %d)" % [id, str(w["name"]).to_upper(), GameData.completed_in_world(id), GameData.LEVELS_PER_WORLD]
+            text = "WORLD %d  -  %s    (%d / %d)" % [id, str(w["name"]).to_upper(), GameData.completed_in_world(id), GameData.world_size(id)]
         var b := UIKit.button(text, "", Vector2(0, 68), 24)
         b.disabled = not unlocked
         b.add_theme_color_override("font_color", Color.html(str(w["color"])))

@@ -393,6 +393,14 @@ func reset_trap() -> void:
 # ------------------------------------------------------------------ per-frame
 func _physics_process(delta: float) -> void:
     _time += delta
+    if not _player_inside and not triggered and _trigger_zone != null:
+        # After a respawn the player may already stand inside the zone: no "entered" signal
+        # comes then, so the zone is checked directly. Every visit arms the trap again.
+        for b in _trigger_zone.get_overlapping_bodies():
+            if b.is_in_group("player"):
+                _player_inside = true
+                _visits += 1
+                break
     if _player_inside and not triggered:
         _try_trigger()
     _tick(delta)

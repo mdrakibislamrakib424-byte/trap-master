@@ -29,12 +29,13 @@ SOLVER_SECONDS = {
     86: 45.6, 87: 44.0, 88: 49.9, 89: 58.7, 90: 61.4,
     91: 52.2, 92: 56.4, 93: 55.5, 94: 46.3, 95: 61.8,
     96: 60.5, 97: 48.6, 98: 57.4, 99: 71.1, 100: 59.1,
+    101: 74.7, 102: 79.3, 103: 71.8, 104: 83.8, 105: 73.7, 106: 80.3, 107: 78.8, 108: 87.0, 109: 82.1, 110: 93.6,
 }
 
 rows = []
 for path in sorted(glob.glob(os.path.join(ROOT, "data/levels/level_*.json"))):
     num = int(re.search(r"level_(\d+)\.json", path).group(1))
-    if num > 100:
+    if num > 110:
         continue
     data = json.load(open(path, encoding="utf-8"))
     spawn = exit_ = None

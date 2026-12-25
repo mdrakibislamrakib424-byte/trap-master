@@ -14,8 +14,10 @@ from make_rooms2 import Lvl, CELL  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'data', 'levels')
-ROWS = 19
-FL = [15, 11, 7, 3]                  # walking rows of the four roads (bottom first)
+CORR = 4                             # corridor height in rows (v0.20.0: was 3)
+ROWS = 4 * (CORR + 1) + 3             # four (corridor + slab) + border + rock below
+FL = [ROWS - 4 - k * (CORR + 1) for k in range(4)]   # walking rows of the four roads (bottom first)
+TOPOFF = CORR - 1                    # rows between a road and its ceiling
 
 
 def edges():
@@ -58,7 +60,7 @@ class Tower(Lvl):
         self.log = []
 
     def road(self, k, a, b):
-        self.fill(a, b, FL[k] - 2, FL[k], '.')
+        self.fill(a, b, FL[k] - TOPOFF, FL[k], '.')
 
     # ---- hazards (lo = left column)
     def place(self, k, kind, lo, rng):
@@ -87,11 +89,11 @@ class Tower(Lvl):
         elif kind == 'arc':
             self.trap('electric_trap', lo * CELL, self.y(f) - 22, dir='right', length=144, on_time=0.8, off_time=1.8)
         elif kind == 'laser':
-            self.laser(lo, f - 2, f, rng.choice((0.0, 0.5)))
+            self.laser(lo, f - TOPOFF, f, rng.choice((0.0, 0.5)))
         elif kind == 'press':
-            self.crusher(lo, f - 2, f, rng.choice((0.0, 0.5)))
+            self.crusher(lo, f - TOPOFF, f, rng.choice((0.0, 0.5)))
         elif kind == 'rock':
-            self.rockfall(lo, f - 2, f, 28)
+            self.rockfall(lo, f - TOPOFF, f, 28)
         elif kind == 'patroller':
             self.enemy('patroller', lo + 2, f, range=120)
         elif kind == 'hopper':
@@ -122,7 +124,7 @@ def compile_route(k, x, d, steps):
             up = FL[k + 1]
             holes.append((up + 1, min(e, e + 4 * s), max(e, e + 4 * s)))
             offs = (2, 3) if tr == 'ur' else (1, 2)
-            blocks.append((FL[k] - 1, FL[k], min(e + offs[0] * s, e + offs[1] * s), max(e + offs[0] * s, e + offs[1] * s)))
+            blocks.append((FL[k] - TOPOFF + 1, FL[k], min(e + offs[0] * s, e + offs[1] * s), max(e + offs[0] * s, e + offs[1] * s)))
             cur['cols'] += [e, e + 4 * s]
             if tr == 'ur':
                 nxt = {'k': k + 1, 'd': d, 'x': e + 5 * s, 'cols': [e, e + 5 * s]}
@@ -216,13 +218,13 @@ def build(num, name, k, x, d, steps, pool, seed, gap=(3, 7), secret=False, sign=
     ee = sh(last['e'])
     if last.get('end') == 'hall':
         hs = ee + 1
-        T.fill(hs, hs + 31, 5, 15, '.')
+        T.fill(hs, hs + 31, FL[last['k']] - 10, FL[last['k']], '.')
         T.door(hs + 27, FL[last["k"]])
         T.boss = {'type': 'magma_titan', 'pos': [(hs + 15) * CELL + 24, T.y(FL[last['k']])]}
     else:
         T.door(ee, FL[last['k']])
     if sroom:
-        T.secret(sh(sroom[0]), sh(sroom[1]), FL[k] - 2, FL[k], (sh(sroom[0]) + sh(sroom[1])) // 2)
+        T.secret(sh(sroom[0]), sh(sroom[1]), FL[k] - TOPOFF, FL[k], (sh(sroom[0]) + sh(sroom[1])) // 2)
     # sections: marks and hints from the dangers, left to right
     marks, hints, groups, lastc = [], [START_HINT], [], -99
     for c, kind in sorted(T.log):

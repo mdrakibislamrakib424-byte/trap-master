@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_new3 as N3                                    # noqa: E402
-from make_new3 import Tower, compile_route, FL, CELL, OUT, WIDTH, HINT, palette   # noqa: E402
+from make_new3 import Tower, compile_route, FL, CELL, OUT, WIDTH, HINT, palette, TOPOFF, ROWS   # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WIDTH.update({'fake': 3, 'mspike': 6})
@@ -167,8 +167,11 @@ def pool_for(num, rng):
     return vis_pool + hid_pool
 
 
+EXTRA_DIFF = {}                  # make_new5.py: even faster saws and shorter windows for levels 101-110
+
+
 def build4(num, k, x, d, steps, seed, gap_shift=0, dens=1.0):
-    diff = (num - 61) / 39.0
+    diff = (num - 61) / 39.0 + EXTRA_DIFF.get(num, 0.0)
     rng = random.Random((seed + SEEDS.get(str(num), 0)) * 7919 + num)
     pool = pool_for(num, rng)
     hall = steps[-1][1] == 'hall'
@@ -229,7 +232,7 @@ def build4(num, k, x, d, steps, seed, gap_shift=0, dens=1.0):
     fs = last['d']
     if hall:
         hs = ee + 1
-        T.fill(hs, hs + 31, 5, 15, '.')
+        T.fill(hs, hs + 31, FL[kf] - 10, FL[kf], '.')
         doorc = hs + 27
         T.door(doorc, FL[kf])
         T.boss = {'type': 'frost_queen' if num == 80 else 'devil_king', 'pos': [(hs + 15) * CELL + 24, T.y(FL[kf])]}
@@ -256,7 +259,7 @@ def build4(num, k, x, d, steps, seed, gap_shift=0, dens=1.0):
             if len(placed) >= 2:
                 break
     if sroom:
-        T.secret(sh(sroom[0]), sh(sroom[1]), FL[k] - 2, FL[k], (sh(sroom[0]) + sh(sroom[1])) // 2)
+        T.secret(sh(sroom[0]), sh(sroom[1]), FL[k] - TOPOFF, FL[k], (sh(sroom[0]) + sh(sroom[1])) // 2)
     # sections
     marks, groups, lastc = [], [], -99
     for c, kind in sorted(T.log):
@@ -273,7 +276,7 @@ def build4(num, k, x, d, steps, seed, gap_shift=0, dens=1.0):
         out_h.append(HINT[g[0]] if len(set(g)) == 1 else MIX_HINT)
     wall, edge, back, spike = palette(num)
     sign = SIGNS.get(num, '')
-    data = {'id': num, 'name': NAMES[num], 'world': 4 if num <= 80 else 5, 'theme': num, 'max_tier': 2, 'requires': '',
+    data = {'id': num, 'name': NAMES[num], 'world': 4 if num <= 80 else 5 if num <= 100 else 6, 'theme': num, 'max_tier': 2, 'requires': '',
             'map': T.rows(), 'palette': {'wall': wall, 'edge': edge, 'back': back, 'spike': spike},
             'traps': T.traps, 'checkpoints': [[m * CELL, 600] for m in out_m], 'hints': out_h,
             'signs': [{'pos': [70, 64], 'text': sign, 'size': 22}] if sign else []}

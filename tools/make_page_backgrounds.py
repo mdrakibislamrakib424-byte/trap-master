@@ -24,6 +24,7 @@ PICTURES = {
     "lavender": 23,   # lavender fields at night
     "aurora": 29,     # pines under northern lights
     "peaks": 39,      # mountains and pines
+    "void": 101,      # world 6 (impossible levels)
 }
 
 

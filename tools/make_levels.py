@@ -580,7 +580,7 @@ l.save()
 
 # ------------------------------------------------------------------ 101  Hidden Grove (secret level)
 # Opens when the stars of levels 13 and 19 are both found.
-l = Level(101, 'Hidden Grove', [
+l = Level(111, 'Hidden Grove', [
     'The floor is icy. Start and stop early.',
     'Water slows you. Tap JUMP to swim.',
     'Something shimmers on the floor. Jump over it.',

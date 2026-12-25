@@ -131,7 +131,7 @@ func _refresh() -> void:
     var diff_text := diff_a if diff_a == diff_b else Loc.t("%s to %s") % [diff_a, diff_b]
     _info_sub.text = Loc.t("%s  |  Levels %d-%d  |  %s  |  %d / %d done") % [
         str(w.get("subtitle", "")), first, last, diff_text,
-        GameData.completed_in_world(_world), GameData.LEVELS_PER_WORLD,
+        GameData.completed_in_world(_world), GameData.world_size(_world),
     ]
 
     _secret_button.visible = _world == 1 and GameData.secret_level_open()
