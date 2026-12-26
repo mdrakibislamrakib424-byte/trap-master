@@ -5,7 +5,7 @@ const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 const MenuPanels = preload("res://scripts/ui/menu_panels.gd")
 
-const VERSION_TEXT := "v0.20.0  -  taller halls and the impossible world"
+const VERSION_TEXT := "v0.20.0  -  taller halls and the hard world 6"
 
 var _modal: Control = null
 var _logo_trap: Label = null

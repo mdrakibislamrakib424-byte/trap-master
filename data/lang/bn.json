@@ -194,7 +194,6 @@
  "Medium": "মাঝারি",
  "Hard": "কঠিন",
  "Very Hard": "খুব কঠিন",
- "Nightmare": "দুঃস্বপ্ন",
  "Extreme": "চরম",
  "Devil Master": "শয়তান মাস্টার",
  "Green Forest": "সবুজ বন",
@@ -1297,9 +1296,6 @@
  "The castle is full of surprises.": "দুর্গ চমকে ভরা।",
  "Down here, nothing is what it seems.": "এখানে কিছুই যা মনে হয় তা না।",
  "The Devil King waits at the end.": "শেষে শয়তান রাজা অপেক্ষা করছে।",
- "Impossible": "অসম্ভব",
- "IMPOSSIBLE": "অসম্ভব",
- "Made so that nobody can finish them": "এমন করে বানানো যেন কেউ শেষ করতে না পারে",
  "Last Warning": "শেষ সতর্কবার্তা",
  "No Mercy": "কোনো দয়া নেই",
  "The Gauntlet": "মরণ-পথ",
@@ -1311,5 +1307,6 @@
  "Final Trial": "শেষ পরীক্ষা",
  "End of Hope": "আশার শেষ",
  "Nobody has ever finished this world.": "এই জগৎ কেউ কখনো শেষ করেনি।",
- "If you read this, you are very brave.": "এটা পড়তে পারলে তুমি অনেক সাহসী।"
+ "If you read this, you are very brave.": "এটা পড়তে পারলে তুমি অনেক সাহসী।",
+ "HARD": "কঠিন"
 }

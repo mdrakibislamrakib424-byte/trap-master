@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Levels 101-110 (World 6, "Impossible"): the hardest levels of the game. Eight or nine legs through all four floors,
+"""Levels 101-110 (World 6, "Hard"): the hardest levels of the game. Eight or nine legs through all four floors,
 dangers packed so close that every jump has to be placed exactly, hidden spikes everywhere, fast saws and short windows.
 Every level is checked by tools/solve_rooms.py, so each one CAN be beaten - but only by a perfect run.
 Run:  python3 tools/make_new5.py [numbers]      (the seeds that worked are kept in tools/level_seeds5.json)"""

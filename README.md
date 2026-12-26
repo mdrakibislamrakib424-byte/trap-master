@@ -148,9 +148,10 @@ See PHASE17.md and supabase/SETUP_bn.md. Optional: without a server the game wor
 - **Test switch:** `TEST_UNLOCK_ALL` in `scripts/autoload/game_data.gd` (true = every level is open; set it to false for the real game).
 - The art of levels 61-100 is big, so it comes as a second zip (`art-61-100`): unpack it into the project folder (same folders) before you build.
 
-## v0.20.0 - taller halls, fair re-arming, impossible world
-- **Jump rule:** ground jump + one air jump only. Extra presses in the air do nothing and are not saved for the landing (`scripts/player/player.gd`). Wall jumps still work on walls.
-- **Hidden / sudden dangers come back every time:** a trap whose trigger zone already holds the player after a respawn is now armed by checking the zone every frame (`scripts/traps/trap_base.gd`), so hidden spikes, pop-up spikes, falling rocks, crushers and so on fire on every visit.
+## v0.20.0 - taller halls, fair re-arming, hard world 6
+- **Jump rule:** ground jump + one air jump only. Extra presses in the air do nothing and are not saved for the landing (`scripts/player/player.gd`). A wall jump counts as the air jump and is not given back (before, every wall touch refilled the jump, so one could climb forever). Only the practice course and test room keep chained wall jumps (`player.wall_chain`). The solver uses the same rule.
+- **Hidden / sudden dangers come back every time (also without dying):** after the player has been away from a surprise trap for 1.2 s it hides and arms itself again (`rearm` in `scripts/traps/trap_base.gd`, list `REARM_SCRIPTS`).
+- **Hidden / sudden dangers after a respawn:** a trap whose trigger zone already holds the player after a respawn is now armed by checking the zone every frame (`scripts/traps/trap_base.gd`), so hidden spikes, pop-up spikes, falling rocks, crushers and so on fire on every visit.
 - **More head room:** corridors of levels 41-100 are 4 rows high (were 3) - `CORR` in `tools/make_new3.py`; levels 21-30 got one extra row on top of every corridor (`tools/make_taller.py`). Every level was checked again with `tools/solve_rooms.py`.
-- **World 6 "Impossible", levels 101-110** (`tools/make_new5.py`, art `tools/make_maze_art6.py`, background `bg_void.jpg`): 8-9 legs over four floors, 65-110 dangers, hidden spikes and crumbling floors everywhere. Only a perfect run beats them (the solver finds a run of 67-92 s).
+- **World 6 "Hard", levels 101-110** (`tools/make_new5.py`, art `tools/make_maze_art6.py`, background `bg_void.jpg`): 8-9 legs over four floors, 65-110 dangers, hidden spikes and crumbling floors everywhere. Only a perfect run beats them (the solver finds a run of 67-92 s).
 - The secret level "Hidden Grove" moved from 101 to **111** (`GameData.SECRET_LEVEL`). `GameData.TOTAL_LEVELS` is 110.

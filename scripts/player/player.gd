@@ -87,6 +87,7 @@ var kill_top := -100000.0
 var last_death_cause := ""
 var respawn_delay := 0.35
 var invulnerable := false    # set when the level is completed
+var wall_chain := false      # practice rooms only: wall jumps give the air jump back (to climb the wall-jump pit)
 
 # set by traps (see scripts/traps)
 var gravity_scale := 1.0     # 1 = normal, -1 = reversed gravity
@@ -359,7 +360,8 @@ func _handle_jump() -> void:
     if _jump_buffer > 0.0:
         if _coyote > 0.0:
             _start_jump(JUMP_VELOCITY, "ground")
-        elif _wall_coyote > 0.0:
+        elif _wall_coyote > 0.0 and (air_jumps_left > 0 or wall_chain):
+            air_jumps_left = MAX_AIR_JUMPS if wall_chain else air_jumps_left - 1    # real levels: a wall jump is the air jump
             _start_wall_jump()
         elif air_jumps_left > 0:
             air_jumps_left -= 1
@@ -387,9 +389,6 @@ func _start_wall_jump() -> void:
     _wall_jump_lock = WALL_JUMP_LOCK
     _jump_buffer = 0.0
     _wall_coyote = 0.0
-    air_jumps_left = MAX_AIR_JUMPS
-    _float_left = FLOAT_TIME
-    _can_dash = true
     _squash(Vector2(0.8, 1.25), 0.2)
     jumped.emit("wall")
 

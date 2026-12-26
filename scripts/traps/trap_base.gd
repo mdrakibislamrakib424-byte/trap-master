@@ -31,6 +31,13 @@ var _time := 0.0
 var _hazards: Array = []
 var _trigger_zone: Area2D = null
 var _player_inside := false
+# Surprise dangers come back every visit: once the player has been away from the zone for a moment,
+# the trap hides / rises again and is armed for the next pass (no death needed).
+const REARM_SCRIPTS := ["hidden_spike.gd", "pop_spike.gd", "falling_rock.gd", "falling_ceiling.gd", "invisible_trap.gd",
+        "moving_spikes.gd", "fake_floor.gd", "fake_ground.gd"]
+const REARM_DELAY := 1.2
+var rearm := false
+var _away := 0.0
 var _visits := 0               # how many times the player entered the trigger zone (never reset)
 
 
@@ -43,6 +50,7 @@ func _ready() -> void:
     add_to_group("traps")
     texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
     _origin = position
+    rearm = p_bool("rearm", (get_script() as Script).resource_path.get_file() in REARM_SCRIPTS)
     _build()
 
 
@@ -393,6 +401,13 @@ func reset_trap() -> void:
 # ------------------------------------------------------------------ per-frame
 func _physics_process(delta: float) -> void:
     _time += delta
+    if rearm and triggered and not _player_inside:
+        _away += delta
+        if _away >= REARM_DELAY:
+            _away = 0.0
+            reset_trap()
+    else:
+        _away = 0.0
     if not _player_inside and not triggered and _trigger_zone != null:
         # After a respawn the player may already stand inside the zone: no "entered" signal
         # comes then, so the zone is checked directly. Every visit arms the trap again.

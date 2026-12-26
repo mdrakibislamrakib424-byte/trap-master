@@ -92,9 +92,9 @@
     },
     {
       "id": 6,
-      "name": "Impossible",
-      "short": "IMPOSSIBLE",
-      "subtitle": "Made so that nobody can finish them",
+      "name": "Hard",
+      "short": "HARD",
+      "subtitle": "Hard",
       "first_level": 101,
       "last_level": 110,
       "color": "#ff3a5e",
@@ -133,7 +133,7 @@
     {
       "from": 51,
       "to": 70,
-      "name": "Nightmare"
+      "name": "Hard"
     },
     {
       "from": 71,
@@ -148,7 +148,7 @@
     {
       "from": 101,
       "to": 110,
-      "name": "Impossible"
+      "name": "Hard"
     }
   ]
 }

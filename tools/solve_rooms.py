@@ -289,9 +289,9 @@ def solve(L, limit=1500000, trace=None):
             if buf > 0.0:
                 if coyote > 0.0:
                     vy, coyote, buf = -790.0 * sg, 0.0, 0.0
-                elif wallco > 0.0:
+                elif wallco > 0.0 and airj > 0:
                     vx, vy = -lastwall * 430.0, -720.0 * sg
-                    lock, buf, wallco, airj, flt = 0.16, 0.0, 0.0, 1, 0.45
+                    lock, buf, wallco, airj = 0.16, 0.0, 0.0, airj - 1
                 elif airj > 0:
                     airj -= 1
                     vy, buf = -720.0 * sg, 0.0

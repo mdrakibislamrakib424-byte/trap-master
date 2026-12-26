@@ -95,6 +95,7 @@ func _populate(parent: Node2D) -> void:
 # ------------------------------------------------------------------ steps
 func _ready() -> void:
     super._ready()
+    player.wall_chain = true                     # practice course: chained wall jumps climb the pit
     _build_step_panel()
     _show_step()
 

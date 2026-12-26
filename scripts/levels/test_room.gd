@@ -182,6 +182,7 @@ func _on_hazard_body_entered(body: Node2D) -> void:
 # ------------------------------------------------------------ player + HUD
 func _build_player() -> void:
     _player = PlayerScript.new()
+    _player.wall_chain = true                    # practice room: chained wall jumps are allowed
     _player.position = SPAWN
     add_child(_player)
     _player.spawn_position = SPAWN
