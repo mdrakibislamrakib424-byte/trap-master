@@ -46,13 +46,6 @@
    }
   },
   {
-   "type": "time_bomb",
-   "pos": [
-    1392,
-    528
-   ]
-  },
-  {
    "type": "fake_checkpoint",
    "pos": [
     1920,
@@ -64,13 +57,6 @@
    "pos": [
     2160,
     432
-   ]
-  },
-  {
-   "type": "time_bomb",
-   "pos": [
-    2592,
-    336
    ]
   },
   {
@@ -89,16 +75,6 @@
     3744,
     624
    ]
-  },
-  {
-   "type": "flash_saw",
-   "pos": [
-    3984,
-    624
-   ],
-   "params": {
-    "w": 72
-   }
   }
  ],
  "checkpoints": [

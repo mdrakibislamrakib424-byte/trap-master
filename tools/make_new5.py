@@ -16,8 +16,9 @@ LEVELS = range(101, 111)
 N4.NAMES.update({101: 'Last Warning', 102: 'No Mercy', 103: 'The Gauntlet', 104: 'Razor Stairs', 105: 'Hellstorm',
                  106: 'Abyss Run', 107: 'Chaos Tower', 108: 'Bone Grinder', 109: 'Final Trial', 110: 'End of Hope'})
 N4.SIGNS.update({101: 'Nobody has ever finished this world.', 110: 'If you read this, you are very brave.'})
-DENS = {n: 3.0 + 0.2 * (n - 101) for n in range(101, 111)}      # gaps between dangers are almost always zero
-N4.EXTRA_DIFF.update({n: 0.5 + 0.08 * (n - 101) for n in range(101, 111)})   # saws, walls and lasers much faster
+DENS = {n: 2.0 + 0.1 * (n - 101) for n in range(101, 105)}
+DENS.update({n: 2.1 + 0.02 * (n - 105) for n in range(105, 111)})      # gaps between dangers are almost always zero
+N4.EXTRA_DIFF.update({n: 0.25 + 0.05 * (n - 101) for n in range(101, 111)})   # saws, walls and lasers much faster
 LIMIT = int(os.environ.get('LIMIT', '200000'))
 PATH = os.path.join(HERE, 'level_seeds5.json')
 seeds = {}      # fresh search (the old, easier seeds are not used any more)
@@ -62,7 +63,7 @@ if __name__ == '__main__':
                 print('level %d %-14s width %3d, %3d dangers, solver run %.1f s (seed %d, density %.2f)' % (num, N4.NAMES[num], w, n, secs, attempt, dens), flush=True)
                 done = True
                 break
-            if attempt % 12 == 0:
+            if attempt % 3 == 0:
                 dens = round(dens - 0.15, 2)
         merged = json.load(open(PATH)) if os.path.exists(PATH) else {}
         merged.update({k: v for k, v in seeds.items() if k.endswith(str(num))})

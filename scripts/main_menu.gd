@@ -5,7 +5,7 @@ const UIKit = preload("res://scripts/ui/ui_kit.gd")
 const AnimatedBackground = preload("res://scripts/ui/animated_background.gd")
 const MenuPanels = preload("res://scripts/ui/menu_panels.gd")
 
-const VERSION_TEXT := "v0.20.0  -  taller halls and the hard world 6"
+const VERSION_TEXT := "v0.21.0  -  easier start, ads"
 
 var _modal: Control = null
 var _logo_trap: Label = null
@@ -133,6 +133,8 @@ func _build_right_column() -> Control:
         ["ACHIEVEMENTS", _on_achievements],
         ["LEADERBOARD", _on_leaderboard],
         ["STATISTICS", _on_statistics],
+        ["WALLET", _on_wallet],
+        ["NO ADS", _on_no_ads],
         ["SETTINGS", _on_settings],
         ["ABOUT", _on_about],
     ]
@@ -255,6 +257,87 @@ func _on_leaderboard() -> void:
 
 func _on_statistics() -> void:
     MenuPanels.statistics(self)
+
+
+const OnlineUtil = preload("res://scripts/online/online_util.gd")
+const WITHDRAW_METHODS := [["bkash", "bKash"], ["nagad", "Nagad"], ["rocket", "Rocket"], ["bank", "Bank"], ["paypal", "PayPal"],
+        ["payoneer", "Payoneer"], ["card", "Mastercard / debit card"], ["binance", "Binance"], ["exness", "Exness"]]
+
+
+## 1 USD for every level finished (counted by the server, see supabase/wallet.sql); 110 USD to withdraw.
+func _on_wallet() -> void:
+    var c := _open_modal("WALLET", 800.0)
+    if not Online.is_configured():
+        c.add_child(_wrapped(Loc.t("The wallet needs the online server. It is not connected yet."), 24, UIKit.C_MUTED))
+        return
+    if not Online.is_signed_in():
+        c.add_child(_wrapped(Loc.t("Sign in first (LEADERBOARD > account) so that your finished levels are counted."), 24, UIKit.C_MUTED))
+        return
+    var status := UIKit.label(Loc.t("Loading..."), 26, UIKit.C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+    c.add_child(status)
+    var r: Dictionary = await Online.call_api("wallet_info", {}, true)
+    if not is_instance_valid(status):
+        return
+    if not bool(r.get("ok", false)) or not (r.get("data") is Dictionary):
+        status.text = OnlineUtil.error_text(r)
+        return
+    var w: Dictionary = r["data"]
+    var balance := int(w.get("balance", 0))
+    var minimum := int(w.get("minimum", 110))
+    status.text = Loc.t("Balance: %d USD") % balance
+    status.add_theme_font_size_override("font_size", 44)
+    c.add_child(_wrapped(Loc.t("1 USD for every level you finish. You can withdraw from %d USD. Finished levels: %d") % [minimum, int(w.get("levels", 0))], 22, UIKit.C_MUTED))
+    var bar := ProgressBar.new()
+    bar.min_value = 0
+    bar.max_value = minimum
+    bar.value = mini(balance, minimum)
+    bar.custom_minimum_size = Vector2(0, 28)
+    c.add_child(bar)
+    var method := OptionButton.new()
+    method.custom_minimum_size = Vector2(0, 64)
+    for m in WITHDRAW_METHODS:
+        method.add_item(str(m[1]))
+    c.add_child(method)
+    var account := LineEdit.new()
+    account.placeholder_text = Loc.t("Account number / e-mail / wallet address")
+    account.max_length = 80
+    account.custom_minimum_size = Vector2(0, 64)
+    c.add_child(account)
+    var go := UIKit.button(Loc.t("WITHDRAW"), "PrimaryButton", Vector2(0, 80), 32)
+    go.disabled = balance < minimum
+    c.add_child(go)
+    var note := UIKit.label("", 22, UIKit.C_MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+    c.add_child(note)
+    go.pressed.connect(func() -> void:
+        go.disabled = true
+        var res: Dictionary = await Online.call_api("request_withdrawal", {"p_method": str(WITHDRAW_METHODS[method.selected][0]), "p_account": account.text}, true)
+        if not is_instance_valid(note):
+            return
+        if bool(res.get("ok", false)):
+            note.text = Loc.t("Request sent. You will be paid by hand, please wait.")
+        else:
+            note.text = OnlineUtil.error_text(res)
+            go.disabled = false
+    )
+
+
+func _on_no_ads() -> void:
+    var c := _open_modal("NO ADS PLAN", 760.0)
+    if GameData.premium:
+        c.add_child(UIKit.label(Loc.t("Your plan is active. Thank you!"), 30, UIKit.C_GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+        c.add_child(_wrapped(Loc.t("PLAN: one ad after each finished level, nothing else."), 24, UIKit.C_TEXT))
+        return
+    c.add_child(_wrapped(Loc.t("FREE: an ad after each level, an ad every 5 minutes, and an ad to go on after 5 deaths."), 24, UIKit.C_TEXT))
+    c.add_child(_wrapped(Loc.t("PLAN: one ad after each finished level, nothing else."), 24, UIKit.C_GOLD))
+    var buy := UIKit.button(Loc.t("BUY  -  %s") % AdManager.price_text, "PrimaryButton", Vector2(0, 84), 32)
+    buy.pressed.connect(func() -> void:
+        if AdManager.buy_no_ads():
+            buy.text = Loc.t("Your plan is active. Thank you!")
+            buy.disabled = true
+        else:
+            buy.text = Loc.t("The store is not connected yet.")
+    )
+    c.add_child(buy)
 
 
 func _on_settings() -> void:

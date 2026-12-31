@@ -60,6 +60,13 @@ func level_exists(number: int) -> bool:
 
 ## Opens a real level. Levels that are not built yet open the "coming soon" screen.
 func play_level(number: int) -> void:
+    if GameData.ad_lock_level == number and AdManager.enabled:
+        AdManager.ask_rewarded(Loc.t("LEVEL LOCKED"), Loc.t("You died 5 times. Watch a short ad to play this level again."), func(ok: bool) -> void:
+            if ok:
+                GameData.set_ad_lock(0)
+                play_level(number)
+        )
+        return
     GameData.selected_level = number
     if level_exists(number):
         change_scene(LEVEL)

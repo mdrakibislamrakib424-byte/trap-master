@@ -257,7 +257,7 @@ def solve(L, limit=1500000, trace=None):
                 elif blocked(x - 3, y, False, now): side = -1
             sg = -1.0 if any(inside(q, x, y) for q in flips) else 1.0
             if floor:
-                coyote, airj, flt = 0.1, 1, 0.45
+                coyote, airj, flt = 0.1, 1, 0.0
             else:
                 coyote = max(coyote - DT, 0.0)
             buf = 0.12 if just_pressed else max(buf - DT, 0.0)
@@ -339,7 +339,7 @@ def solve(L, limit=1500000, trace=None):
         return (int(s[0] // 12), int(s[1] // 12), int(s[2] // 150), int(s[3] // 200), s[4], s[6], s[10], s[11], tb, int(s[13] * 6))
 
     sx, sy = L['spawn']
-    start = (sx, sy, 0.0, 0.0, True, 0.1, 1, 0.0, 0, 0.0, False, False, 0, 0.45)
+    start = (sx, sy, 0.0, 0.0, True, 0.1, 1, 0.0, 0, 0.0, False, False, 0, 0.0)
     heap = [(0.0, 0, start, ())]
     seen = {bucket(start)}
     n = count = 0

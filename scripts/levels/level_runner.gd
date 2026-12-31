@@ -595,7 +595,9 @@ func _on_exit_reached() -> void:
     if _director != null:          # Phase 15: save the run, compare it with the best run
         _compare = _director.finish_level(_elapsed, _deaths)
         _compare["summary"] = _director.death_summary()
-    get_tree().create_timer(EXIT_DELAY).timeout.connect(_show_complete.bind(old_best, record))
+    get_tree().create_timer(EXIT_DELAY).timeout.connect(func() -> void:
+        AdManager.show_interstitial(_show_complete.bind(old_best, record))    # an ad after every finished level
+    )
 
 
 ## Traps that went off during the successful run and did not stop the player (Statistics).

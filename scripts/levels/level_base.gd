@@ -54,6 +54,7 @@ var _hint_label: Label = null
 var _hint_tween: Tween = null
 var _pause_layer: CanvasLayer = null
 var _elapsed := 0.0               # play time of this attempt in seconds
+var _reward_used := false         # the rewarded ad (5 deaths) can be used once per level
 var _finished := false            # true once the level is completed
 var _time_label: Label = null
 var _theme: Dictionary = {}
@@ -704,6 +705,36 @@ func _on_player_died() -> void:
         player.cancel_respawn.call_deferred()    # die() starts the timer after this signal
         _life_meter.set_lives(0, GameData.MAX_LIVES)
         get_tree().create_timer(1.2, false).timeout.connect(_show_game_over)
+    elif _uses_lives():
+        _ad_gate()
+
+
+## Ads: every 5th death needs a rewarded ad, and every 5 minutes an ad is shown on a death.
+func _ad_gate() -> void:
+    var reward := AdManager.enabled and not GameData.premium and not _reward_used and _deaths == AdManager.deaths_for_rewarded
+    if not reward and not AdManager.interstitial_due():
+        return
+    _touch.release_all()
+    player.cancel_respawn.call_deferred()
+    get_tree().create_timer(0.9, false).timeout.connect(_run_ad_gate.bind(reward))
+
+
+func _run_ad_gate(reward: bool) -> void:
+    if not is_inside_tree() or _finished:
+        return
+    if reward:
+        AdManager.ask_rewarded(Loc.t("5 DEATHS"), Loc.t("Watch a short ad to keep playing this level."), _after_reward_ad)
+    else:
+        AdManager.show_interstitial(player.respawn)
+
+
+func _after_reward_ad(ok: bool) -> void:
+    if ok:
+        _reward_used = true
+        player.respawn()
+    else:
+        GameData.set_ad_lock(GameData.selected_level)
+        SceneManager.change_scene(SceneManager.LEVEL_SELECT)
 
 
 func _show_game_over() -> void:

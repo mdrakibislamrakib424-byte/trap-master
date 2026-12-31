@@ -748,4 +748,73 @@ grant execute on function public.report_level(uuid, text)            to authenti
 grant execute on function public.delete_level(uuid)                  to authenticated;
 grant execute on function public.delete_account()                    to authenticated;
 
+
+-- ----------------------------------------------------------------------------
+-- wallet and withdrawal requests (v0.21.0)
+-- 1 USD for every level 1-110 with a server-checked finish time (table records); 110 USD to withdraw.
+-- YOU pay by hand: look at public.withdrawals (status 'pending'), send the money, set the status to 'paid'
+-- (or 'rejected': rejected amounts count as unpaid again).
+-- ----------------------------------------------------------------------------
+create table if not exists public.withdrawals (
+    id         bigserial primary key,
+    user_id    uuid not null references public.profiles (user_id) on delete cascade,
+    method     text not null,
+    account    text not null,
+    amount     int  not null check (amount > 0),
+    status     text not null default 'pending' check (status in ('pending', 'paid', 'rejected')),
+    created_at timestamptz not null default now()
+);
+alter table public.withdrawals enable row level security;       -- no policy: only the functions below can touch it
+
+create or replace function public.tm_wallet(p_uid uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+    finished int;
+    taken int;
+begin
+    select count(*) into finished from public.records
+     where user_id = p_uid and board ~ '^time:([1-9]|[1-9][0-9]|10[0-9]|110)$';
+    select coalesce(sum(amount), 0) into taken from public.withdrawals
+     where user_id = p_uid and status <> 'rejected';
+    return jsonb_build_object('levels', finished, 'earned', finished, 'requested', taken,
+                              'balance', greatest(finished - taken, 0), 'minimum', 110);
+end $$;
+
+create or replace function public.wallet_info()
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+    if auth.uid() is null then raise exception 'not_signed_in'; end if;
+    return public.tm_wallet(auth.uid());
+end $$;
+
+create or replace function public.request_withdrawal(p_method text, p_account text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+    uid uuid := auth.uid();
+    w jsonb;
+    amt int;
+begin
+    if uid is null then raise exception 'not_signed_in'; end if;
+    if exists (select 1 from public.profiles where user_id = uid and banned) then raise exception 'banned'; end if;
+    if p_method not in ('bkash', 'nagad', 'rocket', 'bank', 'paypal', 'payoneer', 'card', 'binance', 'exness') then
+        raise exception 'bad_method';
+    end if;
+    if char_length(btrim(p_account)) < 4 or char_length(p_account) > 80 then raise exception 'bad_account'; end if;
+    if exists (select 1 from public.withdrawals where user_id = uid and status = 'pending') then
+        raise exception 'request_pending';
+    end if;
+    w := public.tm_wallet(uid);
+    amt := (w ->> 'balance')::int;
+    if amt < 110 then raise exception 'below_minimum'; end if;
+    insert into public.withdrawals (user_id, method, account, amount) values (uid, p_method, btrim(p_account), amt);
+    return public.tm_wallet(uid);
+end $$;
+
+revoke all on function public.tm_wallet(uuid) from public, anon, authenticated;
+revoke all on function public.wallet_info() from public, anon;
+revoke all on function public.request_withdrawal(text, text) from public, anon;
+grant execute on function public.wallet_info() to authenticated;
+grant execute on function public.request_withdrawal(text, text) to authenticated;
+
+
 notify pgrst, 'reload schema';

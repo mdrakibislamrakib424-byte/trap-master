@@ -56,6 +56,8 @@ var secrets_found: Dictionary = {}       # level number (as text) -> true
 var coins: int = 0                       # boss rewards (Phase 8)
 var xp: int = 0
 var badges: Array = []                   # badge ids
+var premium := false                     # "no ads" plan bought: only one ad after each finished level
+var ad_lock_level: int = 0                 # a level left after 5 deaths without watching the ad: locked until an ad is watched
 var level_fails: Dictionary = {}         # "level_06" -> lives lost in that level, until it is finished
 var best_level: int = 0                  # highest level ever finished (kept after a game over)
 var selected_character: String = "red"
@@ -479,6 +481,8 @@ func _build_main_dict() -> Dictionary:
         "xp": xp,
         "badges": badges,
         "level_fails": level_fails,
+        "ad_lock_level": ad_lock_level,
+        "premium": premium,
         "best_level": best_level,
         "character": selected_character,
         "skins": selected_skins,
@@ -656,6 +660,8 @@ func _apply_save(d: Dictionary) -> void:
 
     _load_controls(d.get("controls", {}))
 
+    ad_lock_level = _num_int(d, "ad_lock_level", 0, 0, 1000)
+    premium = bool(d.get("premium", false))
     level_fails.clear()
     var lf: Variant = d.get("level_fails", {})
     if lf is Dictionary:
@@ -929,6 +935,17 @@ func secret_level_open() -> bool:
 
 
 # ---------------------------------------------------------------- lives
+func set_premium(on: bool) -> void:
+    premium = on
+    save_data()
+
+
+## A level can be locked by the ad rule (5 deaths, ad not watched). Watching an ad opens it again.
+func set_ad_lock(level: int) -> void:
+    ad_lock_level = level
+    save_data()
+
+
 ## Every level has its own MAX_LIVES lives. Failing keeps the count for that level only.
 func lives_left(level: int) -> int:
     return MAX_LIVES - int(level_fails.get("level_%02d" % level, 0))

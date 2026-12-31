@@ -42,6 +42,10 @@ const ERROR_TEXT := {
     "bad_level": "The server refused this. Try again later.",
     "bad_scope": "The server refused this. Try again later.",
     "bad_time": "The server refused this. Try again later.",
+    "below_minimum": "You need at least 110 USD to withdraw.",
+    "bad_method": "Choose a payment method.",
+    "bad_account": "The account number does not look right.",
+    "request_pending": "You already have a request that is waiting.",
     "server_message": "The server refused this. Try again later.",
 }
 

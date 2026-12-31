@@ -45,22 +45,6 @@
    }
   },
   {
-   "type": "moving_wall",
-   "pos": [
-    1104,
-    516
-   ],
-   "params": {
-    "w": 40,
-    "h": 60,
-    "to": [
-     200,
-     0
-    ],
-    "speed": 135
-   }
-  },
-  {
    "type": "moving_saw",
    "pos": [
     1656,
@@ -69,21 +53,6 @@
    "params": {
     "to": [
      220,
-     0
-    ],
-    "speed": 190,
-    "radius": 24
-   }
-  },
-  {
-   "type": "moving_saw",
-   "pos": [
-    2184,
-    552
-   ],
-   "params": {
-    "to": [
-     240,
      0
     ],
     "speed": 190,
@@ -103,22 +72,6 @@
      0
     ],
     "speed": 130
-   }
-  },
-  {
-   "type": "moving_wall",
-   "pos": [
-    3168,
-    516
-   ],
-   "params": {
-    "w": 40,
-    "h": 60,
-    "to": [
-     144,
-     0
-    ],
-    "speed": 120
    }
   },
   {
@@ -158,13 +111,6 @@
    "params": {
     "w": 72
    }
-  },
-  {
-   "type": "surprise_saw",
-   "pos": [
-    4560,
-    550
-   ]
   }
  ],
  "checkpoints": [

@@ -43,20 +43,6 @@
    }
   },
   {
-   "type": "laser_trap",
-   "pos": [
-    792,
-    240
-   ],
-   "params": {
-    "dir": "down",
-    "length": 336,
-    "phase": 1.4,
-    "on_time": 0.9,
-    "off_time": 1.7
-   }
-  },
-  {
    "type": "crushing_trap",
    "pos": [
     1104,
@@ -70,19 +56,6 @@
    }
   },
   {
-   "type": "crushing_trap",
-   "pos": [
-    1344,
-    336
-   ],
-   "params": {
-    "w": 96,
-    "h": 70,
-    "drop": 170,
-    "phase": 1.5
-   }
-  },
-  {
    "type": "electric_trap",
    "pos": [
     1728,
@@ -93,20 +66,6 @@
     "length": 144,
     "on_time": 0.8,
     "off_time": 1.8
-   }
-  },
-  {
-   "type": "laser_trap",
-   "pos": [
-    2088,
-    384
-   ],
-   "params": {
-    "dir": "down",
-    "length": 192,
-    "phase": 0.7,
-    "on_time": 0.9,
-    "off_time": 1.7
    }
   },
   {
@@ -126,20 +85,6 @@
   {
    "type": "laser_trap",
    "pos": [
-    2664,
-    144
-   ],
-   "params": {
-    "dir": "down",
-    "length": 336,
-    "phase": 1.4,
-    "on_time": 0.9,
-    "off_time": 1.7
-   }
-  },
-  {
-   "type": "laser_trap",
-   "pos": [
     2856,
     144
    ],
@@ -152,38 +97,11 @@
    }
   },
   {
-   "type": "crushing_trap",
-   "pos": [
-    3216,
-    336
-   ],
-   "params": {
-    "w": 96,
-    "h": 70,
-    "drop": 170,
-    "phase": 0.0
-   }
-  },
-  {
    "type": "surprise_saw",
    "pos": [
     3936,
     550
    ]
-  },
-  {
-   "type": "laser_trap",
-   "pos": [
-    4008,
-    288
-   ],
-   "params": {
-    "dir": "down",
-    "length": 288,
-    "phase": 0.7,
-    "on_time": 0.9,
-    "off_time": 1.7
-   }
   },
   {
    "type": "flash_saw",
@@ -193,19 +111,6 @@
    ],
    "params": {
     "w": 72
-   }
-  },
-  {
-   "type": "crushing_trap",
-   "pos": [
-    4368,
-    288
-   ],
-   "params": {
-    "w": 96,
-    "h": 70,
-    "drop": 218,
-    "phase": 0.0
    }
   }
  ],

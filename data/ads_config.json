@@ -1,0 +1,12 @@
+{
+  "_note": "Phase 18. enabled=true shows the built-in TEST ads (5 seconds, clearly labelled). To use real Google AdMob: add the AdMob plugin for Godot 4.3, put YOUR ad unit ids below and replace the body of AdManager._show_ad(). Never put a secret key here. test_purchase=true lets the NO ADS button switch the plan on for free (testing only): set it to false for a release and connect Google Play Billing.",
+  "enabled": true,
+  "deaths_for_rewarded": 5,
+  "interstitial_every_seconds": 300,
+  "test_ad_seconds": 5,
+  "admob_app_id": "",
+  "admob_interstitial_id": "",
+  "admob_rewarded_id": "",
+  "price_text": "250 BDT",
+  "test_purchase": true
+}

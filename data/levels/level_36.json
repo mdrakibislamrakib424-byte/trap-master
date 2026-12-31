@@ -42,20 +42,6 @@
    }
   },
   {
-   "type": "monster_trap",
-   "pos": [
-    960,
-    624
-   ],
-   "params": {
-    "walk": [
-     -144,
-     0
-    ],
-    "speed": 120
-   }
-  },
-  {
    "type": "falling_rock",
    "pos": [
     1368,
@@ -65,13 +51,6 @@
     "fall": 178,
     "radius": 30
    }
-  },
-  {
-   "type": "clone_trap",
-   "pos": [
-    1680,
-    528
-   ]
   },
   {
    "type": "monster_trap",
@@ -85,16 +64,6 @@
      0
     ],
     "speed": 130
-   }
-  },
-  {
-   "type": "flash_saw",
-   "pos": [
-    3264,
-    576
-   ],
-   "params": {
-    "w": 72
    }
   },
   {
